@@ -46,6 +46,21 @@ interface OperatorAccountRepository {
     suspend fun updateAvatar(avatar: OperatorAvatar): OperatorProfile
     suspend fun loadFavorites(): List<OperatorFavorite>
     suspend fun setFavorite(type: FavoriteContentType, contentId: String, isFavorite: Boolean)
+    suspend fun submitCommunityReview(
+        contentType: String,
+        contentId: String,
+        rating: Int?,
+        comment: String?,
+    ): String
+    suspend fun submitCommunityReport(
+        reviewId: String,
+        reasonCategory: String,
+        details: String?,
+    ): String
+    suspend fun submitCommunityAppeal(
+        reviewId: String,
+        statement: String,
+    ): String
     suspend fun deleteAccount()
 }
 
@@ -238,6 +253,57 @@ class SupabaseOperatorAccountRepository @Inject constructor(
         }
     }
 
+    override suspend fun submitCommunityReview(
+        contentType: String,
+        contentId: String,
+        rating: Int?,
+        comment: String?,
+    ): String {
+        val client = requireClient()
+        requireOperatorUserId(client)
+        return client.postgrest.rpc(
+            function = "submit_community_review",
+            parameters = SubmitCommunityReviewRequest(
+                requestedContentType = contentType,
+                requestedContentId = contentId,
+                requestedRating = rating,
+                requestedComment = comment,
+            ),
+        ).decodeSingle()
+    }
+
+    override suspend fun submitCommunityReport(
+        reviewId: String,
+        reasonCategory: String,
+        details: String?,
+    ): String {
+        val client = requireClient()
+        requireOperatorUserId(client)
+        return client.postgrest.rpc(
+            function = "submit_community_report",
+            parameters = SubmitCommunityReportRequest(
+                targetReviewId = reviewId,
+                reasonCategory = reasonCategory,
+                details = details,
+            ),
+        ).decodeSingle()
+    }
+
+    override suspend fun submitCommunityAppeal(
+        reviewId: String,
+        statement: String,
+    ): String {
+        val client = requireClient()
+        requireOperatorUserId(client)
+        return client.postgrest.rpc(
+            function = "submit_community_appeal",
+            parameters = SubmitCommunityAppealRequest(
+                targetReviewId = reviewId,
+                appealStatement = statement,
+            ),
+        ).decodeSingle()
+    }
+
     override suspend fun deleteAccount() {
         val client = requireClient()
         requireCurrentUser(client)
@@ -345,4 +411,25 @@ private data class ReserveOperatorNameRequest(
 @Serializable
 private data class SetOperatorAvatarRequest(
     @SerialName("requested_avatar_id") val requestedAvatarId: String,
+)
+
+@Serializable
+private data class SubmitCommunityReviewRequest(
+    @SerialName("requested_content_type") val requestedContentType: String,
+    @SerialName("requested_content_id") val requestedContentId: String,
+    @SerialName("requested_rating") val requestedRating: Int?,
+    @SerialName("requested_comment") val requestedComment: String?,
+)
+
+@Serializable
+private data class SubmitCommunityReportRequest(
+    @SerialName("target_review_id") val targetReviewId: String,
+    @SerialName("reason_category") val reasonCategory: String,
+    @SerialName("details") val details: String?,
+)
+
+@Serializable
+private data class SubmitCommunityAppealRequest(
+    @SerialName("target_review_id") val targetReviewId: String,
+    @SerialName("appeal_statement") val appealStatement: String,
 )
