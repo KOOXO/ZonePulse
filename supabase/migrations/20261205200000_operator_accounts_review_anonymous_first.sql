@@ -194,7 +194,7 @@ BEGIN
 END;
 $$;
 
--- 2. Safe Anonymous Reporting RPC with Atomic Locking
+-- 2. Safe Anonymous Reporting RPC with Atomic Locking & Fixed Timestamp
 CREATE OR REPLACE FUNCTION public.submit_community_report(
     target_review_id uuid,
     reason_category text,
@@ -271,8 +271,7 @@ BEGIN
     ON CONFLICT (reporter_id, review_id) DO UPDATE
         SET reason_category = excluded.reason_category,
             details = excluded.details,
-            status = 'OPEN',
-            created_at = now()
+            status = 'OPEN'
     RETURNING id INTO report_id;
 
     RETURN report_id;
@@ -446,7 +445,7 @@ BEGIN
 END;
 $$;
 
--- 5. Authorized Moderator Action RPC for Appeals
+-- 5. Authorized Moderator Action RPC for Appeals with Atomic Review Restore
 CREATE OR REPLACE FUNCTION public.decide_community_appeal(
     target_appeal_id uuid,
     decision text,
@@ -461,6 +460,8 @@ DECLARE
     current_user_id uuid := auth.uid();
     appeal_owner_id uuid;
     action_review_id uuid;
+    current_appeal_status text;
+    current_review_status text;
 BEGIN
     IF current_user_id IS NULL THEN
         RAISE EXCEPTION 'Authentication required' USING errcode = '28000';
@@ -480,13 +481,20 @@ BEGIN
         RAISE EXCEPTION 'Invalid appeal decision. Must be UPHELD or REVERSED.' USING errcode = '22023';
     END IF;
 
-    SELECT user_id, moderation_action_id
-      INTO appeal_owner_id, action_review_id
+    -- Atomic Lock: Lock the target appeal row FOR UPDATE
+    SELECT user_id, moderation_action_id, status
+      INTO appeal_owner_id, action_review_id, current_appeal_status
       FROM public.community_appeals
-     WHERE id = target_appeal_id;
+     WHERE id = target_appeal_id
+       FOR UPDATE;
 
     IF appeal_owner_id IS NULL THEN
         RAISE EXCEPTION 'Appeal not found' USING errcode = 'P0002';
+    END IF;
+
+    -- Strict State Guard: Only PENDING appeals can be decided by a moderator
+    IF current_appeal_status <> 'PENDING' THEN
+        RAISE EXCEPTION 'This appeal has already been decided (%s).', current_appeal_status USING errcode = '42501';
     END IF;
 
     -- Update appeal status and auditor stamps
@@ -496,8 +504,19 @@ BEGIN
            reviewed_at = now()
      WHERE id = target_appeal_id;
 
-    -- If the appeal is REVERSED, automatically restore the review to PUBLISHED
+    -- If the appeal is REVERSED, lock and restore review to PUBLISHED
     IF decision = 'REVERSED' THEN
+        SELECT status
+          INTO current_review_status
+          FROM public.community_reviews
+         WHERE id = action_review_id
+           AND user_id = appeal_owner_id
+           FOR UPDATE;
+
+        IF current_review_status IS NULL OR current_review_status NOT IN ('REJECTED', 'REMOVED') THEN
+            RAISE EXCEPTION 'Cannot reverse appeal: review is not in REJECTED or REMOVED state' USING errcode = '42501';
+        END IF;
+
         UPDATE public.community_reviews
            SET status = 'PUBLISHED',
                moderation_reason = 'APPEAL_REVERSED',
