@@ -6,8 +6,12 @@ data class ApexAttachment(
     val effect: String,
     val availability: String,
     val sourceUrl: String,
+    val blockedSlots: List<String> = emptyList(),
     val checkedAt: String = "04.12.2026",
-)
+) {
+    val isApexConversion: Boolean
+        get() = true
+}
 
 object ApexCatalog {
     private const val SEASON_1_URL =
@@ -31,11 +35,19 @@ object ApexCatalog {
             sourceUrl = SEASON_1_URL,
         ),
         ApexAttachment(
+            name = "CSG Crossfire",
+            weapon = "CSG-35",
+            effect = "Akimbo-Umbau für zwei CSG-35 MPs mit erhöhter Nahkampf-Feuerdichte.",
+            availability = "Season 1 · Battle Pass",
+            sourceUrl = SEASON_1_URL,
+        ),
+        ApexAttachment(
             name = "JAK Barrage",
             weapon = "JAK 12",
             effect = "Haftet Sprengladungen an Oberflächen und Zielen; blockiert Laseraufsätze.",
             availability = "In Season · War-on-Christmas-Eventpass",
             sourceUrl = RELOADED_URL,
+            blockedSlots = listOf("LASER"),
         ),
         ApexAttachment(
             name = "M16 Burst",

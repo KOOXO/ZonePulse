@@ -80,7 +80,7 @@
     <string name="intel_open_scanner_btn">Open Scanner</string>
 
     <string name="intel_tab_knowledge">Knowledge (%1$d)</string>
-    <string name="intel_tab_saved_scans">Saved Scans (%1$d)</string>
+    <string name="intel_tab_saved_scans">Scans (%1$d)</string>
     <string name="intel_search_placeholder">Search POIs, sectors, codes, or zones…</string>
     <string name="intel_clear_search">Clear search</string>
     <string name="intel_scope_active_map">Active Map (%1$s)</string>
@@ -115,17 +115,17 @@
     <string name="intel_in_match_verify_note">Requires in-match verification (not a permanent static fact).</string>
 
     <string name="intel_delete_pin_confirm_title">Delete personal pin?</string>
-    <string name="intel_delete_pin_confirm_body">This permanently deletes your USER_OBSERVATION pin \"%1$s\" and any own USER_OBSERVATION notes attached to it. Official and Community entries are never affected.</string>
+    <string name="intel_delete_pin_confirm_body">This permanently deletes your personal tactical pin \"%1$s\" and any personal tactical notes attached to it. Official and Community entries are never affected.</string>
     <string name="intel_delete_note_confirm_title">Delete personal note?</string>
-    <string name="intel_delete_note_confirm_body">Delete this USER_OBSERVATION access note? Official and Community records cannot be deleted.</string>
+    <string name="intel_delete_note_confirm_body">Delete this personal tactical note? Official and Community records cannot be deleted.</string>
     <string name="intel_delete_confirm_action">Delete</string>
     <string name="intel_delete_cancel_action">Cancel</string>
     <string name="intel_delete_success">Personal observation deleted.</string>
-    <string name="intel_delete_forbidden">Only personal USER_OBSERVATION entries can be deleted.</string>
+    <string name="intel_delete_forbidden">Only personal tactical entries can be deleted.</string>
     <string name="intel_delete_blocked">Deletion aborted: protected Official or Community records depend on this entry.</string>
 
     <string name="intel_create_pin_title">New Personal Map Pin</string>
-    <string name="intel_create_pin_subtitle">Saved strictly as USER_OBSERVATION for %1$s (%2$s). Never promoted to Official.</string>
+    <string name="intel_create_pin_subtitle">Saved strictly as a personal tactical pin for %1$s (%2$s). Never promoted to Official.</string>
     <string name="intel_create_pin_name_label">Pin / Location Name</string>
     <string name="intel_create_pin_sector_label">Sector (e.g. D4)</string>
     <string name="intel_create_pin_category_label">Category</string>
@@ -133,7 +133,7 @@
     <string name="intel_create_pin_save">Save Personal Pin</string>
 
     <string name="intel_create_note_title">New Personal Code / Note</string>
-    <string name="intel_create_note_subtitle">Saved strictly as USER_OBSERVATION on \"%1$s\". Never marked Official or Permanent.</string>
+    <string name="intel_create_note_subtitle">Saved strictly as a personal tactical note on \"%1$s\". Never marked Official or Permanent.</string>
     <string name="intel_create_note_type_label">Access Type</string>
     <string name="intel_create_note_code_label">Observed Code / Key (optional)</string>
     <string name="intel_create_note_instructions_label">Instructions / Observation</string>
@@ -169,7 +169,7 @@
     <string name="map_grid_layers_kicker">MAP LAYER</string>
     <string name="map_grid_pin_mode_on">Tap Grid to Place Pin</string>
     <string name="map_grid_pin_mode_off">+ Place Pin</string>
-    <string name="map_grid_pin_hint">Tap anywhere on the grid (or long-press anytime) to place a personal USER_OBSERVATION pin. Pinch or use controls to zoom.</string>
+    <string name="map_grid_pin_hint">Tap anywhere on the grid (or long-press anytime) to place a personal tactical pin. Pinch or use controls to zoom.</string>
     <string name="map_grid_zoom_in">Zoom in</string>
     <string name="map_grid_zoom_out">Zoom out</string>
     <string name="map_grid_zoom_reset">Reset view</string>
@@ -180,4 +180,144 @@
     <string name="map_poi_open_intel_btn">Open in Intel</string>
     <string name="map_poi_open_scanner_btn">Check in Scanner</string>
     <string name="map_rotation_section_kicker">VERIFIED MODE ROTATION &amp; SOURCES</string>
+    <string name="map_checklist_title">FIELD CHECKLIST</string>
+    <string name="map_checklist_kicker">FIELD CHECKLIST // %1$d/%2$d</string>
+    <string name="map_checklist_progress">%1$d/%2$d COMPLETED</string>
+    <string name="map_checklist_radio_btn">Announce Radio</string>
+    <string name="map_checklist_reset_btn">Reset</string>
+    <string name="map_checklist_tts_unavailable">Radio audio unavailable for %1$s</string>
+    <string name="map_checklist_sector_badge">Sector %1$s</string>
+
+    <!-- Paket 4A: Weapon Watchlist, Dashboard Patch Alerts & Notifications -->
+    <string name="meta_watch_btn">Watch</string>
+    <string name="meta_watching_btn">Watching</string>
+    <string name="meta_watch_cd">Toggle watch status for %1$s</string>
+    <string name="dashboard_patch_alert_nerf_kicker">WEAPON WATCH // NERF ALERT</string>
+    <string name="dashboard_patch_alert_buff_kicker">WEAPON WATCH // BUFF DETECTED</string>
+    <string name="dashboard_patch_alert_replacement">Best replacement (%1$s): %2$s</string>
+    <string name="dashboard_patch_alert_replacement_meta">Best replacement (%1$s): %2$s · Score %3$d</string>
+    <string name="dashboard_patch_alert_view_replacement">View replacement</string>
+    <string name="dashboard_patch_alert_view_weapon">Open in Arsenal</string>
+    <string name="dashboard_patch_alert_watched_badge">WATCHED</string>
+    <string name="patch_notif_channel_name">Weapon Patch Alerts</string>
+    <string name="patch_notif_channel_desc">Notifications when watched weapons receive buffs or nerfs during catalog sync.</string>
+    <string name="patch_notif_title">ZonePulse Patch Alert · %1$s</string>
+    <string name="patch_notif_nerf_body">%1$s was nerfed. Best replacement: %2$s.</string>
+    <string name="patch_notif_nerf_no_replacement_body">%1$s was nerfed in the latest patch.</string>
+    <string name="patch_notif_buff_body">%1$s received a buff in the latest patch.</string>
+    <string name="patch_notif_multi_expanded">%1$d nerfs · %2$d buffs on watched weapons:\n%3$s</string>
+
+    <!-- Paket 4B: Gunsmith Silhouettes, Apex Highlight & Community Pulse -->
+    <string name="meta_apex_conversion_badge">APEX CONVERSION</string>
+    <string name="meta_apex_blocked_slots_title">BLOCKED SLOTS</string>
+    <string name="meta_dossier_blueprint_kicker">GUNSMITH BLUEPRINT</string>
+    <string name="meta_comment_tag_apex_conversion">APEX CONVERSION</string>
+    <string name="community_pulse_kicker">COMMUNITY PULSE</string>
+    <string name="community_pulse_disclaimer">Independent from Meta Score</string>
+    <string name="community_pulse_empty">No votes yet</string>
+    <string name="community_pulse_summary">%1$d%% · %2$d Votes</string>
+    <string name="community_pulse_like_cd">Like %1$s</string>
+    <string name="community_pulse_dislike_cd">Dislike %1$s</string>
+
+    <!-- Paket 5A: Blueprint Vault ("My Vault") & OCR Blueprint Check -->
+    <string name="arsenal_vault_btn">My Vault (%1$d)</string>
+    <string name="arsenal_vault_kicker">BLUEPRINT VAULT</string>
+    <string name="vault_sheet_title">My Blueprint Vault (%1$d)</string>
+    <string name="vault_add_manual_btn">Add Blueprint</string>
+    <string name="vault_empty_title">No Blueprints in Vault Yet</string>
+    <string name="vault_empty_desc">Check Shop, Battle Pass, or Event blueprints via the OCR Scanner or add them here to compare against the live Meta.</string>
+    <string name="vault_delete_cd">Delete blueprint %1$s</string>
+    <string name="vault_source_shop">SHOP</string>
+    <string name="vault_source_battle_pass">BATTLE PASS</string>
+    <string name="vault_source_event">EVENT</string>
+    <string name="vault_source_custom">CUSTOM</string>
+    <string name="vault_verdict_meta_ready">META-READY</string>
+    <string name="vault_verdict_solid_base">SOLID BASE</string>
+    <string name="vault_verdict_cosmetic_only">COSMETIC ONLY</string>
+    <string name="vault_verdict_no_reference">NO META REFERENCE</string>
+    <string name="vault_meta_match_summary">%1$d/%2$d Meta Matches (%3$d%%)</string>
+    <string name="vault_meta_ref_label">Reference: %1$s</string>
+    <string name="vault_no_meta_ref_note">No current Meta reference loadout is available for this base weapon in the active mode. No status guessed.</string>
+    <string name="vault_swaps_title">RECOMMENDED SWAPS (%1$d)</string>
+    <string name="vault_swap_line">%1$s: %2$s → %3$s</string>
+    <string name="vault_slot_empty">None</string>
+    <string name="vault_matches_title">META MATCHES (%1$d)</string>
+    <string name="scanner_blueprint_check_btn">Check &amp; Save as Blueprint</string>
+    <string name="scanner_blueprint_demo_btn">Test Demo Blueprint</string>
+    <string name="blueprint_check_kicker">BLUEPRINT META CHECK</string>
+    <string name="blueprint_check_title">Verify &amp; Save Blueprint</string>
+    <string name="blueprint_name_label">Blueprint Name</string>
+    <string name="blueprint_base_weapon_label">BASE WEAPON</string>
+    <string name="blueprint_source_label">SOURCE</string>
+    <string name="blueprint_attachments_label">ATTACHMENTS (%1$d)</string>
+    <string name="blueprint_add_slot_btn">Add / Edit Attachment</string>
+    <string name="blueprint_save_vault_btn">Save to Vault</string>
+    <string name="blueprint_saved_snackbar">Blueprint \"%1$s\" saved to Vault.</string>
+    <string name="blueprint_attachment_name_hint">Attachment name (e.g. Bruen R12 Gen. 4)</string>
+    <string name="blueprint_apply_slot_btn">Set Slot</string>
+
+    <!-- Paket 5B: Battle Pass & Limited-Time Event Tracker -->
+    <string name="dashboard_event_tracker_kicker">EVENT TRACKER // %1$s</string>
+    <string name="dashboard_event_ending_soon_pill">ENDING SOON</string>
+    <string name="dashboard_event_active_pill">ACTIVE</string>
+    <string name="dashboard_event_seed_badge">OFFLINE SEED</string>
+    <string name="dashboard_event_progress">%1$d/%2$d rewards unlocked</string>
+    <string name="dashboard_event_open_cta">Open Event Tracker</string>
+    <string name="intel_tab_events">Events (%1$d)</string>
+    <string name="event_tracker_kicker">SEASON &amp; EVENT TRACKER</string>
+    <string name="event_tracker_title">Battle Pass &amp; Limited Events</string>
+    <string name="event_tracker_filter_all">ALL</string>
+    <string name="event_tracker_filter_battle_pass">BATTLE PASS</string>
+    <string name="event_tracker_filter_events">EVENTS</string>
+    <string name="event_tracker_empty_title">No Active Events in Catalog</string>
+    <string name="event_tracker_empty_desc">There are currently no active limited-time events or Battle Pass tracks in the signed catalog.</string>
+    <string name="event_type_battle_pass">BATTLE PASS</string>
+    <string name="event_type_limited_event">LIMITED EVENT</string>
+    <string name="event_type_weekly_challenge">WEEKLY CHALLENGE</string>
+    <string name="event_source_seed">OFFLINE SEED</string>
+    <string name="event_source_catalog">CATALOG</string>
+    <string name="event_rewards_progress">%1$d/%2$d CLAIMED (%3$d%%)</string>
+    <string name="event_reward_type_blueprint">WEAPON BLUEPRINT</string>
+    <string name="event_reward_type_camo">CAMO</string>
+    <string name="event_reward_type_cosmetic">COSMETIC</string>
+    <string name="event_reward_transfer_vault">Add to Vault</string>
+    <string name="event_reward_in_vault">In Vault ✓</string>
+    <string name="event_reward_vault_saved_snackbar">Blueprint \"%1$s\" added to Vault.</string>
+
+    <!-- Fix-Paket A: Persistent Comments, Local Account Mode, Offline Catalog & Notification Permission -->
+    <string name="meta_comments_input_placeholder">Write a field report or experience with this weapon…</string>
+    <string name="meta_comments_saved_snackbar">Field report saved.</string>
+    <string name="cd_operator_account">Operator account</string>
+    <string name="account_preview_unavailable">Operator accounts are unavailable in preview mode.</string>
+    <string name="account_screen_kicker">OPERATOR ACCOUNT</string>
+    <string name="account_screen_title">Your ZonePulse Identity</string>
+    <string name="account_screen_subtitle">Sign-in is optional. Scanner, Map, Meta, and Intel remain available without an account.</string>
+    <string name="account_local_mode_kicker">LOCAL OPERATOR MODE</string>
+    <string name="account_local_mode_badge">LOCAL ACTIVE</string>
+    <string name="account_local_mode_title">Local Operator Mode Active</string>
+    <string name="account_local_mode_body">Favorites, Blueprint Vault, Weapon Watchlist, and comments are saved securely on this device. Cloud sync is not active in this build.</string>
+    <string name="account_local_mode_pill_favorites">Favorites</string>
+    <string name="account_local_mode_pill_vault">Blueprint Vault</string>
+    <string name="account_local_mode_pill_watchlist">Watchlist</string>
+    <string name="account_local_mode_pill_comments">Field Reports</string>
+    <string name="settings_catalog_kicker">CATALOG &amp; SYNC STATUS</string>
+    <string name="settings_catalog_offline_title">Built-in Offline Catalog Active</string>
+    <string name="settings_catalog_offline_body">No remote sync URL is configured in this build. ZonePulse uses the verified built-in seasonal catalog (v%1$d).</string>
+    <string name="settings_catalog_remote_title">Remote Catalog Sync Active</string>
+    <string name="settings_catalog_remote_body">Signed seasonal updates are synchronized automatically (Catalog v%1$d).</string>
+    <string name="settings_catalog_fallback_title">Offline Fallback Active</string>
+    <string name="settings_catalog_fallback_body">Remote server currently unreachable. Using the locally cached verified catalog (v%1$d).</string>
+    <string name="snackbar_patch_notif_enabled">Patch alerts enabled for watched weapons.</string>
+    <string name="snackbar_patch_notif_denied">Notifications disabled — patch alerts will still appear on the Dashboard.</string>
+
+    <!-- Fix-Paket B: Map search, Loadout feedback, Compare & Scanner Demo/Match HUD -->
+    <string name="map_search_placeholder">Search POI or sector…</string>
+    <string name="meta_build_save_success">Loadout saved.</string>
+    <string name="meta_build_save_error">Save failed: %1$s</string>
+    <string name="meta_import_success">Loadout imported and saved.</string>
+    <string name="meta_import_error">Import failed: %1$s</string>
+    <string name="meta_compare_need_two_snackbar">Select a second loadout to compare (1/2).</string>
+    <string name="scanner_demo_running_badge">DEMO RUNNING</string>
+    <string name="scanner_demo_close_btn">Close demo</string>
+    <string name="scanner_demo_to_match_btn">Open in Match HUD</string>
 </resources>

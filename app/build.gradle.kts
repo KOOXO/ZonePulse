@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -11,9 +12,21 @@ plugins {
 fun buildConfigString(value: String): String =
     "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
 
-val stagingSupabaseUrl = providers.gradleProperty("zonepulse.staging.supabaseUrl").orNull.orEmpty()
-val stagingSupabasePublishableKey =
-    providers.gradleProperty("zonepulse.staging.supabasePublishableKey").orNull.orEmpty()
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+fun resolveDevOrGradleProperty(name: String): String =
+    providers.gradleProperty(name).orNull
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?: localProperties.getProperty(name)?.trim().orEmpty()
+
+val stagingSupabaseUrl = resolveDevOrGradleProperty("zonepulse.staging.supabaseUrl")
+val stagingSupabasePublishableKey = resolveDevOrGradleProperty("zonepulse.staging.supabasePublishableKey")
 val productionSupabaseUrl = providers.gradleProperty("zonepulse.production.supabaseUrl").orNull.orEmpty()
 val productionSupabasePublishableKey =
     providers.gradleProperty("zonepulse.production.supabasePublishableKey").orNull.orEmpty()
@@ -61,7 +74,7 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val catalogManifestUrl = (providers.gradleProperty("zonepulse.catalogManifestUrl").orNull ?: "")
+        val catalogManifestUrl = resolveDevOrGradleProperty("zonepulse.catalogManifestUrl")
             .replace("\"", "\\\"")
         buildConfigField("String", "CATALOG_MANIFEST_URL", "\"$catalogManifestUrl\"")
         buildConfigField("String", "SUPABASE_URL", buildConfigString(""))

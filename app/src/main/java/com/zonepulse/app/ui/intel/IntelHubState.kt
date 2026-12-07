@@ -16,6 +16,8 @@ import com.zonepulse.app.data.knowledge.MapZoneRecord
 import com.zonepulse.app.data.knowledge.PoiCategory
 import com.zonepulse.app.data.knowledge.PoiRecord
 import com.zonepulse.app.data.prefs.UserStateRepository
+import com.zonepulse.app.events.SeasonEventRepository
+import com.zonepulse.app.events.TrackedSeasonEvent
 import com.zonepulse.app.scanner.HistoricalScanReevaluator
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -62,6 +64,7 @@ internal data class IntelPoiEntry(
 internal data class IntelHubLiveData(
     val poiEntries: List<IntelPoiEntry> = emptyList(),
     val mapZones: List<MapZoneRecord> = emptyList(),
+    val trackedEvents: List<TrackedSeasonEvent> = emptyList(),
 )
 
 internal data class FilteredIntelResult(
@@ -76,6 +79,7 @@ internal interface IntelHubEntryPoint {
     fun userStateRepository(): UserStateRepository
     fun historicalScanReevaluator(): HistoricalScanReevaluator
     fun catalogRepository(): CatalogRepository
+    fun seasonEventRepository(): SeasonEventRepository
 }
 
 @Composable
@@ -101,12 +105,14 @@ internal fun rememberIntelHubLiveData(
         return remember { IntelHubLiveData() }
     }
     val knowledgeRepository = entryPoint.knowledgeRepository()
-    val liveFlow = remember(knowledgeRepository, activePatchId) {
+    val seasonEventRepository = entryPoint.seasonEventRepository()
+    val liveFlow = remember(knowledgeRepository, seasonEventRepository, activePatchId) {
         combine(
             knowledgeRepository.observeAllPois(),
             knowledgeRepository.observeAllBunkersWithPoi(activePatchId = activePatchId),
             knowledgeRepository.observeAllMapZones(),
-        ) { allPois, bunkers, zones ->
+            seasonEventRepository.observeEvents(),
+        ) { allPois, bunkers, zones, trackedEvents ->
             val intelByPoi = bunkers.associate { bunker ->
                 bunker.poi.id to (
                     bunker.intel.officialVerified +
@@ -122,6 +128,7 @@ internal fun rememberIntelHubLiveData(
                     )
                 },
                 mapZones = zones,
+                trackedEvents = trackedEvents,
             )
         }
     }

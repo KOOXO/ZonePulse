@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.state.GamingPlatform
 import com.zonepulse.app.ui.state.OcrScanFilter
 import com.zonepulse.app.ui.state.ScannerReticleColor
@@ -44,9 +45,15 @@ object UserPreferenceKeys {
 
     val FAVORITE_POI_IDS = stringPreferencesKey("favorite_poi_ids")
     val FAVORITE_BUILD_IDS = stringPreferencesKey("favorite_build_ids")
+    val WATCHED_WEAPON_IDS = stringPreferencesKey("watched_weapon_ids")
+    val WEAPON_PULSE_VOTES = stringPreferencesKey("weapon_pulse_votes")
+    val WEAPON_COMMENTS_JSON = stringPreferencesKey("weapon_comments_json")
+    val NOTIFICATION_PERMISSION_PROMPTED = booleanPreferencesKey("notification_permission_prompted")
     val RECENT_MAP_IDS = stringPreferencesKey("recent_map_ids")
     val RECENT_WEAPON_IDS = stringPreferencesKey("recent_weapon_ids")
     val SCAN_HISTORY_JSON = stringPreferencesKey("scan_history_json")
+    val SAVED_BLUEPRINTS_JSON = stringPreferencesKey("saved_blueprints_json")
+    val CLAIMED_EVENT_REWARD_IDS = stringPreferencesKey("claimed_event_reward_ids")
 }
 
 interface UserStateRepository {
@@ -61,11 +68,25 @@ interface UserStateRepository {
     suspend fun saveTtsConfig(config: TtsUiConfig)
     suspend fun toggleFavoritePoi(poiId: String)
     suspend fun toggleFavoriteBuild(buildId: String)
+    suspend fun toggleWatchedWeapon(weaponId: String)
+    suspend fun setWeaponPulseVote(weaponId: String, vote: Int)
+    suspend fun addWeaponComment(
+        weaponId: String,
+        author: String,
+        text: String,
+        tags: List<String>,
+        createdAtEpochMs: Long = System.currentTimeMillis(),
+    )
+    suspend fun toggleWeaponCommentUpvote(weaponId: String, commentId: String)
+    suspend fun markNotificationPermissionPrompted()
     suspend fun recordRecentMap(mapId: String)
     suspend fun recordRecentWeapon(weaponId: String)
     suspend fun appendScanSnapshot(snapshot: HistoricalScanSnapshot)
     suspend fun deleteScanSnapshot(scanId: String)
     suspend fun clearScanHistory()
+    suspend fun saveBlueprint(blueprint: SavedWeaponBlueprint)
+    suspend fun deleteBlueprint(id: String)
+    suspend fun toggleEventRewardClaimed(rewardId: String)
 }
 
 @Singleton
@@ -165,6 +186,61 @@ class DataStoreUserStateRepository @Inject constructor(
         }
     }
 
+    override suspend fun toggleWatchedWeapon(weaponId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.WATCHED_WEAPON_IDS])
+            val updated = UserStateCodec.toggleFavorite(current, weaponId)
+            prefs[UserPreferenceKeys.WATCHED_WEAPON_IDS] = UserStateCodec.encodeIdSet(updated)
+        }
+    }
+
+    override suspend fun setWeaponPulseVote(weaponId: String, vote: Int) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeWeaponPulseVotes(prefs[UserPreferenceKeys.WEAPON_PULSE_VOTES])
+            val updated = UserStateCodec.applyWeaponPulseVote(current, weaponId, vote)
+            prefs[UserPreferenceKeys.WEAPON_PULSE_VOTES] = UserStateCodec.encodeWeaponPulseVotes(updated)
+        }
+    }
+
+    override suspend fun addWeaponComment(
+        weaponId: String,
+        author: String,
+        text: String,
+        tags: List<String>,
+        createdAtEpochMs: Long,
+    ) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeWeaponComments(prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON])
+            val updated = UserStateCodec.addWeaponComment(
+                current = current,
+                weaponId = weaponId,
+                author = author,
+                text = text,
+                tags = tags,
+                createdAtEpochMs = createdAtEpochMs,
+            )
+            prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON] = UserStateCodec.encodeWeaponComments(updated)
+        }
+    }
+
+    override suspend fun toggleWeaponCommentUpvote(weaponId: String, commentId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeWeaponComments(prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON])
+            val updated = UserStateCodec.toggleWeaponCommentUpvote(
+                current = current,
+                weaponId = weaponId,
+                commentId = commentId,
+            )
+            prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON] = UserStateCodec.encodeWeaponComments(updated)
+        }
+    }
+
+    override suspend fun markNotificationPermissionPrompted() {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.NOTIFICATION_PERMISSION_PROMPTED] = true
+        }
+    }
+
     override suspend fun recordRecentMap(mapId: String) {
         dataStore.edit { prefs ->
             val current = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_MAP_IDS])
@@ -203,6 +279,40 @@ class DataStoreUserStateRepository @Inject constructor(
         }
     }
 
+    override suspend fun saveBlueprint(blueprint: SavedWeaponBlueprint) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeSavedBlueprints(prefs[UserPreferenceKeys.SAVED_BLUEPRINTS_JSON])
+            val updated = UserStateCodec.upsertSavedBlueprint(current, blueprint)
+            prefs[UserPreferenceKeys.SAVED_BLUEPRINTS_JSON] = UserStateCodec.encodeSavedBlueprints(updated)
+        }
+    }
+
+    override suspend fun deleteBlueprint(id: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeSavedBlueprints(prefs[UserPreferenceKeys.SAVED_BLUEPRINTS_JSON])
+            val updated = UserStateCodec.removeSavedBlueprint(current, id)
+            prefs[UserPreferenceKeys.SAVED_BLUEPRINTS_JSON] = UserStateCodec.encodeSavedBlueprints(updated)
+        }
+    }
+
+    override suspend fun toggleEventRewardClaimed(rewardId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeIdSet(
+                raw = prefs[UserPreferenceKeys.CLAIMED_EVENT_REWARD_IDS],
+                maxSize = UserStateCodec.MAX_CLAIMED_EVENT_REWARDS,
+            )
+            val updated = UserStateCodec.toggleFavorite(
+                current = current,
+                targetId = rewardId,
+                maxSize = UserStateCodec.MAX_CLAIMED_EVENT_REWARDS,
+            )
+            prefs[UserPreferenceKeys.CLAIMED_EVENT_REWARD_IDS] = UserStateCodec.encodeIdSet(
+                ids = updated,
+                maxSize = UserStateCodec.MAX_CLAIMED_EVENT_REWARDS,
+            )
+        }
+    }
+
     companion object {
         internal fun mapPreferencesToState(prefs: Preferences): PersistedUserState {
             val context = PersistedGameContext.validated(
@@ -227,10 +337,22 @@ class DataStoreUserStateRepository @Inject constructor(
             val favorites = PersistedFavorites(
                 favoritePoiIds = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_POI_IDS]),
                 favoriteBuildIds = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_BUILD_IDS]),
+                watchedWeaponIds = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.WATCHED_WEAPON_IDS]),
+                weaponPulseVotes = UserStateCodec.decodeWeaponPulseVotes(prefs[UserPreferenceKeys.WEAPON_PULSE_VOTES]),
             )
             val recentMaps = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_MAP_IDS])
             val recentWeapons = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_WEAPON_IDS])
             val scanHistory = UserStateCodec.decodeScanHistory(prefs[UserPreferenceKeys.SCAN_HISTORY_JSON])
+            val savedBlueprints = UserStateCodec.decodeSavedBlueprints(prefs[UserPreferenceKeys.SAVED_BLUEPRINTS_JSON])
+            val claimedEventRewardIds = UserStateCodec.decodeIdSet(
+                raw = prefs[UserPreferenceKeys.CLAIMED_EVENT_REWARD_IDS],
+                maxSize = UserStateCodec.MAX_CLAIMED_EVENT_REWARDS,
+            )
+            val weaponComments = UserStateCodec.decodeWeaponComments(
+                raw = prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON],
+            )
+            val notificationPermissionPrompted =
+                prefs[UserPreferenceKeys.NOTIFICATION_PERMISSION_PROMPTED] ?: false
 
             return PersistedUserState(
                 context = context,
@@ -246,6 +368,10 @@ class DataStoreUserStateRepository @Inject constructor(
                 recentMapIds = recentMaps,
                 recentWeaponIds = recentWeapons,
                 scanHistory = scanHistory,
+                savedBlueprints = savedBlueprints,
+                claimedEventRewardIds = claimedEventRewardIds,
+                weaponComments = weaponComments,
+                notificationPermissionPrompted = notificationPermissionPrompted,
             )
         }
     }

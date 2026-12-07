@@ -7,6 +7,8 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -134,149 +136,149 @@ internal fun InteractiveMapCanvas(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Provenance gate badge + Toolbar Controls
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                shape = TacticalShapes.pill,
-                color = if (renderable.isGridOnlyFallback) {
-                    TrustSemanticColors.unknownTint
+        // Full-width provenance gate notice (never squeezed next to toolbar controls)
+        Surface(
+            shape = TacticalShapes.innerTile,
+            color = if (renderable.isGridOnlyFallback) {
+                TrustSemanticColors.unknownTint
+            } else {
+                TrustSemanticColors.verifiedTint
+            },
+            border = BorderStroke(
+                1.dp,
+                if (renderable.isGridOnlyFallback) {
+                    TrustSemanticColors.unknownBorder
                 } else {
-                    TrustSemanticColors.verifiedTint
+                    TrustSemanticColors.verifiedBorder
+                },
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(
+                    if (renderable.isGridOnlyFallback) {
+                        R.string.map_grid_provenance_badge
+                    } else {
+                        R.string.map_grid_provenance_approved
+                    },
+                ),
+                style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                color = if (renderable.isGridOnlyFallback) {
+                    TrustSemanticColors.unknownGray
+                } else {
+                    TrustSemanticColors.verifiedGreen
+                },
+                maxLines = 2,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        }
+
+        // Toolbar Controls
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            // Distance Measure Toggle Chip
+            Surface(
+                onClick = {
+                    isMeasureMode = !isMeasureMode
+                    if (!isMeasureMode) {
+                        measurePointA = null
+                        measurePointB = null
+                    }
+                },
+                shape = TacticalShapes.pill,
+                color = if (isMeasureMode) {
+                    BrandColors.secondary.copy(alpha = 0.2f)
+                } else {
+                    ZonePulseColors.raised
                 },
                 border = BorderStroke(
                     1.dp,
-                    if (renderable.isGridOnlyFallback) {
-                        TrustSemanticColors.unknownBorder
+                    if (isMeasureMode) {
+                        BrandColors.secondary
                     } else {
-                        TrustSemanticColors.verifiedBorder
+                        ZonePulseColors.borderStrong
                     },
                 ),
-                modifier = Modifier.weight(1f, fill = false),
             ) {
-                Text(
-                    text = stringResource(
-                        if (renderable.isGridOnlyFallback) {
-                            R.string.map_grid_provenance_badge
-                        } else {
-                            R.string.map_grid_provenance_approved
-                        },
-                    ),
-                    style = TacticalType.kicker.copy(fontSize = 9.5.sp),
-                    color = if (renderable.isGridOnlyFallback) {
-                        TrustSemanticColors.unknownGray
-                    } else {
-                        TrustSemanticColors.verifiedGreen
-                    },
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Straighten,
+                        contentDescription = null,
+                        tint = if (isMeasureMode) BrandColors.secondary else ZonePulseColors.muted,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (isMeasureMode) {
+                                R.string.map_grid_measure_mode_on
+                            } else {
+                                R.string.map_grid_measure_mode_off
+                            },
+                        ),
+                        style = TacticalType.kicker.copy(fontSize = 10.sp),
+                        color = if (isMeasureMode) BrandColors.secondary else ZonePulseColors.text,
+                        maxLines = 1,
+                    )
+                }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // Pin Placement Mode Chip
+            Surface(
+                onClick = onTogglePinPlacementMode,
+                shape = TacticalShapes.pill,
+                color = if (isPinPlacementMode) {
+                    TrustSemanticColors.observationTint
+                } else {
+                    ZonePulseColors.raised
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (isPinPlacementMode) {
+                        TrustSemanticColors.observationBorder
+                    } else {
+                        ZonePulseColors.borderStrong
+                    },
+                ),
             ) {
-                // Distance Measure Toggle Chip
-                Surface(
-                    onClick = {
-                        isMeasureMode = !isMeasureMode
-                        if (!isMeasureMode) {
-                            measurePointA = null
-                            measurePointB = null
-                        }
-                    },
-                    shape = TacticalShapes.pill,
-                    color = if (isMeasureMode) {
-                        BrandColors.secondary.copy(alpha = 0.2f)
-                    } else {
-                        ZonePulseColors.raised
-                    },
-                    border = BorderStroke(
-                        1.dp,
-                        if (isMeasureMode) {
-                            BrandColors.secondary
-                        } else {
-                            ZonePulseColors.borderStrong
-                        },
-                    ),
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Straighten,
-                            contentDescription = null,
-                            tint = if (isMeasureMode) BrandColors.secondary else ZonePulseColors.muted,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = stringResource(
-                                if (isMeasureMode) {
-                                    R.string.map_grid_measure_mode_on
-                                } else {
-                                    R.string.map_grid_measure_mode_off
-                                },
-                            ),
-                            style = TacticalType.kicker.copy(fontSize = 10.sp),
-                            color = if (isMeasureMode) BrandColors.secondary else ZonePulseColors.text,
-                        )
-                    }
-                }
-
-                // Pin Placement Mode Chip
-                Surface(
-                    onClick = onTogglePinPlacementMode,
-                    shape = TacticalShapes.pill,
-                    color = if (isPinPlacementMode) {
-                        TrustSemanticColors.observationTint
-                    } else {
-                        ZonePulseColors.raised
-                    },
-                    border = BorderStroke(
-                        1.dp,
-                        if (isPinPlacementMode) {
-                            TrustSemanticColors.observationBorder
+                    Icon(
+                        imageVector = Icons.Rounded.AddLocationAlt,
+                        contentDescription = null,
+                        tint = if (isPinPlacementMode) {
+                            TrustSemanticColors.observationGold
                         } else {
-                            ZonePulseColors.borderStrong
+                            BrandColors.primary
                         },
-                    ),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AddLocationAlt,
-                            contentDescription = null,
-                            tint = if (isPinPlacementMode) {
-                                TrustSemanticColors.observationGold
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(
+                            if (isPinPlacementMode) {
+                                R.string.map_grid_pin_mode_on
                             } else {
-                                BrandColors.primary
+                                R.string.map_grid_pin_mode_off
                             },
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = stringResource(
-                                if (isPinPlacementMode) {
-                                    R.string.map_grid_pin_mode_on
-                                } else {
-                                    R.string.map_grid_pin_mode_off
-                                },
-                            ),
-                            style = TacticalType.kicker.copy(fontSize = 10.sp),
-                            color = if (isPinPlacementMode) {
-                                TrustSemanticColors.observationGold
-                            } else {
-                                ZonePulseColors.text
-                            },
-                        )
-                    }
+                        ),
+                        style = TacticalType.kicker.copy(fontSize = 10.sp),
+                        color = if (isPinPlacementMode) {
+                            TrustSemanticColors.observationGold
+                        } else {
+                            ZonePulseColors.text
+                        },
+                        maxLines = 1,
+                    )
                 }
             }
         }

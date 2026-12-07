@@ -3,6 +3,8 @@ package com.zonepulse.app.ui.account
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,9 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -27,8 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zonepulse.app.R
 import com.zonepulse.app.data.account.FavoriteContentType
 import com.zonepulse.app.data.account.OperatorAccountEvent
 import com.zonepulse.app.data.account.OperatorAccountRepository
@@ -36,14 +43,19 @@ import com.zonepulse.app.data.account.OperatorAvatar
 import com.zonepulse.app.data.account.OperatorFavorite
 import com.zonepulse.app.data.account.OperatorNamePolicy
 import com.zonepulse.app.data.account.OperatorProfile
+import com.zonepulse.app.ui.components.StatusPill
+import com.zonepulse.app.ui.components.TacticalCard
+import com.zonepulse.app.ui.components.TacticalCardHeader
 import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalType
+import com.zonepulse.app.ui.theme.TrustSemanticColors
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OperatorAccountScreen(
     repository: OperatorAccountRepository,
@@ -116,21 +128,72 @@ fun OperatorAccountScreen(
             .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("OPERATOR ACCOUNT", style = TacticalType.kicker, color = BrandColors.primary)
-        Text("Your ZonePulse identity", style = TacticalType.hudTitle, color = ZonePulseColors.text)
         Text(
-            "Sign in is optional. Scanner, Map, Meta and Intel remain available without an account.",
+            text = stringResource(R.string.account_screen_kicker),
+            style = TacticalType.kicker,
+            color = BrandColors.primary,
+        )
+        Text(
+            text = stringResource(R.string.account_screen_title),
+            style = TacticalType.hudTitle,
+            color = ZonePulseColors.text,
+        )
+        Text(
+            text = stringResource(R.string.account_screen_subtitle),
+            style = MaterialTheme.typography.bodySmall,
             color = ZonePulseColors.muted,
+            lineHeight = 18.sp,
         )
 
         if (!repository.isConfigured) {
-            AccountCard {
-                Text("Accounts are not configured in this build.", color = ZonePulseColors.text)
-                Spacer(Modifier.height(6.dp))
+            TacticalCard(
+                borderColor = TrustSemanticColors.verifiedBorder,
+                bracketColor = TrustSemanticColors.verifiedGreen.copy(alpha = 0.85f),
+            ) {
+                TacticalCardHeader(
+                    title = stringResource(R.string.account_local_mode_kicker),
+                    titleColor = TrustSemanticColors.verifiedGreen,
+                ) {
+                    StatusPill(
+                        text = stringResource(R.string.account_local_mode_badge),
+                        containerColor = TrustSemanticColors.verifiedTint,
+                        borderColor = TrustSemanticColors.verifiedBorder,
+                        contentColor = TrustSemanticColors.verifiedGreen,
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    "Core features continue to work offline. Connect the approved Supabase staging project to enable sync.",
-                    color = ZonePulseColors.muted,
+                    text = stringResource(R.string.account_local_mode_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = ZonePulseColors.text,
                 )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.account_local_mode_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ZonePulseColors.muted,
+                    lineHeight = 18.sp,
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(
+                        R.string.account_local_mode_pill_favorites,
+                        R.string.account_local_mode_pill_vault,
+                        R.string.account_local_mode_pill_watchlist,
+                        R.string.account_local_mode_pill_comments,
+                    ).forEach { labelRes ->
+                        StatusPill(
+                            text = stringResource(labelRes),
+                            containerColor = ZonePulseColors.raised,
+                            borderColor = ZonePulseColors.borderStrong,
+                            contentColor = BrandColors.primary,
+                        )
+                    }
+                }
             }
         } else if (session == null) {
             AccountCard {

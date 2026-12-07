@@ -9,6 +9,9 @@ import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.prefs.HistoricalScanSnapshot
 import com.zonepulse.app.data.prefs.PersistedFavorites
+import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
+import com.zonepulse.app.ui.arsenal.CommunityComment
+import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalAccentPreset
 import com.zonepulse.app.ui.theme.TrustSemanticColors
@@ -208,6 +211,7 @@ data class TtsUiAvailability(
 
 enum class IntelHubSection {
     KNOWLEDGE,
+    EVENT_TRACKER,
     SAVED_SCANS,
 }
 
@@ -231,10 +235,16 @@ data class CompanionUiState(
     val recentMapIds: List<String> = emptyList(),
     val recentWeaponIds: List<String> = emptyList(),
     val scanHistory: List<HistoricalScanSnapshot> = emptyList(),
+    val savedBlueprints: List<SavedWeaponBlueprint> = emptyList(),
+    val claimedEventRewardIds: Set<String> = emptySet(),
+    val weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
+    val notificationPermissionPrompted: Boolean = false,
+    val checklistStates: Map<String, TacticalChecklist> = emptyMap(),
     val intelInitialSection: IntelHubSection = IntelHubSection.KNOWLEDGE,
     val intelFocusedPoiId: String? = null,
     val intelFocusedScanId: String? = null,
     val mapFocusedPoiId: String? = null,
+    val arsenalFocusedWeaponId: String? = null,
     val showMapPickerSheet: Boolean = false,
     val showTtsSheet: Boolean = false,
     val showSettingsSheet: Boolean = false,

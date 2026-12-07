@@ -17,11 +17,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -36,11 +40,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,20 +59,34 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zonepulse.app.R
+import com.zonepulse.app.arsenal.WeaponPatchAlert
+import com.zonepulse.app.arsenal.WeaponPatchAlertType
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.knowledge.PoiRecord
 import com.zonepulse.app.data.prefs.HistoricalScanSnapshot
+import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
+import com.zonepulse.app.events.EventCountdownCalculator
+import com.zonepulse.app.events.EventCountdownStatus
+import com.zonepulse.app.events.EventDataSource
+import com.zonepulse.app.events.TrackedSeasonEvent
 import com.zonepulse.app.scanner.HistoricalScanReevaluator
 import com.zonepulse.app.ui.components.DataOriginBadge
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
+import com.zonepulse.app.ui.components.performTacticalHaptic
+import com.zonepulse.app.ui.intel.EventTrackerSheet
+import com.zonepulse.app.ui.intel.countdownStatusAccent
+import com.zonepulse.app.ui.intel.countdownStatusBorder
+import com.zonepulse.app.ui.intel.countdownStatusTint
+import com.zonepulse.app.ui.intel.rememberTickerEpochMs
 import com.zonepulse.app.ui.state.CompanionUiState
 import com.zonepulse.app.ui.state.GameContextState
 import com.zonepulse.app.ui.state.PatchOption
 import com.zonepulse.app.ui.state.ScannerCameraStatus
 import com.zonepulse.app.ui.theme.BrandColors
+import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
@@ -85,6 +109,9 @@ fun DashboardScreen(
     onOpenScanDetail: (HistoricalScanSnapshot) -> Unit = { onOpenSavedScans() },
     onOpenPoiInIntel: (PoiRecord) -> Unit = { onOpenIntel() },
     onQuickSwitchMap: (GameMap) -> Unit = {},
+    onOpenWeaponInArsenal: (String) -> Unit = { onOpenMeta() },
+    onToggleEventRewardClaimed: (String) -> Unit = {},
+    onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val activeMap = state.activeMap
@@ -92,6 +119,12 @@ fun DashboardScreen(
     val liveData = rememberDashboardLiveData(state)
     val locale = LocalLocale.current.platformLocale
     val scanDateFormat = remember(locale) { SimpleDateFormat("MM-dd HH:mm", locale) }
+    val nowEpochMs = rememberTickerEpochMs()
+    var showEventTrackerSheet by rememberSaveable { mutableStateOf(false) }
+
+    val urgentEvent = remember(liveData.trackedEvents, nowEpochMs) {
+        EventCountdownCalculator.selectMostUrgentEvent(liveData.trackedEvents, nowEpochMs)
+    }
 
     val platformShort = stringResource(state.platform.shortLabelRes)
     val cameraLabel = when (state.scannerCameraStatus) {
@@ -138,6 +171,31 @@ fun DashboardScreen(
                     text = stringResource(R.string.dashboard_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = ZonePulseColors.muted,
+                )
+            }
+        }
+
+        // 0. Watched Weapon Patch-Day Alerts (NERF / BUFF)
+        if (liveData.watchedWeaponAlerts.isNotEmpty()) {
+            items(
+                items = liveData.watchedWeaponAlerts,
+                key = { alert -> "watch_alert_${alert.weaponId}" },
+            ) { alert ->
+                WatchedWeaponPatchAlertCard(
+                    alert = alert,
+                    onOpenWeaponInArsenal = onOpenWeaponInArsenal,
+                )
+            }
+        }
+
+        // 0b. Urgent Battle Pass / Limited-Time Event Tracker Widget
+        if (urgentEvent != null) {
+            item {
+                DashboardEventTrackerCard(
+                    event = urgentEvent,
+                    nowEpochMs = nowEpochMs,
+                    claimedRewardIds = state.claimedEventRewardIds,
+                    onClick = { showEventTrackerSheet = true },
                 )
             }
         }
@@ -496,7 +554,7 @@ fun DashboardScreen(
                         }
                         liveData.favoriteBuilds.take(3).forEach { build ->
                             Surface(
-                                onClick = onOpenMeta,
+                                onClick = { onOpenWeaponInArsenal(build.weaponId) },
                                 shape = TacticalShapes.innerTile,
                                 color = ZonePulseColors.raised,
                                 border = BorderStroke(1.dp, ZonePulseColors.border),
@@ -590,7 +648,7 @@ fun DashboardScreen(
                         ) {
                             liveData.recentWeapons.take(4).forEach { weapon ->
                                 Surface(
-                                    onClick = onOpenMeta,
+                                    onClick = { onOpenWeaponInArsenal(weapon.id) },
                                     shape = TacticalShapes.pill,
                                     color = ZonePulseColors.raised,
                                     border = BorderStroke(1.dp, ZonePulseColors.borderStrong),
@@ -642,6 +700,288 @@ fun DashboardScreen(
                     onClick = onOpenIntel,
                 )
             }
+        }
+    }
+
+    if (showEventTrackerSheet) {
+        EventTrackerSheet(
+            events = liveData.trackedEvents,
+            claimedRewardIds = state.claimedEventRewardIds,
+            savedBlueprints = state.savedBlueprints,
+            onToggleRewardClaimed = onToggleEventRewardClaimed,
+            onTransferBlueprintToVault = onSaveBlueprint,
+            onDismiss = { showEventTrackerSheet = false },
+        )
+    }
+}
+
+@Composable
+private fun DashboardEventTrackerCard(
+    event: TrackedSeasonEvent,
+    nowEpochMs: Long,
+    claimedRewardIds: Set<String>,
+    onClick: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val locale = LocalLocale.current.platformLocale
+    val isGerman = locale.language.equals("de", ignoreCase = true)
+
+    val countdown = remember(event.endsAtEpochMs, nowEpochMs) {
+        EventCountdownCalculator.evaluate(event.endsAtEpochMs, nowEpochMs)
+    }
+    val progress = remember(event.rewards, claimedRewardIds) {
+        EventCountdownCalculator.calculateProgress(event.rewards, claimedRewardIds)
+    }
+
+    val accentColor = countdownStatusAccent(countdown.status)
+    val borderColor = countdownStatusBorder(countdown.status)
+    val tintColor = countdownStatusTint(countdown.status)
+
+    TacticalCard(
+        borderColor = borderColor,
+        bracketColor = accentColor,
+        backgroundColor = if (countdown.status == EventCountdownStatus.ENDING_SOON) {
+            tintColor.copy(alpha = 0.25f)
+        } else {
+            ZonePulseColors.surface
+        },
+        onClick = {
+            performTacticalHaptic(haptic)
+            onClick()
+        },
+    ) {
+        TacticalCardHeader(
+            title = stringResource(
+                R.string.dashboard_event_tracker_kicker,
+                countdown.compactLabel(isGerman),
+            ),
+            titleColor = accentColor,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (event.dataSource == EventDataSource.OFFLINE_SEED) {
+                    StatusPill(
+                        text = stringResource(R.string.dashboard_event_seed_badge),
+                        containerColor = ZonePulseColors.raised,
+                        borderColor = ZonePulseColors.borderStrong,
+                        contentColor = ZonePulseColors.muted,
+                    )
+                }
+                StatusPill(
+                    text = stringResource(
+                        if (countdown.status == EventCountdownStatus.ENDING_SOON) {
+                            R.string.dashboard_event_ending_soon_pill
+                        } else {
+                            R.string.dashboard_event_active_pill
+                        },
+                    ),
+                    containerColor = tintColor,
+                    borderColor = borderColor,
+                    contentColor = accentColor,
+                    icon = Icons.Rounded.Schedule,
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = event.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = ZonePulseColors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.dashboard_event_progress,
+                        progress.completedCount,
+                        progress.totalCount,
+                    ),
+                    style = TacticalType.telemetry.copy(fontSize = 11.sp),
+                    color = ZonePulseColors.muted,
+                )
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = stringResource(R.string.dashboard_event_open_cta),
+                tint = accentColor,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(TacticalShapes.pill)
+                .background(ZonePulseColors.raised),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progress.fraction)
+                    .height(6.dp)
+                    .background(accentColor),
+            )
+        }
+    }
+}
+
+@Composable
+private fun WatchedWeaponPatchAlertCard(
+    alert: WeaponPatchAlert,
+    onOpenWeaponInArsenal: (String) -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val isNerf = alert.alertType == WeaponPatchAlertType.NERF
+    val accentColor = if (isNerf) TacticalPalette.signalRed else TacticalPalette.tacticalGreen
+    val borderColor = if (isNerf) TacticalPalette.dangerBorder else TacticalPalette.signalBorder
+    val tintColor = if (isNerf) TacticalPalette.dangerTint else TacticalPalette.signalTint
+    val kickerRes = if (isNerf) {
+        R.string.dashboard_patch_alert_nerf_kicker
+    } else {
+        R.string.dashboard_patch_alert_buff_kicker
+    }
+
+    TacticalCard(
+        borderColor = borderColor,
+        bracketColor = accentColor,
+        backgroundColor = tintColor.copy(alpha = 0.28f),
+    ) {
+        TacticalCardHeader(
+            title = stringResource(kickerRes),
+            titleColor = accentColor,
+        ) {
+            StatusPill(
+                text = alert.patchLabel.ifBlank { stringResource(R.string.dashboard_patch_alert_watched_badge) },
+                containerColor = ZonePulseColors.raised,
+                borderColor = borderColor,
+                contentColor = accentColor,
+                icon = if (isNerf) {
+                    Icons.AutoMirrored.Rounded.TrendingDown
+                } else {
+                    Icons.AutoMirrored.Rounded.TrendingUp
+                },
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "${alert.weaponName} · ${alert.weaponClass}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = ZonePulseColors.text,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (alert.currentScore != null) {
+                StatusPill(
+                    text = "SCORE ${alert.currentScore}",
+                    containerColor = ZonePulseColors.surface,
+                    borderColor = borderColor,
+                    contentColor = accentColor,
+                )
+            }
+        }
+
+        if (alert.summary.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = alert.summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = ZonePulseColors.text.copy(alpha = 0.9f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 17.sp,
+            )
+        }
+
+        val replacement = alert.replacement
+        if (isNerf && replacement != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Surface(
+                shape = TacticalShapes.innerTile,
+                color = ZonePulseColors.surface,
+                border = BorderStroke(1.dp, TacticalPalette.signalBorder),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (replacement.metaScore != null) {
+                            stringResource(
+                                R.string.dashboard_patch_alert_replacement_meta,
+                                replacement.weaponClass,
+                                replacement.weaponName,
+                                replacement.metaScore,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.dashboard_patch_alert_replacement,
+                                replacement.weaponClass,
+                                replacement.weaponName,
+                            )
+                        },
+                        style = TacticalType.telemetry.copy(fontSize = 11.sp),
+                        color = TacticalPalette.tacticalGreen,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        val targetWeaponId = if (isNerf && replacement != null) replacement.weaponId else alert.weaponId
+        Button(
+            onClick = {
+                performTacticalHaptic(haptic)
+                onOpenWeaponInArsenal(targetWeaponId)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = TacticalShapes.innerTile,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = accentColor,
+                contentColor = ZonePulseColors.background,
+            ),
+        ) {
+            Text(
+                text = stringResource(
+                    if (isNerf && replacement != null) {
+                        R.string.dashboard_patch_alert_view_replacement
+                    } else {
+                        R.string.dashboard_patch_alert_view_weapon
+                    },
+                ),
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(17.dp),
+            )
         }
     }
 }

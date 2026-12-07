@@ -44,14 +44,18 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -66,10 +70,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +89,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,11 +103,15 @@ import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.knowledge.PoiRecord
 import com.zonepulse.app.data.prefs.HistoricalScanSnapshot
+import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
+import com.zonepulse.app.scanner.ScannerDemoScenario
+import com.zonepulse.app.ui.arsenal.ScannerBlueprintCheckSheet
 import com.zonepulse.app.ui.components.SourceStampRow
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
 import com.zonepulse.app.ui.components.TacticalGridBackdrop
+import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.map.localizedMapDescription
 import com.zonepulse.app.ui.state.CompanionUiState
 import com.zonepulse.app.ui.state.GamingPlatform
@@ -138,13 +150,58 @@ fun ScannerScreen(
     onOpenIntelSavedScans: () -> Unit = {},
     onOpenPoiOnMap: (PoiRecord) -> Unit = {},
     onOpenPoiInIntel: (PoiRecord) -> Unit = {},
+    onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
     cameraPreviewSlot: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val haptic = LocalHapticFeedback.current
+
+    var isMatchModeActive by rememberSaveable { mutableStateOf(false) }
+    var isDemoRunning by remember { mutableStateOf(false) }
+    var demoStepIndex by remember { mutableStateOf(0) }
+    var isDemoCompleted by remember { mutableStateOf(false) }
+
     val activeMap = state.activeMap
     val platformShort = stringResource(state.platform.shortLabelRes)
     val cameraStatus = state.scannerCameraStatus
     val isRunning = cameraStatus == ScannerCameraStatus.Running
     val hasConfirmedOcr = !state.ocrCandidate.literalText.isNullOrBlank() && !state.ocrCandidate.hadError
+
+    DisposableEffect(isMatchModeActive) {
+        if (isMatchModeActive) {
+            view.keepScreenOn = true
+        }
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
+
+    LaunchedEffect(isDemoRunning) {
+        if (isDemoRunning) {
+            isDemoCompleted = false
+            demoStepIndex = 1
+            delay(2200)
+            demoStepIndex = 2
+            delay(3200)
+            demoStepIndex = 3
+            isDemoCompleted = true
+            isDemoRunning = false
+        }
+    }
+
+    if (isMatchModeActive) {
+        MatchModeOledHud(
+            activeMap = activeMap,
+            modeLabel = state.selectedMode.label,
+            demoResult = if (isDemoCompleted) ScannerDemoScenario.getFinalResult() else null,
+            onExitMatchMode = {
+                performTacticalHaptic(haptic)
+                isMatchModeActive = false
+            },
+        )
+        return
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -370,6 +427,97 @@ fun ScannerScreen(
                     onRetryCamera = onRetryCamera,
                 )
 
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            isDemoCompleted = false
+                            demoStepIndex = 0
+                            isDemoRunning = true
+                        },
+                        enabled = !isDemoRunning,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp),
+                        shape = TacticalShapes.innerTile,
+                        border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = TacticalPalette.amberTint,
+                            contentColor = ZonePulseColors.amber,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.scanner_demo_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            isMatchModeActive = true
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(40.dp),
+                        shape = TacticalShapes.innerTile,
+                        border = BorderStroke(1.dp, BrandColors.primaryBorder),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = BrandColors.primaryTint,
+                            contentColor = BrandColors.primary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SportsEsports,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.scanner_match_mode_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                if (isDemoRunning || isDemoCompleted) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    ScannerDemoSimulationCard(
+                        activeMapName = activeMap.name,
+                        demoStepIndex = demoStepIndex,
+                        isDemoRunning = isDemoRunning,
+                        isDemoCompleted = isDemoCompleted,
+                        onOpenMatchMode = {
+                            performTacticalHaptic(haptic)
+                            isMatchModeActive = true
+                        },
+                        onCloseDemo = {
+                            isDemoRunning = false
+                            isDemoCompleted = false
+                            demoStepIndex = 0
+                        },
+                    )
+                }
+
                 if (cameraStatus == ScannerCameraStatus.PermissionDenied ||
                     cameraStatus == ScannerCameraStatus.CameraUnavailable
                 ) {
@@ -403,6 +551,7 @@ fun ScannerScreen(
                 onOpenIntelSavedScans = onOpenIntelSavedScans,
                 onOpenPoiOnMap = onOpenPoiOnMap,
                 onOpenPoiInIntel = onOpenPoiInIntel,
+                onSaveBlueprint = onSaveBlueprint,
             )
         }
 
@@ -1082,14 +1231,17 @@ private fun OcrCandidateCard(
     onOpenIntelSavedScans: () -> Unit,
     onOpenPoiOnMap: (PoiRecord) -> Unit,
     onOpenPoiInIntel: (PoiRecord) -> Unit,
+    onSaveBlueprint: (SavedWeaponBlueprint) -> Unit,
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     var readoutLatch by remember { mutableStateOf(OcrReadoutLatch()) }
     var editedText by remember { mutableStateOf<String?>(null) }
     var isEditing by remember { mutableStateOf(false) }
     var draftText by remember { mutableStateOf("") }
     var copiedRecently by remember { mutableStateOf(false) }
     var savedSignature by remember { mutableStateOf<String?>(null) }
+    var blueprintCheckRawText by remember { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = isEditing) {
         isEditing = false
@@ -1429,6 +1581,65 @@ private fun OcrCandidateCard(
                             ),
                             style = TacticalType.kicker.copy(fontSize = 10.sp),
                             color = if (isSavedCurrent) TrustSemanticColors.verifiedGreen else BrandColors.primary,
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        blueprintCheckRawText = displayedText.orEmpty()
+                    },
+                    shape = TacticalShapes.pill,
+                    color = TacticalPalette.goldTint,
+                    border = BorderStroke(1.dp, TacticalPalette.goldBorder),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Verified,
+                            contentDescription = null,
+                            tint = ZonePulseColors.gold,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.scanner_blueprint_check_btn),
+                            style = TacticalType.kicker.copy(fontSize = 10.sp),
+                            color = ZonePulseColors.gold,
+                        )
+                    }
+                }
+            }
+
+            if (!isEditing) {
+                Surface(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        blueprintCheckRawText =
+                            "Patriot XMR\nShadow Ops\nSO 898F 19\nBruen R12 Gen. 4\n50 Round Drum Mag\nVLK Trimmer"
+                    },
+                    shape = TacticalShapes.pill,
+                    color = ZonePulseColors.raised,
+                    border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Inventory2,
+                            contentDescription = null,
+                            tint = ZonePulseColors.amber,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.scanner_blueprint_demo_btn),
+                            style = TacticalType.kicker.copy(fontSize = 10.sp),
+                            color = ZonePulseColors.amber,
                         )
                     }
                 }
@@ -1842,6 +2053,15 @@ private fun OcrCandidateCard(
             lineHeight = 17.sp,
         )
     }
+
+    if (blueprintCheckRawText != null) {
+        ScannerBlueprintCheckSheet(
+            selectedMode = state.selectedMode,
+            rawOcrText = blueprintCheckRawText.orEmpty(),
+            onSaveBlueprint = onSaveBlueprint,
+            onDismiss = { blueprintCheckRawText = null },
+        )
+    }
 }
 
 @Composable
@@ -2004,6 +2224,209 @@ internal fun DrawScope.drawScannerReticleOverlay(
             )
         }
         ScannerReticleStyle.OFF -> Unit
+    }
+}
+
+@Composable
+private fun MatchModeOledHud(
+    activeMap: GameMap,
+    modeLabel: String,
+    demoResult: com.zonepulse.app.scanner.DemoScanResult?,
+    onExitMatchMode: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(24.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.scanner_match_mode_title),
+                    style = TacticalType.kicker.copy(fontSize = 14.sp),
+                    color = BrandColors.primary,
+                )
+                StatusPill(
+                    text = "${activeMap.name} • $modeLabel",
+                    containerColor = Color(0xFF141C26),
+                    borderColor = Color(0xFF242A38),
+                    contentColor = ZonePulseColors.amber,
+                )
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                StatusPill(
+                    text = if (demoResult != null) stringResource(R.string.scanner_demo_badge) else "LIVE MATCH HUD",
+                    containerColor = TacticalPalette.signalTint,
+                    borderColor = TacticalPalette.signalBorder,
+                    contentColor = ZonePulseColors.signal,
+                )
+                Text(
+                    text = demoResult?.weaponName ?: "RAM-7",
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontSize = 44.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                    ),
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = "${demoResult?.sectorName ?: "SEKTOR D4"} // ${activeMap.name.uppercase()}",
+                    style = TacticalType.telemetry.copy(fontSize = 20.sp),
+                    color = ZonePulseColors.amber,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = demoResult?.recommendation ?: "VT-7 Spiritfire Suppressor L • JAK Glassless Optic",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = ZonePulseColors.signal,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = onExitMatchMode,
+                    shape = TacticalShapes.pill,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = TrustSemanticColors.revokedRed,
+                        contentColor = Color.White,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(54.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.scanner_match_mode_exit),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScannerDemoSimulationCard(
+    activeMapName: String,
+    demoStepIndex: Int,
+    isDemoRunning: Boolean,
+    isDemoCompleted: Boolean,
+    onOpenMatchMode: () -> Unit,
+    onCloseDemo: () -> Unit,
+) {
+    val steps = remember(activeMapName) { ScannerDemoScenario.stepsForMap(activeMapName) }
+    val currentStep = steps.firstOrNull { it.stepIndex == demoStepIndex } ?: steps.first()
+    val result = remember { ScannerDemoScenario.getFinalResult() }
+
+    Surface(
+        shape = TacticalShapes.innerTile,
+        color = ZonePulseColors.raised,
+        border = BorderStroke(
+            1.dp,
+            if (isDemoCompleted) TacticalPalette.signalBorder else TacticalPalette.amberBorder,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StatusPill(
+                    text = stringResource(
+                        if (isDemoRunning) R.string.scanner_demo_running_badge
+                        else R.string.scanner_demo_badge,
+                    ),
+                    containerColor = if (isDemoCompleted) TacticalPalette.signalTint else TacticalPalette.amberTint,
+                    borderColor = if (isDemoCompleted) TacticalPalette.signalBorder else TacticalPalette.amberBorder,
+                    contentColor = if (isDemoCompleted) ZonePulseColors.signal else ZonePulseColors.amber,
+                )
+                Text(
+                    text = "STEP ${currentStep.stepIndex}/3 · ${currentStep.title}",
+                    style = TacticalType.kicker.copy(fontSize = 10.sp),
+                    color = ZonePulseColors.muted,
+                )
+            }
+
+            Text(
+                text = currentStep.readoutText,
+                style = TacticalType.telemetry.copy(fontSize = 11.5.sp),
+                color = ZonePulseColors.text,
+            )
+
+            if (isDemoCompleted) {
+                Text(
+                    text = "${result.weaponName} · ${result.sectorName} // ${activeMapName.uppercase()} · META ${result.metaScore}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = ZonePulseColors.signal,
+                )
+                Text(
+                    text = result.recommendation,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ZonePulseColors.muted,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = onOpenMatchMode,
+                        modifier = Modifier.weight(1f),
+                        shape = TacticalShapes.innerTile,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = BrandColors.primaryTint,
+                            contentColor = BrandColors.primary,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.scanner_demo_to_match_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onCloseDemo,
+                        shape = TacticalShapes.innerTile,
+                        border = BorderStroke(1.dp, ZonePulseColors.borderStrong),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ZonePulseColors.muted),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.scanner_demo_close_btn),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

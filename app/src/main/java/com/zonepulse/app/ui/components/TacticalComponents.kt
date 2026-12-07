@@ -1,5 +1,11 @@
 package com.zonepulse.app.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -11,20 +17,27 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +48,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +69,10 @@ import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.TrustSemanticColors
 import com.zonepulse.app.ui.theme.ZonePulseColors
+
+internal fun performTacticalHaptic(haptic: HapticFeedback?) {
+    haptic?.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+}
 
 @Composable
 internal fun ZonePulseBrandMark(
@@ -100,21 +120,32 @@ internal fun ZonePulseBrandMark(
 @Composable
 internal fun TacticalCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = ZonePulseColors.border,
+    borderColor: Color = ZonePulseColors.outlineSoft,
     bracketColor: Color = LocalPersonalUiAccent.current.primary.copy(alpha = 0.55f),
-    backgroundColor: Color = ZonePulseColors.surface,
+    backgroundColor: Color = ZonePulseColors.surface0,
+    isHighlighted: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val shape = TacticalShapes.card
+    val effectiveBorder = if (isHighlighted) BrandColors.primaryBorder else borderColor
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable {
+                        performTacticalHaptic(haptic)
+                        onClick()
+                    }
+                } else Modifier
+            ),
         shape = shape,
         color = backgroundColor,
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(0.8.dp, effectiveBorder),
         tonalElevation = 0.dp,
     ) {
         Column(
@@ -122,7 +153,7 @@ internal fun TacticalCard(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            TacticalPalette.cardGradientTop.copy(alpha = 0.72f),
+                            TacticalPalette.cardGradientTop.copy(alpha = if (isHighlighted) 0.85f else 0.72f),
                             TacticalPalette.cardGradientBottom,
                         ),
                     ),
@@ -131,16 +162,17 @@ internal fun TacticalCard(
                     drawContent()
                     val bracketLen = 10.dp.toPx()
                     val stroke = 1.5.dp.toPx()
-                    drawLine(bracketColor, Offset(0f, 0f), Offset(bracketLen, 0f), stroke)
-                    drawLine(bracketColor, Offset(0f, 0f), Offset(0f, bracketLen), stroke)
+                    val activeBracket = if (isHighlighted) BrandColors.primary else bracketColor
+                    drawLine(activeBracket, Offset(0f, 0f), Offset(bracketLen, 0f), stroke)
+                    drawLine(activeBracket, Offset(0f, 0f), Offset(0f, bracketLen), stroke)
                     drawLine(
-                        bracketColor,
+                        activeBracket,
                         Offset(size.width - bracketLen, size.height),
                         Offset(size.width, size.height),
                         stroke,
                     )
                     drawLine(
-                        bracketColor,
+                        activeBracket,
                         Offset(size.width, size.height - bracketLen),
                         Offset(size.width, size.height),
                         stroke,
@@ -149,6 +181,126 @@ internal fun TacticalCard(
                 .padding(TacticalSpacing.cardPadding),
             content = content,
         )
+    }
+}
+
+@Composable
+internal fun TacticalShimmerBox(
+    modifier: Modifier = Modifier,
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "ShimmerTransition")
+    val alphaAnim by infiniteTransition.animateFloat(
+        initialValue = 0.2f,
+        targetValue = 0.75f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "ShimmerAlpha",
+    )
+
+    Box(
+        modifier = modifier
+            .background(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        ZonePulseColors.surface1.copy(alpha = 0.6f),
+                        ZonePulseColors.surface2.copy(alpha = alphaAnim),
+                        ZonePulseColors.surface1.copy(alpha = 0.6f),
+                    ),
+                ),
+            )
+            .clip(TacticalShapes.innerTile),
+    )
+}
+
+@Composable
+internal fun TacticalSkeletonCard(
+    modifier: Modifier = Modifier,
+) {
+    TacticalCard(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TacticalShimmerBox(
+                modifier = Modifier
+                    .fillMaxWidth(0.45f)
+                    .height(16.dp),
+            )
+            TacticalShimmerBox(
+                modifier = Modifier
+                    .fillMaxWidth(0.85f)
+                    .height(12.dp),
+            )
+            TacticalShimmerBox(
+                modifier = Modifier
+                    .fillMaxWidth(0.6f)
+                    .height(12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun TacticalRetryBanner(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = TacticalShapes.innerTile,
+        color = TrustSemanticColors.revokedTint,
+        border = BorderStroke(1.dp, TrustSemanticColors.revokedBorder),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Warning,
+                    contentDescription = null,
+                    tint = TrustSemanticColors.revokedRed,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ZonePulseColors.text,
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = {
+                    performTacticalHaptic(haptic)
+                    onRetry()
+                },
+                shape = TacticalShapes.pill,
+                border = BorderStroke(1.dp, TrustSemanticColors.revokedBorder),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.height(30.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Refresh,
+                    contentDescription = null,
+                    tint = TrustSemanticColors.revokedRed,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.map_poi_open_scanner_btn),
+                    style = TacticalType.kicker.copy(fontSize = 10.sp),
+                    color = TrustSemanticColors.revokedRed,
+                )
+            }
+        }
     }
 }
 

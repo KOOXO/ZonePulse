@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object TacticalShapes {
-    val card = CutCornerShape(10.dp)
+    val card = CutCornerShape(topStart = 8.dp, bottomEnd = 8.dp, topEnd = 2.dp, bottomStart = 2.dp)
     val innerTile = CutCornerShape(6.dp)
     val pill = CutCornerShape(4.dp)
     val viewfinder = CutCornerShape(8.dp)
@@ -24,9 +24,20 @@ internal object TacticalSpacing {
 
 internal object TacticalPalette {
     val navBar = Color(0xFF090A0D)
+    val surface0 = Color(0xFF0E141B)
+    val surface1 = Color(0xFF141C26)
+    val surface2 = Color(0xFF1A2431)
+    val surface3 = Color(0xFF222F40)
+
+    val outlineSoft = Color(0x2994A3B8) // rgba(148, 163, 184, 0.16)
     val cardGradientTop = Color(0xFF181D27)
     val cardGradientBottom = Color(0xFF10131A)
     val gridLine = Color(0x66242A38)
+
+    // CoD Tactical Accent Palette
+    val tacticalGreen = Color(0xFF4ADE80)
+    val apexGold = Color(0xFFFBBF24)
+    val signalRed = Color(0xFFFB7185)
 
     // Fixed Brand Colors (Signal Cyan & Orange)
     val brandPrimaryTint: Color = BrandColors.primaryTint
@@ -57,7 +68,7 @@ internal object TacticalType {
         fontFamily = FontFamily.Monospace,
         fontSize = 10.5.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 1.0.sp,
+        letterSpacing = 0.8.sp,
     )
 
     val telemetry = TextStyle(
@@ -69,9 +80,15 @@ internal object TacticalType {
 
     val hudTitle = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontSize = 15.sp,
+        fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.6.sp,
+        letterSpacing = (-0.3).sp,
+    )
+
+    val bodyText = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontSize = 13.5.sp,
+        fontWeight = FontWeight.Normal,
     )
 
     val metricEmpty = TextStyle(

@@ -1,6 +1,9 @@
 package com.zonepulse.app.ui.theme
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -11,6 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.zonepulse.app.R
 
@@ -74,11 +80,22 @@ internal fun applyAccentPreset(preset: TacticalAccentPreset) {
 val LocalPersonalUiAccent = staticCompositionLocalOf { TacticalAccentPreset.SIGNAL_CYAN }
 
 object ZonePulseColors {
-    val background = Color(0xFF090A0D)
-    val surface = Color(0xFF12151C)
-    val raised = Color(0xFF181D27)
+    val background = Color(0xFF06090D)
+    val surface0 = Color(0xFF0E141B)
+    val surface1 = Color(0xFF141C26)
+    val surface2 = Color(0xFF1A2431)
+    val surface3 = Color(0xFF222F40)
+
+    val surface = surface0
+    val raised = surface1
     val border = Color(0xFF242A38)
     val borderStrong = Color(0xFF363F54)
+    val outlineSoft = Color(0x2994A3B8) // rgba(148, 163, 184, 0.16)
+
+    /** CoD Tactical Accents */
+    val tacticalGreen = Color(0xFF4ADE80)
+    val apexGold = Color(0xFFFBBF24)
+    val signalRed = Color(0xFFFB7185)
 
     /** Fixed primary brand color: Signal Cyan (#22D3EE). */
     val brandPrimary: Color = BrandColors.primary
@@ -99,6 +116,29 @@ object ZonePulseColors {
     val text = Color(0xFFF1F5F9)
     val muted = Color(0xFFA0ABBE)
     val dim = Color(0xFF6B768B)
+}
+
+@Composable
+fun ZonePulseBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF132030),
+                        Color(0xFF06090D),
+                    ),
+                    center = Offset(200f, 150f),
+                    radius = 1800f,
+                ),
+            ),
+    ) {
+        content()
+    }
 }
 
 @Composable

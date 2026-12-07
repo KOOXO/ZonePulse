@@ -80,7 +80,7 @@
     <string name="intel_open_scanner_btn">Scanner öffnen</string>
 
     <string name="intel_tab_knowledge">Wissensbasis (%1$d)</string>
-    <string name="intel_tab_saved_scans">Gespeicherte Scans (%1$d)</string>
+    <string name="intel_tab_saved_scans">Scans (%1$d)</string>
     <string name="intel_search_placeholder">POIs, Sektoren, Codes oder Zonen suchen…</string>
     <string name="intel_clear_search">Suche leeren</string>
     <string name="intel_scope_active_map">Aktive Karte (%1$s)</string>
@@ -115,17 +115,17 @@
     <string name="intel_in_match_verify_note">Prüfung im Match erforderlich (kein dauerhaft statischer Fakt).</string>
 
     <string name="intel_delete_pin_confirm_title">Eigenen Pin löschen?</string>
-    <string name="intel_delete_pin_confirm_body">Dein persönlicher USER_OBSERVATION-Pin „%1$s“ sowie eigene USER_OBSERVATION-Notizen daran werden endgültig gelöscht. Offizielle und Community-Einträge bleiben immer geschützt.</string>
+    <string name="intel_delete_pin_confirm_body">Dein persönlicher Taktik-Pin „%1$s“ sowie eigene Taktik-Notizen daran werden endgültig gelöscht. Offizielle und Community-Einträge bleiben immer geschützt.</string>
     <string name="intel_delete_note_confirm_title">Eigene Notiz löschen?</string>
-    <string name="intel_delete_note_confirm_body">Diese persönliche USER_OBSERVATION-Notiz löschen? Offizielle und Community-Datensätze können nicht gelöscht werden.</string>
+    <string name="intel_delete_note_confirm_body">Diese persönliche Taktik-Notiz löschen? Offizielle und Community-Datensätze können nicht gelöscht werden.</string>
     <string name="intel_delete_confirm_action">Löschen</string>
     <string name="intel_delete_cancel_action">Abbrechen</string>
     <string name="intel_delete_success">Eigene Beobachtung gelöscht.</string>
-    <string name="intel_delete_forbidden">Nur eigene USER_OBSERVATION-Einträge dürfen gelöscht werden.</string>
+    <string name="intel_delete_forbidden">Nur persönliche Taktik-Einträge dürfen gelöscht werden.</string>
     <string name="intel_delete_blocked">Löschung abgebrochen: Geschützte offizielle oder Community-Datensätze hängen von diesem Eintrag ab.</string>
 
     <string name="intel_create_pin_title">Neuer eigener Map-Pin</string>
-    <string name="intel_create_pin_subtitle">Wird strikt als USER_OBSERVATION für %1$s (%2$s) gespeichert. Wird niemals automatisch offiziell.</string>
+    <string name="intel_create_pin_subtitle">Wird strikt als persönlicher Taktik-Pin für %1$s (%2$s) gespeichert. Wird niemals automatisch offiziell.</string>
     <string name="intel_create_pin_name_label">Pin- / Ortsname</string>
     <string name="intel_create_pin_sector_label">Sektor (z. B. D4)</string>
     <string name="intel_create_pin_category_label">Kategorie</string>
@@ -133,7 +133,7 @@
     <string name="intel_create_pin_save">Eigenen Pin speichern</string>
 
     <string name="intel_create_note_title">Eigener Code / eigene Notiz</string>
-    <string name="intel_create_note_subtitle">Wird strikt als USER_OBSERVATION an „%1$s“ gespeichert. Niemals als offiziell oder dauerhaft markiert.</string>
+    <string name="intel_create_note_subtitle">Wird strikt als persönliche Taktik-Notiz an „%1$s“ gespeichert. Niemals als offiziell oder dauerhaft markiert.</string>
     <string name="intel_create_note_type_label">Zugangsart</string>
     <string name="intel_create_note_code_label">Beobachteter Code / Schlüssel (optional)</string>
     <string name="intel_create_note_instructions_label">Hinweise / Beobachtung</string>
@@ -169,7 +169,7 @@
     <string name="map_grid_layers_kicker">KARTEN-EBENE</string>
     <string name="map_grid_pin_mode_on">Raster antippen für Pin</string>
     <string name="map_grid_pin_mode_off">+ Pin setzen</string>
-    <string name="map_grid_pin_hint">Auf das Raster tippen (oder jederzeit gedrückt halten), um einen persönlichen USER_OBSERVATION-Pin zu setzen. Zoom über Geste oder Buttons.</string>
+    <string name="map_grid_pin_hint">Auf das Raster tippen (oder jederzeit gedrückt halten), um einen persönlichen Taktik-Pin zu setzen. Zoom über Geste oder Buttons.</string>
     <string name="map_grid_zoom_in">Vergrößern</string>
     <string name="map_grid_zoom_out">Verkleinern</string>
     <string name="map_grid_zoom_reset">Ansicht zurücksetzen</string>
@@ -195,4 +195,161 @@
     <string name="meta_import_invalid">Ungültiger Loadout-Code. Bitte Text prüfen.</string>
     <string name="meta_export_share_btn">Loadout teilen</string>
     <string name="meta_export_copied">Loadout-Code in Zwischenablage kopiert!</string>
+    <string name="meta_comments_section_title">COMMUNITY FIELD-REPORTS</string>
+    <string name="meta_comments_empty_title">Noch kein Field-Report</string>
+    <string name="meta_comments_empty_desc">Teil dein Setup, Aufsätze und Feedback als Erster mit der Community.</string>
+    <string name="meta_comments_sort_top">TOP VOTES</string>
+    <string name="meta_comments_sort_newest">NEUESTE</string>
+    <string name="meta_comments_upvote_btn">Hilfreich (%1$d)</string>
+    <string name="meta_comments_add_btn">Field-Report schreiben</string>
+    <string name="meta_comments_tags_label">QUICK-TAGS AUSWÄHLEN</string>
+    <string name="meta_share_card_btn">Loadout-Karte teilen</string>
+    <string name="meta_share_card_rendering">Erstelle Karte…</string>
+    <string name="scanner_demo_btn">Demo-Scan testen</string>
+    <string name="scanner_demo_badge">DEMO SIMULATION</string>
+    <string name="scanner_match_mode_btn">Match-Modus</string>
+    <string name="scanner_match_mode_title">TAKTIK MATCH HUD</string>
+    <string name="scanner_match_mode_desc">Hands-Free Display • OLED Dark Mode</string>
+    <string name="scanner_match_mode_tts_repeat">Funk-Ansage wiederholen</string>
+    <string name="scanner_match_mode_exit">Match-Modus beenden</string>
+    <string name="map_checklist_title">TAKTIK CHECKLISTE</string>
+    <string name="map_checklist_kicker">FIELD CHECKLIST // %1$d/%2$d</string>
+    <string name="map_checklist_progress">%1$d/%2$d ERFÜLLT</string>
+    <string name="map_checklist_radio_btn">Per Funk ansagen</string>
+    <string name="map_checklist_reset_btn">Zurücksetzen</string>
+    <string name="map_checklist_tts_unavailable">Funk-Audio für %1$s nicht verfügbar</string>
+    <string name="map_checklist_sector_badge">Sektor %1$s</string>
+
+    <!-- Paket 4A: Waffen-Wächter, Dashboard Patch-Alarme & Benachrichtigungen -->
+    <string name="meta_watch_btn">Überwachen</string>
+    <string name="meta_watching_btn">Überwacht</string>
+    <string name="meta_watch_cd">Überwachung für %1$s umschalten</string>
+    <string name="dashboard_patch_alert_nerf_kicker">WAFFEN-WÄCHTER // NERF-ALARM</string>
+    <string name="dashboard_patch_alert_buff_kicker">WAFFEN-WÄCHTER // BUFF ERKANNT</string>
+    <string name="dashboard_patch_alert_replacement">Bester Ersatz (%1$s): %2$s</string>
+    <string name="dashboard_patch_alert_replacement_meta">Bester Ersatz (%1$s): %2$s · Score %3$d</string>
+    <string name="dashboard_patch_alert_view_replacement">Ersatz ansehen</string>
+    <string name="dashboard_patch_alert_view_weapon">Im Arsenal ansehen</string>
+    <string name="dashboard_patch_alert_watched_badge">ÜBERWACHT</string>
+    <string name="patch_notif_channel_name">Waffen-Patch-Alarme</string>
+    <string name="patch_notif_channel_desc">Benachrichtigungen, wenn überwachte Waffen beim Katalog-Sync Buffs oder Nerfs erhalten.</string>
+    <string name="patch_notif_title">ZonePulse Patch-Alarm · %1$s</string>
+    <string name="patch_notif_nerf_body">%1$s wurde generft. Bester Ersatz: %2$s.</string>
+    <string name="patch_notif_nerf_no_replacement_body">%1$s wurde im aktuellen Patch generft.</string>
+    <string name="patch_notif_buff_body">%1$s hat im aktuellen Patch einen Buff erhalten.</string>
+    <string name="patch_notif_multi_expanded">%1$d Nerfs · %2$d Buffs bei überwachten Waffen:\n%3$s</string>
+
+    <!-- Paket 4B: Gunsmith-Silhouetten, Apex-Highlight & Community-Pulse -->
+    <string name="meta_apex_conversion_badge">APEX-UMBAU</string>
+    <string name="meta_apex_blocked_slots_title">GESPERRTE SLOTS</string>
+    <string name="meta_dossier_blueprint_kicker">GUNSMITH-BLAUPAUSE</string>
+    <string name="meta_comment_tag_apex_conversion">APEX-UMBAU</string>
+    <string name="community_pulse_kicker">COMMUNITY-PULSE</string>
+    <string name="community_pulse_disclaimer">Unabhängig vom Meta-Score</string>
+    <string name="community_pulse_empty">Noch keine Votes</string>
+    <string name="community_pulse_summary">%1$d%% · %2$d Votes</string>
+    <string name="community_pulse_like_cd">%1$s als stark bewerten</string>
+    <string name="community_pulse_dislike_cd">%1$s als schwach bewerten</string>
+
+    <!-- Paket 5A: Bauplan-Tresor ("Mein Tresor") & OCR-Bauplan-Check -->
+    <string name="arsenal_vault_btn">Mein Tresor (%1$d)</string>
+    <string name="arsenal_vault_kicker">BAUPLAN-TRESOR</string>
+    <string name="vault_sheet_title">Mein Bauplan-Tresor (%1$d)</string>
+    <string name="vault_add_manual_btn">Bauplan hinzufügen</string>
+    <string name="vault_empty_title">Noch keine Baupläne im Tresor</string>
+    <string name="vault_empty_desc">Prüfe Shop-, Battle-Pass- oder Event-Baupläne über den OCR-Scanner oder lege sie direkt hier an, um den Live-Meta-Status zu vergleichen.</string>
+    <string name="vault_delete_cd">Bauplan %1$s löschen</string>
+    <string name="vault_source_shop">SHOP</string>
+    <string name="vault_source_battle_pass">BATTLE PASS</string>
+    <string name="vault_source_event">EVENT</string>
+    <string name="vault_source_custom">CUSTOM</string>
+    <string name="vault_verdict_meta_ready">META-READY</string>
+    <string name="vault_verdict_solid_base">SOLIDE BASIS</string>
+    <string name="vault_verdict_cosmetic_only">NUR KOSMETIK</string>
+    <string name="vault_verdict_no_reference">KEINE META-REFERENZ</string>
+    <string name="vault_meta_match_summary">%1$d/%2$d Meta-Treffer (%3$d%%)</string>
+    <string name="vault_meta_ref_label">Referenz: %1$s</string>
+    <string name="vault_no_meta_ref_note">Für diese Basiswaffe existiert im aktiven Modus aktuell kein Meta-Referenz-Loadout. Kein Status geraten.</string>
+    <string name="vault_swaps_title">EMPFOHLENE TAUSCH-AUFSÄTZE (%1$d)</string>
+    <string name="vault_swap_line">%1$s: %2$s → %3$s</string>
+    <string name="vault_slot_empty">Kein Aufsatz</string>
+    <string name="vault_matches_title">META-TREFFER (%1$d)</string>
+    <string name="scanner_blueprint_check_btn">Als Bauplan prüfen &amp; speichern</string>
+    <string name="scanner_blueprint_demo_btn">Demo-Bauplan prüfen</string>
+    <string name="blueprint_check_kicker">BAUPLAN META-CHECK</string>
+    <string name="blueprint_check_title">Bauplan prüfen &amp; sichern</string>
+    <string name="blueprint_name_label">Bauplan-Name</string>
+    <string name="blueprint_base_weapon_label">BASISWAFFE</string>
+    <string name="blueprint_source_label">HERKUNFT</string>
+    <string name="blueprint_attachments_label">AUFSÄTZE (%1$d)</string>
+    <string name="blueprint_add_slot_btn">Aufsatz hinzufügen / ändern</string>
+    <string name="blueprint_save_vault_btn">Im Tresor sichern</string>
+    <string name="blueprint_saved_snackbar">Bauplan „%1$s“ im Tresor gespeichert.</string>
+    <string name="blueprint_attachment_name_hint">Aufsatz-Name (z. B. Bruen R12 Gen. 4)</string>
+    <string name="blueprint_apply_slot_btn">Slot setzen</string>
+
+    <!-- Paket 5B: Battle-Pass- & Zeit-Event-Tracker -->
+    <string name="dashboard_event_tracker_kicker">EVENT TRACKER // %1$s</string>
+    <string name="dashboard_event_ending_soon_pill">ENDET BALD</string>
+    <string name="dashboard_event_active_pill">AKTIV</string>
+    <string name="dashboard_event_seed_badge">OFFLINE-SEED</string>
+    <string name="dashboard_event_progress">%1$d/%2$d Belohnungen freigeschaltet</string>
+    <string name="dashboard_event_open_cta">Event-Tracker öffnen</string>
+    <string name="intel_tab_events">Events (%1$d)</string>
+    <string name="event_tracker_kicker">SAISON- &amp; EVENT-TRACKER</string>
+    <string name="event_tracker_title">Battle Pass &amp; Zeit-Events</string>
+    <string name="event_tracker_filter_all">ALLE</string>
+    <string name="event_tracker_filter_battle_pass">BATTLE PASS</string>
+    <string name="event_tracker_filter_events">EVENTS</string>
+    <string name="event_tracker_empty_title">Keine aktiven Events im Katalog</string>
+    <string name="event_tracker_empty_desc">Aktuell liegen im signierten Katalog keine aktiven Zeit-Events oder Battle-Pass-Phasen vor.</string>
+    <string name="event_type_battle_pass">BATTLE PASS</string>
+    <string name="event_type_limited_event">ZEIT-EVENT</string>
+    <string name="event_type_weekly_challenge">WEEKLY CHALLENGE</string>
+    <string name="event_source_seed">OFFLINE-SEED</string>
+    <string name="event_source_catalog">KATALOG</string>
+    <string name="event_rewards_progress">%1$d/%2$d ERLEDIGT (%3$d%%)</string>
+    <string name="event_reward_type_blueprint">WAFFEN-BAUPLAN</string>
+    <string name="event_reward_type_camo">TARNUNG</string>
+    <string name="event_reward_type_cosmetic">KOSMETIK</string>
+    <string name="event_reward_transfer_vault">In Tresor übernehmen</string>
+    <string name="event_reward_in_vault">Im Tresor ✓</string>
+    <string name="event_reward_vault_saved_snackbar">Bauplan „%1$s“ in den Tresor übernommen.</string>
+
+    <!-- Fix-Paket A: Persistente Kommentare, Lokal-Account, Offline-Katalog & Notification-Permission -->
+    <string name="meta_comments_input_placeholder">Field-Report oder Erfahrung mit der Waffe schreiben…</string>
+    <string name="meta_comments_saved_snackbar">Field-Report gespeichert.</string>
+    <string name="cd_operator_account">Operator-Konto</string>
+    <string name="account_preview_unavailable">Operator-Konten sind im Vorschau-Modus nicht verfügbar.</string>
+    <string name="account_screen_kicker">OPERATOR-KONTO</string>
+    <string name="account_screen_title">Deine ZonePulse-Identität</string>
+    <string name="account_screen_subtitle">Die Anmeldung ist optional. Scanner, Karte, Meta und Intel stehen vollständig ohne Konto zur Verfügung.</string>
+    <string name="account_local_mode_kicker">LOKALER OPERATOR-MODUS</string>
+    <string name="account_local_mode_badge">LOKAL AKTIV</string>
+    <string name="account_local_mode_title">Lokaler Operator-Modus aktiv</string>
+    <string name="account_local_mode_body">Favoriten, Bauplan-Tresor, Waffen-Watchlist und Kommentare werden sicher auf diesem Gerät gespeichert. Cloud-Sync ist in diesem Build noch nicht aktiv.</string>
+    <string name="account_local_mode_pill_favorites">Favoriten</string>
+    <string name="account_local_mode_pill_vault">Bauplan-Tresor</string>
+    <string name="account_local_mode_pill_watchlist">Watchlist</string>
+    <string name="account_local_mode_pill_comments">Field-Reports</string>
+    <string name="settings_catalog_kicker">KATALOG- &amp; SYNC-STATUS</string>
+    <string name="settings_catalog_offline_title">Integrierter Offline-Katalog aktiv</string>
+    <string name="settings_catalog_offline_body">In diesem Build ist keine Remote-Sync-URL konfiguriert. Es wird der lokal integrierte, verifizierte Saison-Katalog (v%1$d) verwendet.</string>
+    <string name="settings_catalog_remote_title">Remote-Katalog-Sync aktiv</string>
+    <string name="settings_catalog_remote_body">Signierte Saison-Updates werden automatisch synchronisiert (Katalog v%1$d).</string>
+    <string name="settings_catalog_fallback_title">Offline-Fallback aktiv</string>
+    <string name="settings_catalog_fallback_body">Remote-Server aktuell nicht erreichbar. Es wird der lokal zwischengespeicherte Katalog (v%1$d) verwendet.</string>
+    <string name="snackbar_patch_notif_enabled">Patch-Benachrichtigungen für überwachte Waffen aktiviert.</string>
+    <string name="snackbar_patch_notif_denied">Benachrichtigungen deaktiviert — Patch-Warnungen erscheinen weiterhin im Dashboard.</string>
+
+    <!-- Fix-Paket B: Karten-Suche, Loadout-Feedback, Vergleich & Scanner Demo/Match HUD -->
+    <string name="map_search_placeholder">POI oder Sektor suchen…</string>
+    <string name="meta_build_save_success">Loadout gespeichert.</string>
+    <string name="meta_build_save_error">Speichern fehlgeschlagen: %1$s</string>
+    <string name="meta_import_success">Loadout importiert und gespeichert.</string>
+    <string name="meta_import_error">Import fehlgeschlagen: %1$s</string>
+    <string name="meta_compare_need_two_snackbar">Wähle ein zweites Loadout für den Vergleich (1/2).</string>
+    <string name="scanner_demo_running_badge">DEMO LÄUFT</string>
+    <string name="scanner_demo_close_btn">Demo schließen</string>
+    <string name="scanner_demo_to_match_btn">Im Match-HUD öffnen</string>
 </resources>

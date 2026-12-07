@@ -952,5 +952,12 @@ class RadioSpeechController(context: Context) : Closeable {
         const val CUE_SAMPLE_RATE_HZ = 22_050
         const val RADIO_SPEECH_RATE = 1.05f
         const val NORMAL_SPEECH_RATE = 1.0f
+
+        fun speakQuickAnnouncement(context: Context, text: String) {
+            runCatching {
+                val controller = RadioSpeechController(context)
+                controller.speak(text)
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.zonepulse.app.data.prefs
 
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.state.GamingPlatform
 import com.zonepulse.app.ui.state.OcrScanFilter
 import com.zonepulse.app.ui.state.ScannerReticleColor
@@ -50,6 +51,8 @@ data class PersistedSettings(
 data class PersistedFavorites(
     val favoritePoiIds: Set<String> = emptySet(),
     val favoriteBuildIds: Set<String> = emptySet(),
+    val watchedWeaponIds: Set<String> = emptySet(),
+    val weaponPulseVotes: Map<String, Int> = emptyMap(),
 )
 
 /**
@@ -79,4 +82,8 @@ data class PersistedUserState(
     val recentMapIds: List<String> = emptyList(),
     val recentWeaponIds: List<String> = emptyList(),
     val scanHistory: List<HistoricalScanSnapshot> = emptyList(),
+    val savedBlueprints: List<SavedWeaponBlueprint> = emptyList(),
+    val claimedEventRewardIds: Set<String> = emptySet(),
+    val weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
+    val notificationPermissionPrompted: Boolean = false,
 )

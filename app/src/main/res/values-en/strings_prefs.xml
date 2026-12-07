@@ -3,7 +3,7 @@
     <string name="prefs_accent_kicker">HUD ACCENT</string>
     <string name="prefs_accent_title">Tactical accent color</string>
     <string name="prefs_accent_desc">Contrast-tested presets for dark setups. Live-camera, Apex, and warning colors stay fixed.</string>
-    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_amber">Amber</string>
     <string name="prefs_accent_cyan">Signal Cyan</string>
     <string name="prefs_accent_ice">Ice Blue</string>
     <string name="prefs_accent_nvg">NVG Green</string>

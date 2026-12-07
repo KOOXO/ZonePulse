@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AddLocationAlt
@@ -36,13 +38,17 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -63,6 +69,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +81,7 @@ import androidx.compose.ui.unit.sp
 import com.zonepulse.app.R
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
+import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.knowledge.ObservationDeleteResult
 import com.zonepulse.app.data.knowledge.PoiRecord
@@ -118,10 +127,13 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     onOpenPoiInIntel: (PoiRecord) -> Unit = {},
     onConsumeFocusTarget: () -> Unit = {},
+    onUpdateChecklist: (String, TacticalChecklist) -> Unit = { _, _ -> },
     onShowMessage: (String) -> Unit = {},
+    onSpeakRadio: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
+    val languageCode = LocalLocale.current.platformLocale.language
     val scope = rememberCoroutineScope()
 
     val catalogData = rememberMapCatalogData()
@@ -138,6 +150,8 @@ fun MapScreen(
     var pendingPinDraft by remember { mutableStateOf<PendingMapPinDraft?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedSector by rememberSaveable { mutableStateOf<String?>(null) }
+    var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
 
     val mapsForMode = remember(catalogData.maps, state.selectedMode) {
         val roomMaps = catalogData.maps.filter { it.mode == state.selectedMode }
@@ -423,6 +437,14 @@ fun MapScreen(
 
         // Interactive Calibrated Tactical Grid Card
         item {
+            val activeMapFilterCount = remember(categoryFilter, originFilter, selectedSector) {
+                var count = 0
+                if (categoryFilter != MapFilterCategory.ALL) count++
+                if (originFilter != MapFilterOrigin.ALL) count++
+                if (selectedSector != null) count++
+                count
+            }
+
             TacticalCard(
                 borderColor = BrandColors.primaryBorder,
             ) {
@@ -441,81 +463,70 @@ fun MapScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Layer switcher (Surface / Underground etc.)
-                if (sortedLayers.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.map_grid_layers_kicker),
-                            style = TacticalType.kicker.copy(fontSize = 9.5.sp),
-                            color = ZonePulseColors.muted,
-                            modifier = Modifier.padding(end = 4.dp),
-                        )
-                        sortedLayers.forEach { layer ->
-                            val selected = layer.id == activeLayerId
-                            FilterChip(
-                                selected = selected,
-                                onClick = { activeLayerId = layer.id },
-                                label = { Text(layer.label, fontSize = 11.5.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BrandColors.primaryTint,
-                                    selectedLabelColor = BrandColors.primary,
-                                ),
-                            )
+                // Compact Tac-Map Control Strip (Layer Switcher + FILTER (N) Button)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // Layer Switcher
+                    if (sortedLayers.isNotEmpty()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            sortedLayers.forEach { layer ->
+                                val selected = layer.id == activeLayerId
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = {
+                                        performTacticalHaptic(haptic)
+                                        activeLayerId = layer.id
+                                    },
+                                    label = { Text(layer.label, fontSize = 11.sp) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = BrandColors.primaryTint,
+                                        selectedLabelColor = BrandColors.primary,
+                                    ),
+                                )
+                            }
                         }
                     }
-                }
 
-                // Category filter chips
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    MapFilterCategory.entries.forEach { cat ->
-                        FilterChip(
-                            selected = categoryFilter == cat,
-                            onClick = { categoryFilter = cat },
-                            label = { Text(stringResource(cat.labelRes), fontSize = 11.5.sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = BrandColors.secondaryTint,
-                                selectedLabelColor = BrandColors.secondary,
-                            ),
+                    // Secondary Map Filter Sheet Trigger
+                    FilledTonalButton(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            showFilterSheet = true
+                        },
+                        shape = TacticalShapes.innerTile,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (activeMapFilterCount > 0) BrandColors.primaryTint else ZonePulseColors.raised,
+                            contentColor = if (activeMapFilterCount > 0) BrandColors.primary else ZonePulseColors.text,
+                        ),
+                    ) {
+                        Text(
+                            text = if (activeMapFilterCount > 0) "FILTER ($activeMapFilterCount)" else "FILTER",
+                            style = TacticalType.kicker.copy(fontSize = 10.sp),
+                            maxLines = 1,
                         )
                     }
                 }
 
-                // Origin filter chips
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    MapFilterOrigin.entries.forEach { origin ->
-                        FilterChip(
-                            selected = originFilter == origin,
-                            onClick = { originFilter = origin },
-                            label = { Text(stringResource(origin.labelRes), fontSize = 11.5.sp) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = BrandColors.primaryTint,
-                                selectedLabelColor = BrandColors.primary,
-                            ),
-                        )
-                    }
-                }
-
-                // POI Search Field & Sector Selector Chips
+                // Search Input Field (minHeight = 48.dp prevents bottom clipping)
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("POI oder Sektor suchen...", fontSize = 12.sp, color = ZonePulseColors.muted) },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.map_search_placeholder),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                            color = ZonePulseColors.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Search,
@@ -526,7 +537,7 @@ fun MapScreen(
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(24.dp)) {
+                            IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(28.dp)) {
                                 Icon(
                                     imageVector = Icons.Rounded.Clear,
                                     contentDescription = null,
@@ -537,6 +548,10 @@ fun MapScreen(
                         }
                     },
                     singleLine = true,
+                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                        color = ZonePulseColors.text,
+                        fontSize = 13.sp,
+                    ),
                     shape = TacticalShapes.innerTile,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = ZonePulseColors.raised,
@@ -548,7 +563,7 @@ fun MapScreen(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .heightIn(min = 48.dp),
                 )
 
                 if (availableSectors.isNotEmpty()) {
@@ -882,15 +897,67 @@ fun MapScreen(
     }
 
     if (showBriefingSheet) {
+        val allPois = remember(interactiveData.positionedPois, interactiveData.unplacedPois) {
+            interactiveData.positionedPois + interactiveData.unplacedPois
+        }
+        val baseChecklist = remember(
+            activeMapItem.id,
+            activeMapItem.mode,
+            selectedSector,
+            allPois,
+            interactiveData.bunkerIntelByPoi,
+            languageCode,
+        ) {
+            MapTacticalChecklistBuilder.buildChecklistForMapOrSector(
+                mapId = activeMapItem.id,
+                mapName = activeMapItem.name,
+                modeId = activeMapItem.mode.label,
+                sector = selectedSector,
+                poisInScope = allPois,
+                bunkerIntelByPoi = interactiveData.bunkerIntelByPoi,
+                languageCode = languageCode,
+            )
+        }
+        val checklistKey = "${baseChecklist.poiId}:$languageCode"
+        val currentChecklist = state.checklistStates[checklistKey] ?: baseChecklist
+
         MapBriefingSheet(
             activeMap = activeMapItem,
             onFocusInScanner = onFocusInScanner,
             onDismiss = { showBriefingSheet = false },
+            selectedSector = selectedSector,
+            availablePois = allPois,
+            bunkerIntelByPoi = interactiveData.bunkerIntelByPoi,
+            checklist = currentChecklist,
+            onToggleChecklistStep = { stepId ->
+                val latest = state.checklistStates[checklistKey] ?: baseChecklist
+                onUpdateChecklist(checklistKey, latest.toggleStep(stepId))
+            },
+            onResetChecklist = {
+                val latest = state.checklistStates[checklistKey] ?: baseChecklist
+                onUpdateChecklist(checklistKey, latest.reset())
+            },
+            onSpeakRadio = onSpeakRadio,
+            onShowMessage = onShowMessage,
         )
     }
 
     selectedPoi?.let { poi ->
         val intel = interactiveData.bunkerIntelByPoi[poi.id].orEmpty()
+        val basePoiChecklist = remember(poi.id, intel, languageCode) {
+            MapTacticalChecklistBuilder.buildChecklistForPoi(
+                poiId = poi.id,
+                poiName = poi.name,
+                categoryName = poi.category.name,
+                sector = poi.sector,
+                hasDynamicCode = intel.any { it.requiresInMatchVerification },
+                hasStaticVerifiedCode = intel.any { it.isPermanent },
+                languageCode = languageCode,
+            )
+        }
+        val poiChecklistKey = "${poi.id}:$languageCode"
+        val currentPoiChecklist = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+
         PoiIntelDetailSheet(
             entry = IntelPoiEntry(poi = poi, bunkerIntel = intel),
             isFavorite = poi.id in state.favorites.favoritePoiIds,
@@ -947,6 +1014,17 @@ fun MapScreen(
             onOpenInScanner = {
                 selectedPoiId = null
                 onFocusInScanner()
+            },
+            onSpeakRadio = onSpeakRadio,
+            onShowMessage = onShowMessage,
+            checklist = currentPoiChecklist,
+            onToggleChecklistStep = { stepId ->
+                val latest = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+                onUpdateChecklist(poiChecklistKey, latest.toggleStep(stepId))
+            },
+            onResetChecklist = {
+                val latest = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+                onUpdateChecklist(poiChecklistKey, latest.reset())
             },
         )
     }
@@ -1019,6 +1097,151 @@ fun MapScreen(
             },
             onDismiss = { noteTargetPoiId = null },
         )
+    }
+
+    if (showFilterSheet) {
+        MapFilterSheet(
+            categoryFilter = categoryFilter,
+            onSelectCategory = { categoryFilter = it },
+            originFilter = originFilter,
+            onSelectOrigin = { originFilter = it },
+            selectedSector = selectedSector,
+            availableSectors = availableSectors,
+            onSelectSector = { selectedSector = it },
+            onDismiss = { showFilterSheet = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MapFilterSheet(
+    categoryFilter: MapFilterCategory,
+    onSelectCategory: (MapFilterCategory) -> Unit,
+    originFilter: MapFilterOrigin,
+    onSelectOrigin: (MapFilterOrigin) -> Unit,
+    selectedSector: String?,
+    availableSectors: List<String>,
+    onSelectSector: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = ZonePulseColors.surface,
+        contentColor = ZonePulseColors.text,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = ZonePulseColors.borderStrong) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = "TAC-MAP FILTER",
+                style = TacticalType.kicker,
+                color = BrandColors.primary,
+            )
+
+            Text(
+                text = "KATEGORIE FILTER",
+                style = TacticalType.kicker.copy(fontSize = 10.sp),
+                color = ZonePulseColors.muted,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                MapFilterCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = categoryFilter == cat,
+                        onClick = { onSelectCategory(cat) },
+                        label = { Text(stringResource(cat.labelRes), fontSize = 11.5.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = BrandColors.secondaryTint,
+                            selectedLabelColor = BrandColors.secondary,
+                        ),
+                    )
+                }
+            }
+
+            Text(
+                text = "HERKUNFT FILTER",
+                style = TacticalType.kicker.copy(fontSize = 10.sp),
+                color = ZonePulseColors.muted,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                MapFilterOrigin.entries.forEach { origin ->
+                    FilterChip(
+                        selected = originFilter == origin,
+                        onClick = { onSelectOrigin(origin) },
+                        label = { Text(stringResource(origin.labelRes), fontSize = 11.5.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = BrandColors.primaryTint,
+                            selectedLabelColor = BrandColors.primary,
+                        ),
+                    )
+                }
+            }
+
+            if (availableSectors.isNotEmpty()) {
+                Text(
+                    text = "SEKTOR SCHNELLAUSWAHL",
+                    style = TacticalType.kicker.copy(fontSize = 10.sp),
+                    color = ZonePulseColors.muted,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FilterChip(
+                        selected = selectedSector == null,
+                        onClick = { onSelectSector(null) },
+                        label = { Text("Alle Sektoren", fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = BrandColors.primaryTint,
+                            selectedLabelColor = BrandColors.primary,
+                        ),
+                    )
+                    availableSectors.forEach { sec ->
+                        val sel = sec == selectedSector
+                        FilterChip(
+                            selected = sel,
+                            onClick = { onSelectSector(if (sel) null else sec) },
+                            label = { Text(sec, fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = BrandColors.secondaryTint,
+                                selectedLabelColor = BrandColors.secondary,
+                            ),
+                        )
+                    }
+                }
+            }
+
+            Button(
+                onClick = onDismiss,
+                shape = TacticalShapes.pill,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BrandColors.primary,
+                    contentColor = ZonePulseColors.background,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Filter anwenden", fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 

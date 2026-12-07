@@ -1,5 +1,10 @@
 package com.zonepulse.app.ui.arsenal
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -32,7 +38,10 @@ import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -52,6 +61,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +73,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -75,12 +87,15 @@ import com.zonepulse.app.arsenal.MetaScoreInputs
 import com.zonepulse.app.arsenal.TrustLevel
 import com.zonepulse.app.arsenal.evaluateMetaScore
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
 import com.zonepulse.app.data.sync.CatalogSyncStatus
 import com.zonepulse.app.ui.components.EmptyIntelState
 import com.zonepulse.app.ui.components.SourceStampRow
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
+import com.zonepulse.app.ui.components.TacticalSkeletonCard
+import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalSpacing
@@ -89,7 +104,7 @@ import com.zonepulse.app.ui.theme.ZonePulseColors
 import com.zonepulse.app.ui.theme.ZonePulseTheme
 import kotlinx.coroutines.launch
 
-private enum class WeaponTrendFilter {
+internal enum class WeaponTrendFilter {
     ALL,
     BUFFS,
     NERFS,
@@ -102,7 +117,21 @@ fun ArsenalScreen(
     modifier: Modifier = Modifier,
     selectedMode: GameMode = GameMode.BattleRoyale,
     onSelectMode: (GameMode) -> Unit = {},
+    watchedWeaponIds: Set<String> = emptySet(),
+    onToggleWatchedWeapon: (String) -> Unit = {},
+    weaponPulseVotes: Map<String, Int> = emptyMap(),
+    onSetWeaponPulseVote: (String, Int) -> Unit = { _, _ -> },
+    weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
+    onAddWeaponComment: (weaponId: String, text: String, tags: List<String>) -> Unit = { _, _, _ -> },
+    onToggleWeaponCommentUpvote: (weaponId: String, commentId: String) -> Unit = { _, _ -> },
+    focusedWeaponId: String? = null,
+    onConsumeFocusedWeapon: () -> Unit = {},
+    savedBlueprints: List<SavedWeaponBlueprint> = emptyList(),
+    onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
+    onDeleteBlueprint: (String) -> Unit = {},
+    onShowMessage: (String) -> Unit = {},
 ) {
+    val resources = LocalResources.current
     val repository = rememberMetaCatalogRepository()
     val catalogData = rememberMetaCatalogData(selectedMode, repository)
     val coroutineScope = rememberCoroutineScope()
@@ -113,6 +142,7 @@ fun ArsenalScreen(
     var onlyWeaponPatches by rememberSaveable { mutableStateOf(false) }
     var expandAllPatches by rememberSaveable { mutableStateOf(false) }
     var showTrustSheet by rememberSaveable { mutableStateOf(false) }
+    var showVaultSheet by rememberSaveable { mutableStateOf(false) }
     var selectedApexId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedBuildId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedWeaponId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -121,9 +151,21 @@ fun ArsenalScreen(
     var editingBuildId by rememberSaveable { mutableStateOf<String?>(null) }
     var templateBuildForEditor by remember { mutableStateOf<MetaBuildItem?>(null) }
     var isSavingBuild by remember { mutableStateOf(false) }
+    var buildSaveError by remember { mutableStateOf<String?>(null) }
     var compareBuildIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var showCompareSheet by rememberSaveable { mutableStateOf(false) }
     var showImportSheet by rememberSaveable { mutableStateOf(false) }
+    var isImportingBuild by remember { mutableStateOf(false) }
+    var buildImportError by remember { mutableStateOf<String?>(null) }
+    var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+
+    LaunchedEffect(focusedWeaponId, catalogData.weapons) {
+        if (focusedWeaponId != null && catalogData.weapons.any { it.id == focusedWeaponId }) {
+            selectedWeaponId = focusedWeaponId
+            onConsumeFocusedWeapon()
+        }
+    }
 
     val unmeasuredScore = remember {
         evaluateMetaScore(
@@ -247,174 +289,154 @@ fun ArsenalScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(TacticalSpacing.sectionGap),
     ) {
-        // 1. Compact Meta header + Compare trigger + Trust & Sources trigger
+        // 1. Compact 2-Line Meta Header
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val activeFilterCount = remember(weaponTrendFilter, onlySlotBlocks, onlyWeaponPatches) {
+                var count = 0
+                if (weaponTrendFilter != WeaponTrendFilter.ALL) count++
+                if (onlySlotBlocks) count++
+                if (onlyWeaponPatches) count++
+                count
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Line 1: Compact Mode Segmented Control + Filter & Compare Actions
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.meta_header_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = ZonePulseColors.text,
-                        )
-                        Text(
-                            text = stringResource(R.string.meta_header_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ZonePulseColors.muted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (activeCompareIds.isNotEmpty()) {
-                            FilledTonalButton(
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
+                        GameMode.entries.forEachIndexed { index, mode ->
+                            val selected = mode == selectedMode
+                            SegmentedButton(
+                                selected = selected,
                                 onClick = {
-                                    if (activeCompareIds.size == 2) {
-                                        showCompareSheet = true
-                                    }
+                                    performTacticalHaptic(haptic)
+                                    onSelectMode(mode)
                                 },
-                                enabled = activeCompareIds.size == 2,
-                                shape = TacticalShapes.innerTile,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = TacticalPalette.amberTint,
-                                    contentColor = ZonePulseColors.amber,
-                                    disabledContainerColor = ZonePulseColors.raised,
-                                    disabledContentColor = ZonePulseColors.muted,
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = GameMode.entries.size,
+                                    baseShape = TacticalShapes.innerTile,
                                 ),
+                                colors = SegmentedButtonDefaults.colors(
+                                    activeContainerColor = TacticalPalette.amberTint,
+                                    activeContentColor = ZonePulseColors.amber,
+                                    activeBorderColor = TacticalPalette.amberBorder,
+                                    inactiveContainerColor = ZonePulseColors.surface,
+                                    inactiveContentColor = ZonePulseColors.muted,
+                                    inactiveBorderColor = ZonePulseColors.border,
+                                ),
+                                icon = {},
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.CompareArrows,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(modifier = Modifier.size(4.dp))
                                 Text(
-                                    text = if (activeCompareIds.size == 2) {
-                                        stringResource(R.string.meta_compare_open_btn)
-                                    } else {
-                                        stringResource(R.string.meta_compare_btn, activeCompareIds.size)
+                                    text = when (mode) {
+                                        GameMode.BattleRoyale -> "BR"
+                                        GameMode.Resurgence -> "RES"
+                                        GameMode.Dmz -> "DMZ"
                                     },
-                                    style = TacticalType.kicker.copy(fontSize = 10.sp),
                                     maxLines = 1,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 )
                             }
                         }
-                        IconButton(
-                            onClick = { showTrustSheet = true },
-                            modifier = Modifier.size(48.dp),
+                    }
+
+                    // Secondary Filter Sheet Trigger Button
+                    FilledTonalButton(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            showFilterSheet = true
+                        },
+                        shape = TacticalShapes.innerTile,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (activeFilterCount > 0) TacticalPalette.amberTint else ZonePulseColors.raised,
+                            contentColor = if (activeFilterCount > 0) ZonePulseColors.amber else ZonePulseColors.text,
+                        ),
+                    ) {
+                        Text(
+                            text = if (activeFilterCount > 0) "FILTER ($activeFilterCount)" else "FILTER",
+                            style = TacticalType.kicker.copy(fontSize = 10.sp),
+                            maxLines = 1,
+                        )
+                    }
+
+                    if (activeCompareIds.isNotEmpty()) {
+                        val isReadyToCompare = activeCompareIds.size == 2
+                        FilledTonalButton(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                if (isReadyToCompare) {
+                                    showCompareSheet = true
+                                } else {
+                                    onShowMessage(resources.getString(R.string.meta_compare_need_two_snackbar))
+                                }
+                            },
+                            shape = TacticalShapes.innerTile,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (isReadyToCompare) TacticalPalette.amberTint else ZonePulseColors.raised,
+                                contentColor = if (isReadyToCompare) ZonePulseColors.amber else ZonePulseColors.text,
+                            ),
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.VerifiedUser,
-                                contentDescription = stringResource(R.string.meta_trust_btn),
-                                tint = ZonePulseColors.amber,
+                                imageVector = Icons.AutoMirrored.Rounded.CompareArrows,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
                             )
-                        }
-                    }
-                }
-
-                // 2. Mode selector (Battle Royale | Resurgence | DMZ)
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    GameMode.entries.forEachIndexed { index, mode ->
-                        val selected = mode == selectedMode
-                        SegmentedButton(
-                            selected = selected,
-                            onClick = { onSelectMode(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = GameMode.entries.size,
-                                baseShape = TacticalShapes.innerTile,
-                            ),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = TacticalPalette.amberTint,
-                                activeContentColor = ZonePulseColors.amber,
-                                activeBorderColor = TacticalPalette.amberBorder,
-                                inactiveContainerColor = ZonePulseColors.surface,
-                                inactiveContentColor = ZonePulseColors.muted,
-                                inactiveBorderColor = ZonePulseColors.border,
-                            ),
-                            icon = {},
-                        ) {
+                            Spacer(modifier = Modifier.size(4.dp))
                             Text(
-                                text = mode.label,
+                                text = stringResource(
+                                    if (isReadyToCompare) R.string.meta_compare_open_btn
+                                    else R.string.meta_compare_btn,
+                                    activeCompareIds.size,
+                                ).uppercase(),
+                                style = TacticalType.kicker.copy(fontSize = 9.5.sp),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                softWrap = false,
                             )
                         }
                     }
-                }
 
-                // 3. Single-line local patch / cache status bar
-                Surface(
-                    shape = TacticalShapes.innerTile,
-                    color = ZonePulseColors.surface,
-                    border = BorderStroke(1.dp, ZonePulseColors.border),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    IconButton(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            showTrustSheet = true
+                        },
+                        modifier = Modifier.size(36.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Storage,
-                            contentDescription = null,
-                            tint = ZonePulseColors.gold,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        val isAutoSync = catalogData.syncSnapshot?.status == CatalogSyncStatus.UPDATED ||
-                            catalogData.syncSnapshot?.status == CatalogSyncStatus.UP_TO_DATE
-                        val syncText = stringResource(
-                            if (isAutoSync) R.string.meta_sync_status_auto
-                            else R.string.meta_sync_status_offline,
-                        )
-                        val versionText = stringResource(
-                            R.string.meta_sync_catalog_version,
-                            catalogData.catalogVersion,
-                        )
-                        val weaponSuffix = if (catalogData.verifiedWeaponCount > 0) {
-                            " · ${stringResource(R.string.meta_weapons_verified_pill, catalogData.verifiedWeaponCount)}"
-                        } else {
-                            ""
-                        }
-                        Text(
-                            text = "${catalogData.activePatchLabel} · $syncText · $dataDate · $versionText$weaponSuffix",
-                            style = TacticalType.telemetry.copy(fontSize = 11.sp),
-                            color = ZonePulseColors.muted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
+                            imageVector = Icons.Rounded.VerifiedUser,
+                            contentDescription = stringResource(R.string.meta_trust_btn),
+                            tint = ZonePulseColors.amber,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
 
-                // 4. Horizontal role chips
+                // Line 2: Single Horizontal Quick-Filter Bar for Roles
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MetaRoleFilter.entries.forEach { role ->
                         val selected = role == selectedRole
                         FilterChip(
                             selected = selected,
-                            onClick = { selectedRole = role },
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                selectedRole = role
+                            },
                             shape = TacticalShapes.innerTile,
                             label = {
                                 Text(
                                     text = stringResource(role.labelRes),
                                     maxLines = 1,
+                                    fontSize = 11.sp,
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
@@ -432,19 +454,91 @@ fun ArsenalScreen(
                         )
                     }
                 }
+
+                // Line 3: Compact Blueprint Vault ("Mein Tresor (N)") Quick-Access Bar
+                Surface(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        showVaultSheet = true
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = TacticalShapes.innerTile,
+                    color = if (savedBlueprints.isNotEmpty()) TacticalPalette.goldTint else ZonePulseColors.surface,
+                    border = BorderStroke(
+                        1.dp,
+                        if (savedBlueprints.isNotEmpty()) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Inventory2,
+                                contentDescription = null,
+                                tint = ZonePulseColors.gold,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.arsenal_vault_kicker),
+                                    style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                                    color = ZonePulseColors.gold,
+                                )
+                                Text(
+                                    text = stringResource(R.string.arsenal_vault_btn, savedBlueprints.size),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ZonePulseColors.text,
+                                )
+                            }
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = ZonePulseColors.gold,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
         }
 
-        // ZonePulse Top List (self-owned Room rankings + DMZ isolation)
-        item {
-            MetaTopWeaponsSection(
-                mode = selectedMode,
-                role = selectedRole,
-                rankedWeapons = catalogData.rankedWeapons,
-                catalogVersion = catalogData.catalogVersion,
-                syncStatus = catalogData.syncSnapshot?.status,
-                onSelectWeapon = { ranked -> selectedWeaponId = ranked.weapon.id },
-            )
+        // ZonePulse Top List (self-owned Room rankings + DMZ isolation without empty box)
+        if (selectedMode != GameMode.Dmz || catalogData.rankedWeapons.isNotEmpty()) {
+            item {
+                AnimatedContent(
+                    targetState = Pair(selectedMode, selectedRole),
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(160))
+                    },
+                    label = "MetaTopWeaponsTransition",
+                ) { (targetMode, targetRole) ->
+                    if (catalogData.rankedWeapons.isEmpty() && !catalogData.isFromRoom) {
+                        TacticalSkeletonCard()
+                    } else if (targetMode != GameMode.Dmz || catalogData.rankedWeapons.isNotEmpty()) {
+                        MetaTopWeaponsSection(
+                            mode = targetMode,
+                            role = targetRole,
+                            rankedWeapons = catalogData.rankedWeapons,
+                            catalogVersion = catalogData.catalogVersion,
+                            syncStatus = catalogData.syncSnapshot?.status,
+                            watchedWeaponIds = watchedWeaponIds,
+                            onToggleWatchedWeapon = onToggleWatchedWeapon,
+                            weaponPulseVotes = weaponPulseVotes,
+                            onSetWeaponPulseVote = onSetWeaponPulseVote,
+                            onSelectWeapon = { ranked -> selectedWeaponId = ranked.weapon.id },
+                        )
+                    }
+                }
+            }
         }
 
         // 5. Verified & Custom Loadouts (from Room weapon_builds)
@@ -474,7 +568,10 @@ fun ArsenalScreen(
                         )
                         if (repository != null && catalogData.weapons.isNotEmpty()) {
                             FilledTonalButton(
-                                onClick = { showImportSheet = true },
+                                onClick = {
+                                    buildImportError = null
+                                    showImportSheet = true
+                                },
                                 shape = TacticalShapes.innerTile,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 colors = ButtonDefaults.filledTonalButtonColors(
@@ -493,6 +590,7 @@ fun ArsenalScreen(
                                     editingBuildId = null
                                     templateBuildForEditor = null
                                     editorInitialWeaponId = null
+                                    buildSaveError = null
                                     showBuildEditor = true
                                 },
                                 shape = TacticalShapes.innerTile,
@@ -502,12 +600,6 @@ fun ArsenalScreen(
                                     contentColor = ZonePulseColors.amber,
                                 ),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp),
-                                )
-                                Spacer(modifier = Modifier.size(3.dp))
                                 Text(
                                     text = stringResource(R.string.meta_build_create_btn),
                                     style = TacticalType.kicker.copy(fontSize = 10.sp),
@@ -706,6 +798,10 @@ fun ArsenalScreen(
                             visibleWeapons.forEach { weapon ->
                                 WeaponArsenalRowCard(
                                     weapon = weapon,
+                                    isWatched = weapon.id in watchedWeaponIds,
+                                    onToggleWatched = { onToggleWatchedWeapon(weapon.id) },
+                                    userPulseVotes = weaponPulseVotes,
+                                    onSetPulseVote = { vote -> onSetWeaponPulseVote(weapon.id, vote) },
                                     onClick = { selectedWeaponId = weapon.id },
                                 )
                             }
@@ -836,6 +932,10 @@ fun ArsenalScreen(
             weapon = selectedWeaponItem,
             buildsForWeapon = weaponBuilds,
             modeLabel = selectedMode.label,
+            isWatched = selectedWeaponItem.id in watchedWeaponIds,
+            onToggleWatched = { onToggleWatchedWeapon(selectedWeaponItem.id) },
+            weaponPulseVotes = weaponPulseVotes,
+            onSetWeaponPulseVote = { vote -> onSetWeaponPulseVote(selectedWeaponItem.id, vote) },
             onCustomizeCopy = { build ->
                 selectedWeaponId = null
                 editingBuildId = null
@@ -853,6 +953,13 @@ fun ArsenalScreen(
             onOpenApexDetail = { apex ->
                 selectedWeaponId = null
                 selectedApexId = apex.id
+            },
+            comments = weaponComments[selectedWeaponItem.id].orEmpty(),
+            onAddComment = { text, tags ->
+                onAddWeaponComment(selectedWeaponItem.id, text, tags)
+            },
+            onToggleCommentUpvote = { commentId ->
+                onToggleWeaponCommentUpvote(selectedWeaponItem.id, commentId)
             },
             onDismiss = { selectedWeaponId = null },
         )
@@ -885,6 +992,13 @@ fun ArsenalScreen(
             } else {
                 null
             },
+            comments = weaponComments[selectedBuildItem.weaponId].orEmpty(),
+            onAddComment = { text, tags ->
+                onAddWeaponComment(selectedBuildItem.weaponId, text, tags)
+            },
+            onToggleCommentUpvote = { commentId ->
+                onToggleWeaponCommentUpvote(selectedBuildItem.weaponId, commentId)
+            },
             onDismiss = { selectedBuildId = null },
         )
     }
@@ -898,11 +1012,13 @@ fun ArsenalScreen(
             editingBuild = editingBuildItem,
             templateBuild = templateBuildForEditor,
             isSaving = isSavingBuild,
+            errorMessage = buildSaveError,
             onSave = { buildId, weaponId, modeId, roleId, label, slots, measurement ->
                 if (!isSavingBuild) {
                     isSavingBuild = true
+                    buildSaveError = null
                     coroutineScope.launch {
-                        runCatching {
+                        val result = runCatching {
                             repository.saveCustomBuild(
                                 buildId = buildId,
                                 weaponId = weaponId,
@@ -916,10 +1032,21 @@ fun ArsenalScreen(
                             )
                         }
                         isSavingBuild = false
-                        showBuildEditor = false
-                        editingBuildId = null
-                        templateBuildForEditor = null
-                        editorInitialWeaponId = null
+                        result.onSuccess {
+                            showBuildEditor = false
+                            editingBuildId = null
+                            templateBuildForEditor = null
+                            editorInitialWeaponId = null
+                            buildSaveError = null
+                            onShowMessage(resources.getString(R.string.meta_build_save_success))
+                        }.onFailure { error ->
+                            val msg = resources.getString(
+                                R.string.meta_build_save_error,
+                                error.message ?: "Error",
+                            )
+                            buildSaveError = msg
+                            onShowMessage(msg)
+                        }
                     }
                 }
             },
@@ -928,6 +1055,7 @@ fun ArsenalScreen(
                 editingBuildId = null
                 templateBuildForEditor = null
                 editorInitialWeaponId = null
+                buildSaveError = null
             },
         )
     }
@@ -943,14 +1071,59 @@ fun ArsenalScreen(
 
     if (showImportSheet && repository != null) {
         ImportLoadoutSheet(
+            isImporting = isImportingBuild,
+            errorMessage = buildImportError,
             onImportLoadout = { exportData ->
-                coroutineScope.launch {
-                    runCatching {
-                        LoadoutExportCodec.importExportToRepository(exportData, repository)
+                if (!isImportingBuild) {
+                    isImportingBuild = true
+                    buildImportError = null
+                    coroutineScope.launch {
+                        val result = runCatching {
+                            LoadoutExportCodec.importExportToRepository(exportData, repository)
+                        }
+                        isImportingBuild = false
+                        result.onSuccess {
+                            showImportSheet = false
+                            buildImportError = null
+                            onShowMessage(resources.getString(R.string.meta_import_success))
+                        }.onFailure { error ->
+                            val msg = resources.getString(
+                                R.string.meta_import_error,
+                                error.message ?: "Error",
+                            )
+                            buildImportError = msg
+                            onShowMessage(msg)
+                        }
                     }
                 }
             },
-            onDismiss = { showImportSheet = false },
+            onDismiss = {
+                showImportSheet = false
+                buildImportError = null
+            },
+        )
+    }
+
+    if (showFilterSheet) {
+        MetaFilterSheet(
+            trendFilter = weaponTrendFilter,
+            onSelectTrendFilter = { weaponTrendFilter = it },
+            onlySlotBlocks = onlySlotBlocks,
+            onToggleOnlySlotBlocks = { onlySlotBlocks = it },
+            onlyWeaponPatches = onlyWeaponPatches,
+            onToggleOnlyWeaponPatches = { onlyWeaponPatches = it },
+            onDismiss = { showFilterSheet = false },
+        )
+    }
+
+    if (showVaultSheet) {
+        BlueprintVaultSheet(
+            savedBlueprints = savedBlueprints,
+            selectedMode = selectedMode,
+            catalogData = catalogData,
+            onSaveBlueprint = onSaveBlueprint,
+            onDeleteBlueprint = onDeleteBlueprint,
+            onDismiss = { showVaultSheet = false },
         )
     }
 }
@@ -984,12 +1157,19 @@ private fun WeaponTrendChip(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WeaponArsenalRowCard(
     weapon: MetaWeaponItem,
+    isWatched: Boolean,
+    onToggleWatched: () -> Unit,
+    userPulseVotes: Map<String, Int>,
+    onSetPulseVote: (Int) -> Unit,
     onClick: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val latestPatch = weapon.latestPatchChange
+    val hasApex = weapon.compatibleApex.isNotEmpty()
 
     Surface(
         modifier = Modifier
@@ -1000,20 +1180,29 @@ private fun WeaponArsenalRowCard(
         color = ZonePulseColors.raised,
         border = BorderStroke(
             1.dp,
-            if (weapon.compatibleApex.isNotEmpty()) TacticalPalette.goldBorder else ZonePulseColors.border,
+            if (isWatched || hasApex) TacticalPalette.goldBorder
+            else ZonePulseColors.border,
         ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(11.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                WeaponClassSilhouette(
+                    weaponClass = weapon.weaponClass,
+                    accentColor = if (hasApex) TacticalPalette.apexGold else ZonePulseColors.amber,
+                    showGrid = false,
+                    modifier = Modifier
+                        .width(50.dp)
+                        .height(26.dp),
+                )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = weapon.name,
@@ -1027,31 +1216,68 @@ private fun WeaponArsenalRowCard(
                         text = "${weapon.weaponClass} · ${stringResource(weapon.defaultRole.labelRes)}",
                         style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
                         color = ZonePulseColors.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        onToggleWatched()
+                    },
+                    shape = TacticalShapes.pill,
+                    color = if (isWatched) TacticalPalette.goldTint else ZonePulseColors.surface,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isWatched) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
+                    ),
                 ) {
-                    if (weapon.compatibleApex.isNotEmpty()) {
-                        StatusPill(
-                            text = stringResource(R.string.meta_weapon_apex_tag),
-                            containerColor = TacticalPalette.goldTint,
-                            borderColor = TacticalPalette.goldBorder,
-                            contentColor = ZonePulseColors.gold,
-                            icon = Icons.Rounded.Bolt,
+                    Row(
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = if (isWatched) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                            contentDescription = stringResource(R.string.meta_watch_cd, weapon.name),
+                            tint = if (isWatched) TacticalPalette.apexGold else ZonePulseColors.muted,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(
+                                if (isWatched) R.string.meta_watching_btn else R.string.meta_watch_btn,
+                            ),
+                            style = TacticalType.kicker.copy(fontSize = 9.sp),
+                            color = if (isWatched) TacticalPalette.apexGold else ZonePulseColors.muted,
+                            maxLines = 1,
                         )
                     }
-                    if (latestPatch != null) {
-                        PatchTypeBadge(changeType = latestPatch.changeType)
-                    } else {
-                        StatusPill(
-                            text = stringResource(R.string.meta_weapon_status_stable),
-                            containerColor = ZonePulseColors.surface,
-                            borderColor = ZonePulseColors.borderStrong,
-                            contentColor = ZonePulseColors.muted,
-                        )
-                    }
+                }
+            }
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (latestPatch != null) {
+                    PatchTypeBadge(changeType = latestPatch.changeType)
+                } else {
+                    StatusPill(
+                        text = stringResource(R.string.meta_weapon_status_stable),
+                        containerColor = ZonePulseColors.surface,
+                        borderColor = ZonePulseColors.borderStrong,
+                        contentColor = ZonePulseColors.muted,
+                    )
+                }
+                if (hasApex) {
+                    StatusPill(
+                        text = stringResource(R.string.meta_apex_conversion_badge),
+                        containerColor = TacticalPalette.goldTint,
+                        borderColor = TacticalPalette.goldBorder,
+                        contentColor = TacticalPalette.apexGold,
+                        icon = Icons.Rounded.Bolt,
+                    )
                 }
             }
 
@@ -1068,20 +1294,33 @@ private fun WeaponArsenalRowCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.meta_weapon_tap_dossier),
-                    style = TacticalType.kicker.copy(fontSize = 10.sp),
-                    color = ZonePulseColors.amber,
+                CommunityPulseBar(
+                    weaponId = weapon.id,
+                    weaponName = weapon.name,
+                    userVotes = userPulseVotes,
+                    onSetVote = onSetPulseVote,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
                 )
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = ZonePulseColors.amber,
-                    modifier = Modifier.size(16.dp),
-                )
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.meta_weapon_tap_dossier),
+                        style = TacticalType.kicker.copy(fontSize = 10.sp),
+                        color = ZonePulseColors.amber,
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = ZonePulseColors.amber,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
     }

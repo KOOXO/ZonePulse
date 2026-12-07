@@ -72,6 +72,9 @@ import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
 import com.zonepulse.app.ui.components.TrustStatusBadge
+import com.zonepulse.app.ui.map.MapTacticalChecklistBuilder
+import com.zonepulse.app.ui.map.TacticalChecklist
+import com.zonepulse.app.ui.map.TacticalChecklistCard
 import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalType
@@ -94,11 +97,31 @@ internal fun PoiIntelDetailSheet(
     showOpenOnMapButton: Boolean = true,
     onOpenInIntel: ((PoiRecord) -> Unit)? = null,
     onOpenInScanner: (() -> Unit)? = null,
+    onSpeakRadio: ((String) -> Unit)? = null,
+    onShowMessage: ((String) -> Unit)? = null,
+    checklist: TacticalChecklist? = null,
+    onToggleChecklistStep: ((String) -> Unit)? = null,
+    onResetChecklist: (() -> Unit)? = null,
 ) {
     val poi = entry.poi
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmDeletePin by remember { mutableStateOf(false) }
     var notePendingDelete by remember { mutableStateOf<BunkerIntelRecord?>(null) }
+    val languageCode = LocalLocale.current.platformLocale.language
+    var localChecklist by remember(poi.id, entry.bunkerIntel, languageCode) {
+        mutableStateOf(
+            MapTacticalChecklistBuilder.buildChecklistForPoi(
+                poiId = poi.id,
+                poiName = poi.name,
+                categoryName = poi.category.name,
+                sector = poi.sector,
+                hasDynamicCode = entry.bunkerIntel.any { it.requiresInMatchVerification },
+                hasStaticVerifiedCode = entry.bunkerIntel.any { it.isPermanent },
+                languageCode = languageCode,
+            ),
+        )
+    }
+    val effectiveChecklist = checklist ?: localChecklist
 
     val mapLabel = remember(poi.mapId) {
         GameCatalog.maps.firstOrNull { it.id == poi.mapId }?.name ?: poi.mapId
@@ -189,6 +212,27 @@ internal fun PoiIntelDetailSheet(
                     checkedAt = poi.checkedAt ?: poi.updatedAt,
                 )
             }
+
+            // Tactical Field Checklist for Bunker / Keycard / Easter Egg / Rotation
+            TacticalChecklistCard(
+                checklist = effectiveChecklist,
+                onToggleStep = { stepId ->
+                    if (onToggleChecklistStep != null) {
+                        onToggleChecklistStep(stepId)
+                    } else {
+                        localChecklist = localChecklist.toggleStep(stepId)
+                    }
+                },
+                onResetChecklist = {
+                    if (onResetChecklist != null) {
+                        onResetChecklist()
+                    } else {
+                        localChecklist = localChecklist.reset()
+                    }
+                },
+                onSpeakRadio = onSpeakRadio,
+                onShowMessage = onShowMessage,
+            )
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),

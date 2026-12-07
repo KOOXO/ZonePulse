@@ -78,6 +78,7 @@ class UserStateDataStoreTest {
         )
         repo.toggleFavoritePoi("poi-bunker-11")
         repo.toggleFavoriteBuild("build-kilo-1")
+        repo.toggleWatchedWeapon("axion")
         repo.recordRecentMap("verdansk-br")
         repo.recordRecentWeapon("weapon-kilo")
         repo.appendScanSnapshot(
@@ -108,10 +109,134 @@ class UserStateDataStoreTest {
         assertEquals("de-DE", state.settings.tts.selectedLanguageTag)
         assertEquals(setOf("poi-bunker-11"), state.favorites.favoritePoiIds)
         assertEquals(setOf("build-kilo-1"), state.favorites.favoriteBuildIds)
+        assertEquals(setOf("axion"), state.favorites.watchedWeaponIds)
         assertEquals(listOf("verdansk-br"), state.recentMapIds)
         assertEquals(listOf("weapon-kilo"), state.recentWeaponIds)
         assertEquals(1, state.scanHistory.size)
         assertEquals("COMMUNITY", state.scanHistory.first().trustStatusAtScan)
+    }
+
+    @Test
+    fun setsTogglesAndClearsWeaponPulseVotesPersistently() = runBlocking {
+        val repo = createRepository(File(tempFolder.root, "pulse_votes.preferences_pb"))
+
+        repo.setWeaponPulseVote("axion", 1)
+        var state = repo.userState.first()
+        assertEquals(mapOf("axion" to 1), state.favorites.weaponPulseVotes)
+
+        repo.setWeaponPulseVote("axion", -1)
+        repo.setWeaponPulseVote("mx-9", 1)
+        state = repo.userState.first()
+        assertEquals(mapOf("axion" to -1, "mx-9" to 1), state.favorites.weaponPulseVotes)
+
+        repo.setWeaponPulseVote("axion", 0)
+        state = repo.userState.first()
+        assertEquals(mapOf("mx-9" to 1), state.favorites.weaponPulseVotes)
+    }
+
+    @Test
+    fun savesUpdatesAndDeletesBlueprintsInVaultPersistently() = runBlocking {
+        val repo = createRepository(File(tempFolder.root, "blueprint_vault.preferences_pb"))
+
+        val first = SavedWeaponBlueprint(
+            id = "bp-shadow",
+            blueprintName = "Shadow Ops",
+            baseWeaponId = "patriot-xmr",
+            baseWeaponName = "Patriot XMR",
+            weaponClass = "AR",
+            source = BlueprintSource.SHOP,
+            attachments = mapOf("MUZZLE" to "Bruen R12 Gen. 4", "OPTIC" to "VLK Trimmer"),
+            savedAtEpochMs = 1_765_000_010_000L,
+        )
+        val second = SavedWeaponBlueprint(
+            id = "bp-neon",
+            blueprintName = "Neon Pulse",
+            baseWeaponId = "ppsh-41",
+            baseWeaponName = "PPSh-41",
+            weaponClass = "SMG",
+            source = BlueprintSource.BATTLE_PASS,
+            attachments = mapOf("MAGAZINE" to "53 Round Mag"),
+            savedAtEpochMs = 1_765_000_020_000L,
+        )
+
+        repo.saveBlueprint(first)
+        repo.saveBlueprint(second)
+
+        var state = repo.userState.first()
+        assertEquals(2, state.savedBlueprints.size)
+        assertEquals("bp-neon", state.savedBlueprints.first().id)
+        assertEquals(BlueprintSource.SHOP, state.savedBlueprints[1].source)
+        assertEquals("Bruen R12 Gen. 4", state.savedBlueprints[1].attachments["MUZZLE"])
+
+        // Upsert updates existing blueprint without duplicating
+        repo.saveBlueprint(first.copy(blueprintName = "Shadow Ops v2"))
+        state = repo.userState.first()
+        assertEquals(2, state.savedBlueprints.size)
+        assertEquals("Shadow Ops v2", state.savedBlueprints.first().blueprintName)
+
+        // Delete removes only the targeted blueprint
+        repo.deleteBlueprint("bp-shadow")
+        state = repo.userState.first()
+        assertEquals(1, state.savedBlueprints.size)
+        assertEquals("bp-neon", state.savedBlueprints.first().id)
+    }
+
+    @Test
+    fun togglesEventRewardClaimsPersistently() = runBlocking {
+        val repo = createRepository(File(tempFolder.root, "event_claims.preferences_pb"))
+
+        repo.toggleEventRewardClaimed("seed-rew-jak-barrage")
+        repo.toggleEventRewardClaimed("seed-rew-patriot-breacher")
+
+        var state = repo.userState.first()
+        assertEquals(
+            setOf("seed-rew-jak-barrage", "seed-rew-patriot-breacher"),
+            state.claimedEventRewardIds,
+        )
+
+        repo.toggleEventRewardClaimed("seed-rew-jak-barrage")
+        state = repo.userState.first()
+        assertEquals(
+            setOf("seed-rew-patriot-breacher"),
+            state.claimedEventRewardIds,
+        )
+    }
+
+    @Test
+    fun addsWeaponCommentsTogglesUpvotesAndPersistsNotificationPromptFlag() = runBlocking {
+        val repo = createRepository(File(tempFolder.root, "weapon_comments.preferences_pb"))
+
+        repo.addWeaponComment(
+            weaponId = "axion",
+            author = "Operator",
+            text = "Stark auf Mid-Range.",
+            tags = listOf("CONTROLLER", "NO RECOIL"),
+        )
+        repo.addWeaponComment(
+            weaponId = "axion",
+            author = "Operator",
+            text = "Auch im Endgame stabil.",
+            tags = listOf("NACH PATCH"),
+        )
+
+        var state = repo.userState.first()
+        val comments = state.weaponComments["axion"].orEmpty()
+        assertEquals(2, comments.size)
+        assertEquals("Auch im Endgame stabil.", comments[0].text)
+        assertEquals(1, comments[0].upvotes)
+        assertTrue(comments[0].isUpvotedByMe)
+
+        val targetId = comments[0].id
+        repo.toggleWeaponCommentUpvote("axion", targetId)
+        state = repo.userState.first()
+        val toggled = state.weaponComments.getValue("axion").first { it.id == targetId }
+        assertEquals(0, toggled.upvotes)
+        assertEquals(false, toggled.isUpvotedByMe)
+
+        assertEquals(false, state.notificationPermissionPrompted)
+        repo.markNotificationPermissionPrompted()
+        state = repo.userState.first()
+        assertTrue(state.notificationPermissionPrompted)
     }
 
     @Test

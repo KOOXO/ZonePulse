@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,6 +90,8 @@ import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.account.OperatorAccountRepository
 import com.zonepulse.app.data.prefs.UserStateRepository
+import com.zonepulse.app.data.sync.CatalogSyncRepository
+import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.scanner.ScannerCameraHost
 import com.zonepulse.app.ui.arsenal.ArsenalScreen
 import com.zonepulse.app.ui.account.OperatorAccountScreen
@@ -116,6 +119,7 @@ import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.TrustSemanticColors
+import com.zonepulse.app.ui.theme.ZonePulseBackground
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import com.zonepulse.app.ui.theme.ZonePulseTheme
 import com.zonepulse.app.ui.theme.applyAccentPreset
@@ -134,6 +138,7 @@ import java.util.Locale
 internal interface ZonePulseAppEntryPoint {
     fun userStateRepository(): UserStateRepository
     fun catalogRepository(): CatalogRepository
+    fun catalogSyncRepository(): CatalogSyncRepository
     fun operatorAccountRepository(): OperatorAccountRepository
 }
 
@@ -164,6 +169,7 @@ fun ZonePulseApp(
     }
     val userStateRepository = appEntryPoint?.userStateRepository()
     val catalogRepository = appEntryPoint?.catalogRepository()
+    val catalogSyncRepository = appEntryPoint?.catalogSyncRepository()
     val operatorAccountRepository = appEntryPoint?.operatorAccountRepository()
 
     var uiState by remember {
@@ -204,7 +210,23 @@ fun ZonePulseApp(
                 recentMapIds = loaded.recentMapIds,
                 recentWeaponIds = loaded.recentWeaponIds,
                 scanHistory = loaded.scanHistory,
+                savedBlueprints = loaded.savedBlueprints,
+                claimedEventRewardIds = loaded.claimedEventRewardIds,
+                weaponComments = loaded.weaponComments,
+                notificationPermissionPrompted = loaded.notificationPermissionPrompted,
             )
+        }
+    }
+
+    var catalogVersion by remember { mutableStateOf(0) }
+    var syncSnapshot by remember { mutableStateOf<CatalogSyncSnapshot?>(null) }
+
+    if (!isInPreview && catalogSyncRepository != null) {
+        val observedSync by remember(catalogSyncRepository) {
+            catalogSyncRepository.observeSyncSnapshot()
+        }.collectAsState(initial = null)
+        LaunchedEffect(observedSync) {
+            syncSnapshot = observedSync
         }
     }
 
@@ -218,6 +240,7 @@ fun ZonePulseApp(
         }.collectAsState(initial = emptyList())
 
         LaunchedEffect(catalogState, patchEntries) {
+            catalogVersion = catalogState?.version ?: 0
             val currentCatalogId = catalogState?.patchId?.takeIf { it.isNotBlank() }
             val currentCatalogLabel = catalogState?.patchLabel?.takeIf { it.isNotBlank() } ?: currentCatalogId
             val options = buildList {
@@ -314,6 +337,19 @@ fun ZonePulseApp(
         }
     }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        scope.launch {
+            snackbarHostState.showSnackbar(
+                resources.getString(
+                    if (granted) R.string.snackbar_patch_notif_enabled
+                    else R.string.snackbar_patch_notif_denied,
+                ),
+            )
+        }
+    }
+
     if (!isInPreview) {
         val lifecycleOwner = LocalLifecycleOwner.current
         DisposableEffect(lifecycleOwner, context) {
@@ -387,6 +423,43 @@ fun ZonePulseApp(
         onDispose {
             speechController?.close()
             speechController = null
+        }
+    }
+
+    val speakRadioText: (String) -> Unit = { announcement ->
+        if (!isInPreview) {
+            val controller = speechController ?: RadioSpeechController(context).also { created ->
+                created.onStatusChanged = { snapshot ->
+                    uiState = uiState.copy(
+                        ttsAvailability = TtsUiAvailability(
+                            status = snapshot.status,
+                            targetLocale = snapshot.targetLocale,
+                            availableLocales = snapshot.availableLocales,
+                        ),
+                    )
+                }
+                speechController = created
+            }
+            val ttsConfig = uiState.tts
+            val chosenLocale = ttsConfig.selectedLanguageTag?.let { Locale.forLanguageTag(it) }
+            val activeLocale = chosenLocale ?: uiState.ttsAvailability.targetLocale
+            val localeName = activeLocale.getDisplayName(displayLocale)
+            val status = controller.speak(
+                text = announcement,
+                locale = chosenLocale,
+                radioStyle = ttsConfig.radioStyle,
+                soundCues = ttsConfig.soundCues,
+                volume = ttsConfig.volume,
+            )
+            if (status != TtsAvailabilityStatus.READY &&
+                status != TtsAvailabilityStatus.INITIALIZING
+            ) {
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        resources.getString(R.string.snackbar_tts_unavailable, localeName),
+                    )
+                }
+            }
         }
     }
 
@@ -502,10 +575,11 @@ fun ZonePulseApp(
     val homeCd = stringResource(R.string.cd_home_dashboard)
 
     ZonePulseTheme(accentPreset = uiState.accentPreset) {
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            containerColor = ZonePulseColors.background,
-            contentColor = ZonePulseColors.text,
+        ZonePulseBackground {
+            Scaffold(
+                modifier = modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                contentColor = ZonePulseColors.text,
             snackbarHost = {
                 SnackbarHost(hostState = snackbarHostState) { data ->
                     Snackbar(
@@ -633,7 +707,7 @@ fun ZonePulseApp(
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Rounded.AccountCircle,
-                                            contentDescription = "Operator account",
+                                            contentDescription = stringResource(R.string.cd_operator_account),
                                             tint = if (uiState.activeDestination == AppDestination.Account) {
                                                 BrandColors.primary
                                             } else {
@@ -828,6 +902,32 @@ fun ZonePulseApp(
                             onQuickSwitchMap = { map ->
                                 updateGameContext(map.mode, map, uiState.gameContext.selectedPatchId)
                             },
+                            onOpenWeaponInArsenal = { weaponId ->
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Meta,
+                                    arsenalFocusedWeaponId = weaponId,
+                                )
+                            },
+                            onToggleEventRewardClaimed = { rewardId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.toggleEventRewardClaimed(rewardId)
+                                    }
+                                }
+                            },
+                            onSaveBlueprint = { blueprint ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveBlueprint(blueprint)
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(
+                                                R.string.event_reward_vault_saved_snackbar,
+                                                blueprint.blueprintName,
+                                            ),
+                                        )
+                                    }
+                                }
+                            },
                         )
 
                         AppDestination.Scanner -> ScannerScreen(
@@ -914,6 +1014,19 @@ fun ZonePulseApp(
                                     intelFocusedPoiId = poi.id,
                                 )
                             },
+                            onSaveBlueprint = { blueprint ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveBlueprint(blueprint)
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(
+                                                R.string.blueprint_saved_snackbar,
+                                                blueprint.blueprintName,
+                                            ),
+                                        )
+                                    }
+                                }
+                            },
                             cameraPreviewSlot = effectiveCameraSlot,
                         )
 
@@ -939,9 +1052,15 @@ fun ZonePulseApp(
                             onConsumeFocusTarget = {
                                 uiState = uiState.copy(mapFocusedPoiId = null)
                             },
+                            onUpdateChecklist = { key, checklist ->
+                                uiState = uiState.copy(
+                                    checklistStates = uiState.checklistStates + (key to checklist),
+                                )
+                            },
                             onShowMessage = { msg ->
                                 scope.launch { snackbarHostState.showSnackbar(msg) }
                             },
+                            onSpeakRadio = speakRadioText,
                         )
 
                         AppDestination.Meta -> ArsenalScreen(
@@ -950,6 +1069,91 @@ fun ZonePulseApp(
                                 val firstMapForMode = GameCatalog.maps.firstOrNull { it.mode == mode }
                                     ?: uiState.activeMap
                                 updateGameContext(mode, firstMapForMode, uiState.gameContext.selectedPatchId)
+                            },
+                            watchedWeaponIds = uiState.favorites.watchedWeaponIds,
+                            onToggleWatchedWeapon = { weaponId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    val isAdding = weaponId !in uiState.favorites.watchedWeaponIds
+                                    val isFirstWatch = isAdding && uiState.favorites.watchedWeaponIds.isEmpty()
+                                    scope.launch {
+                                        userStateRepository.toggleWatchedWeapon(weaponId)
+                                    }
+                                    if (isFirstWatch &&
+                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        !uiState.notificationPermissionPrompted &&
+                                        ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.POST_NOTIFICATIONS,
+                                        ) != PackageManager.PERMISSION_GRANTED
+                                    ) {
+                                        uiState = uiState.copy(notificationPermissionPrompted = true)
+                                        scope.launch {
+                                            userStateRepository.markNotificationPermissionPrompted()
+                                        }
+                                        runCatching {
+                                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    }
+                                }
+                            },
+                            weaponPulseVotes = uiState.favorites.weaponPulseVotes,
+                            onSetWeaponPulseVote = { weaponId, vote ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.setWeaponPulseVote(weaponId, vote)
+                                    }
+                                }
+                            },
+                            weaponComments = uiState.weaponComments,
+                            onAddWeaponComment = { weaponId, text, tags ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.addWeaponComment(
+                                            weaponId = weaponId,
+                                            author = "Operator",
+                                            text = text,
+                                            tags = tags,
+                                        )
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(R.string.meta_comments_saved_snackbar),
+                                        )
+                                    }
+                                }
+                            },
+                            onToggleWeaponCommentUpvote = { weaponId, commentId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.toggleWeaponCommentUpvote(weaponId, commentId)
+                                    }
+                                }
+                            },
+                            focusedWeaponId = uiState.arsenalFocusedWeaponId,
+                            onConsumeFocusedWeapon = {
+                                uiState = uiState.copy(arsenalFocusedWeaponId = null)
+                            },
+                            savedBlueprints = uiState.savedBlueprints,
+                            onSaveBlueprint = { blueprint ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveBlueprint(blueprint)
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(
+                                                R.string.blueprint_saved_snackbar,
+                                                blueprint.blueprintName,
+                                            ),
+                                        )
+                                    }
+                                }
+                            },
+                            onDeleteBlueprint = { blueprintId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.deleteBlueprint(blueprintId)
+                                    }
+                                }
+                            },
+                            onShowMessage = { msg ->
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
                             },
                         )
 
@@ -980,6 +1184,27 @@ fun ZonePulseApp(
                             onShowMessage = { msg ->
                                 scope.launch { snackbarHostState.showSnackbar(msg) }
                             },
+                            onSpeakRadio = speakRadioText,
+                            onToggleEventRewardClaimed = { rewardId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.toggleEventRewardClaimed(rewardId)
+                                    }
+                                }
+                            },
+                            onSaveBlueprint = { blueprint ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveBlueprint(blueprint)
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(
+                                                R.string.blueprint_saved_snackbar,
+                                                blueprint.blueprintName,
+                                            ),
+                                        )
+                                    }
+                                }
+                            },
                         )
 
                         AppDestination.Account -> {
@@ -987,7 +1212,7 @@ fun ZonePulseApp(
                                 OperatorAccountScreen(repository = operatorAccountRepository)
                             } else {
                                 Text(
-                                    text = "Operator accounts are unavailable in preview mode.",
+                                    text = stringResource(R.string.account_preview_unavailable),
                                     color = ZonePulseColors.muted,
                                     modifier = Modifier.padding(16.dp),
                                 )
@@ -1108,8 +1333,11 @@ fun ZonePulseApp(
                         scope.launch { userStateRepository.saveReticleColor(chosen) }
                     }
                 },
+                syncSnapshot = syncSnapshot,
+                catalogVersion = catalogVersion,
                 onDismiss = { uiState = uiState.copy(showSettingsSheet = false) },
             )
+        }
         }
     }
 }

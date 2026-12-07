@@ -59,6 +59,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.zonepulse.app.BuildConfig
+import com.zonepulse.app.data.OfficialCatalogSeeder
+import com.zonepulse.app.data.sync.CatalogSyncSnapshot
+import com.zonepulse.app.data.sync.CatalogSyncStatus
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -673,6 +677,8 @@ internal fun SettingsProfileSheet(
     onReticleStyleChange: (ScannerReticleStyle) -> Unit,
     reticleColor: ScannerReticleColor,
     onReticleColorChange: (ScannerReticleColor) -> Unit,
+    syncSnapshot: CatalogSyncSnapshot? = null,
+    catalogVersion: Int = 0,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -690,6 +696,8 @@ internal fun SettingsProfileSheet(
             onReticleStyleChange = onReticleStyleChange,
             reticleColor = reticleColor,
             onReticleColorChange = onReticleColorChange,
+            syncSnapshot = syncSnapshot,
+            catalogVersion = catalogVersion,
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -711,6 +719,8 @@ internal fun SettingsProfileContent(
     reticleColor: ScannerReticleColor,
     onReticleColorChange: (ScannerReticleColor) -> Unit,
     modifier: Modifier = Modifier,
+    syncSnapshot: CatalogSyncSnapshot? = null,
+    catalogVersion: Int = 0,
 ) {
     val resolvedReticleColor = reticleColor.resolveColor()
     val reticleColorEnabled = reticleStyle != ScannerReticleStyle.OFF
@@ -787,13 +797,13 @@ internal fun SettingsProfileContent(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(16.dp)
+                                                .size(14.dp)
                                                 .clip(CircleShape)
                                                 .background(preset.primary)
                                                 .border(
@@ -804,7 +814,7 @@ internal fun SettingsProfileContent(
                                         )
                                         Text(
                                             text = stringResource(preset.labelRes),
-                                            style = MaterialTheme.typography.labelLarge,
+                                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             color = ZonePulseColors.text,
                                             maxLines = 1,
@@ -816,7 +826,7 @@ internal fun SettingsProfileContent(
                                                 imageVector = Icons.Rounded.CheckCircle,
                                                 contentDescription = null,
                                                 tint = preset.primary,
-                                                modifier = Modifier.size(16.dp),
+                                                modifier = Modifier.size(14.dp),
                                             )
                                         }
                                     }
@@ -1108,6 +1118,84 @@ internal fun SettingsProfileContent(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            HorizontalDivider(color = ZonePulseColors.border)
+
+            // Catalog & Sync Status (explicitly distinguishes built-in offline catalog when URL is empty)
+            val resolvedVersion = catalogVersion.takeIf { it > 0 }
+                ?: syncSnapshot?.catalogVersion?.takeIf { it > 0 }
+                ?: OfficialCatalogSeeder.VERSION
+            val hasManifestUrl = BuildConfig.CATALOG_MANIFEST_URL.isNotBlank()
+            val syncStatus = syncSnapshot?.status
+            val isRemoteSynced = hasManifestUrl &&
+                (syncStatus == CatalogSyncStatus.UPDATED || syncStatus == CatalogSyncStatus.UP_TO_DATE)
+            val isRemoteFallback = hasManifestUrl &&
+                (syncStatus == CatalogSyncStatus.OFFLINE || syncStatus == CatalogSyncStatus.FAILED)
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_catalog_kicker),
+                    style = TacticalType.kicker,
+                    color = BrandColors.primary,
+                )
+                Surface(
+                    shape = TacticalShapes.innerTile,
+                    color = ZonePulseColors.raised,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isRemoteSynced) TacticalPalette.signalBorder else TacticalPalette.amberBorder,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    when {
+                                        isRemoteSynced -> R.string.settings_catalog_remote_title
+                                        isRemoteFallback -> R.string.settings_catalog_fallback_title
+                                        else -> R.string.settings_catalog_offline_title
+                                    },
+                                ),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ZonePulseColors.text,
+                                modifier = Modifier.weight(1f),
+                            )
+                            StatusPill(
+                                text = stringResource(
+                                    if (isRemoteSynced) R.string.meta_sync_status_auto
+                                    else R.string.meta_sync_status_offline,
+                                ),
+                                containerColor = if (isRemoteSynced) TacticalPalette.signalTint else TacticalPalette.amberTint,
+                                borderColor = if (isRemoteSynced) TacticalPalette.signalBorder else TacticalPalette.amberBorder,
+                                contentColor = if (isRemoteSynced) ZonePulseColors.signal else ZonePulseColors.amber,
+                            )
+                        }
+                        Text(
+                            text = stringResource(
+                                when {
+                                    isRemoteSynced -> R.string.settings_catalog_remote_body
+                                    isRemoteFallback -> R.string.settings_catalog_fallback_body
+                                    else -> R.string.settings_catalog_offline_body
+                                },
+                                resolvedVersion,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ZonePulseColors.muted,
+                            lineHeight = 18.sp,
+                        )
                     }
                 }
             }

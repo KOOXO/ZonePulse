@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Search
@@ -55,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -72,6 +75,7 @@ import com.zonepulse.app.data.knowledge.MapZoneRecord
 import com.zonepulse.app.data.knowledge.ObservationDeleteResult
 import com.zonepulse.app.data.knowledge.PoiRecord
 import com.zonepulse.app.data.prefs.HistoricalScanSnapshot
+import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
 import com.zonepulse.app.scanner.HistoricalScanReevaluator
 import com.zonepulse.app.scanner.ScannerTrustStatus
 import com.zonepulse.app.scanner.toStorageModeId
@@ -82,6 +86,7 @@ import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
 import com.zonepulse.app.ui.components.TrustStatusBadge
+import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.state.CompanionUiState
 import com.zonepulse.app.ui.state.GameContextState
 import com.zonepulse.app.ui.state.IntelHubSection
@@ -107,6 +112,9 @@ fun IntelScreen(
     onOpenPoiOnMap: (PoiRecord) -> Unit = {},
     onConsumeFocusTargets: () -> Unit = {},
     onShowMessage: (String) -> Unit = {},
+    onSpeakRadio: ((String) -> Unit)? = null,
+    onToggleEventRewardClaimed: (String) -> Unit = {},
+    onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
@@ -126,6 +134,7 @@ fun IntelScreen(
     )
 
     var activeSection by rememberSaveable { mutableStateOf(state.intelInitialSection) }
+    var eventFilter by rememberSaveable { mutableStateOf(EventTrackerFilter.ALL) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var activeMapOnly by rememberSaveable { mutableStateOf(true) }
     var categoryFilter by rememberSaveable { mutableStateOf(IntelCategoryFilter.ALL) }
@@ -269,6 +278,7 @@ fun IntelScreen(
                     val selected = activeSection == section
                     val label = when (section) {
                         IntelHubSection.KNOWLEDGE -> stringResource(R.string.intel_tab_knowledge, knowledgeTotalCount)
+                        IntelHubSection.EVENT_TRACKER -> stringResource(R.string.intel_tab_events, liveData.trackedEvents.size)
                         IntelHubSection.SAVED_SCANS -> stringResource(R.string.intel_tab_saved_scans, state.scanHistory.size)
                     }
                     SegmentedButton(
@@ -291,7 +301,9 @@ fun IntelScreen(
                     ) {
                         Text(
                             text = label,
+                            fontSize = 12.sp,
                             maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         )
@@ -437,11 +449,12 @@ fun IntelScreen(
                     )
                 }
             } else {
-                items(filtered.pois, key = { "poi:${it.poi.id}" }) { entry ->
+                itemsIndexed(filtered.pois, key = { _, entry -> "poi:${entry.poi.id}" }) { index, entry ->
                     val isFav = entry.poi.id in state.favorites.favoritePoiIds
                     IntelPoiCard(
                         entry = entry,
                         isFavorite = isFav,
+                        isHero = index == 0,
                         onToggleFavorite = {
                             if (userStateRepository != null) {
                                 scope.launch { userStateRepository.toggleFavoritePoi(entry.poi.id) }
@@ -513,6 +526,51 @@ fun IntelScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.intel_open_scanner_btn), fontWeight = FontWeight.Bold)
                     }
+                }
+            }
+        } else if (activeSection == IntelHubSection.EVENT_TRACKER) {
+            val filteredEvents = filterTrackedEvents(liveData.trackedEvents, eventFilter)
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.event_tracker_kicker),
+                        style = TacticalType.kicker,
+                        color = ZonePulseColors.amber,
+                    )
+                    Text(
+                        text = stringResource(R.string.event_tracker_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = ZonePulseColors.text,
+                    )
+                    EventTrackerFilterRow(
+                        selectedFilter = eventFilter,
+                        onSelectFilter = { eventFilter = it },
+                    )
+                }
+            }
+
+            if (filteredEvents.isEmpty()) {
+                item {
+                    EmptyIntelState(
+                        icon = Icons.Rounded.EventAvailable,
+                        title = stringResource(R.string.event_tracker_empty_title),
+                        badgeText = stringResource(R.string.event_tracker_kicker),
+                        description = stringResource(R.string.event_tracker_empty_desc),
+                        accentColor = ZonePulseColors.amber,
+                    )
+                }
+            } else {
+                items(filteredEvents, key = { "event_${it.id}" }) { event ->
+                    val nowEpochMs = rememberTickerEpochMs()
+                    TrackedSeasonEventCard(
+                        event = event,
+                        nowEpochMs = nowEpochMs,
+                        claimedRewardIds = state.claimedEventRewardIds,
+                        savedBlueprints = state.savedBlueprints,
+                        onToggleRewardClaimed = onToggleEventRewardClaimed,
+                        onTransferBlueprintToVault = onSaveBlueprint,
+                    )
                 }
             }
         } else {
@@ -634,6 +692,8 @@ fun IntelScreen(
                 }
             },
             onDismiss = { selectedPoiId = null },
+            onSpeakRadio = onSpeakRadio,
+            onShowMessage = onShowMessage,
         )
     }
 
@@ -749,9 +809,11 @@ fun IntelScreen(
 private fun IntelPoiCard(
     entry: IntelPoiEntry,
     isFavorite: Boolean,
+    isHero: Boolean = false,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     val poi = entry.poi
     val mapName = remember(poi.mapId) {
         GameCatalog.maps.firstOrNull { it.id == poi.mapId }?.name ?: poi.mapId
@@ -759,8 +821,12 @@ private fun IntelPoiCard(
     val originBorder = TrustSemanticColors.forDataOrigin(poi.dataOrigin).borderColor
 
     TacticalCard(
-        borderColor = originBorder,
-        onClick = onClick,
+        isHighlighted = isHero,
+        borderColor = if (isHero) BrandColors.primaryBorder else originBorder,
+        onClick = {
+            performTacticalHaptic(haptic)
+            onClick()
+        },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -769,9 +835,9 @@ private fun IntelPoiCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$mapName · ${poi.category.name}",
+                    text = if (isHero) "TACTICAL INTEL // PRIORITY" else "$mapName · ${poi.category.name}",
                     style = TacticalType.kicker.copy(fontSize = 10.sp),
-                    color = BrandColors.primary,
+                    color = if (isHero) BrandColors.primary else ZonePulseColors.amber,
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
@@ -796,10 +862,9 @@ private fun IntelPoiCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             DataOriginBadge(origin = poi.dataOrigin)
-            TrustStatusBadge(verificationStatus = poi.verificationStatus)
             if (poi.sector.isNotBlank()) {
                 StatusPill(
-                    text = stringResource(R.string.intel_poi_sector_label, poi.sector),
+                    text = "SEKTOR ${poi.sector}",
                     containerColor = ZonePulseColors.raised,
                     borderColor = ZonePulseColors.borderStrong,
                     contentColor = ZonePulseColors.text,

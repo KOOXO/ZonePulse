@@ -554,6 +554,9 @@ internal fun MetaBuildDetailSheet(
     modeLabel: String,
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    comments: List<CommunityComment> = emptyList(),
+    onAddComment: (text: String, tags: List<String>) -> Unit = { _, _ -> },
+    onToggleCommentUpvote: (commentId: String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -890,6 +893,16 @@ internal fun MetaBuildDetailSheet(
                     }
                 }
             }
+
+            HorizontalDivider(color = ZonePulseColors.border)
+
+            CommunityCommentsSection(
+                weaponId = build.weaponId,
+                weaponName = build.weaponName,
+                comments = comments,
+                onAddComment = onAddComment,
+                onToggleUpvote = onToggleCommentUpvote,
+            )
         }
     }
 }
