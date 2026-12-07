@@ -77,9 +77,11 @@ import com.zonepulse.app.data.CatalogRepository
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.OfficialCatalogSeeder
 import com.zonepulse.app.ui.components.StatusPill
+import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalType
+import com.zonepulse.app.ui.theme.TrustSemanticColors
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import java.time.LocalDate
 import java.util.UUID
@@ -1633,6 +1635,155 @@ internal fun MetaBuildCompareSheet(
                     text = stringResource(R.string.meta_compare_clear_btn),
                     color = ZonePulseColors.amber,
                 )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ImportLoadoutSheet(
+    onImportLoadout: (ZonePulseLoadoutExport) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    var inputText by remember { mutableStateOf("") }
+    val parsedExport = remember(inputText) { LoadoutExportCodec.parseLoadoutJson(inputText) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = ZonePulseColors.surface,
+        contentColor = ZonePulseColors.text,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = ZonePulseColors.borderStrong) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.meta_import_kicker),
+                        style = TacticalType.kicker,
+                        color = BrandColors.primary,
+                    )
+                    Text(
+                        text = stringResource(R.string.meta_import_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = ZonePulseColors.text,
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        val clipText = clipboardManager.getText()?.text.orEmpty()
+                        if (clipText.isNotBlank()) {
+                            inputText = clipText
+                        }
+                    },
+                    shape = TacticalShapes.pill,
+                    border = BorderStroke(1.dp, BrandColors.primaryBorder),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = null,
+                        tint = BrandColors.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text(
+                        text = stringResource(R.string.meta_import_paste_btn),
+                        style = TacticalType.kicker.copy(fontSize = 10.sp),
+                        color = BrandColors.primary,
+                    )
+                }
+            }
+
+            OutlinedTextField(
+                value = inputText,
+                onValueChange = { inputText = it },
+                placeholder = { Text(stringResource(R.string.meta_import_hint), fontSize = 12.sp, color = ZonePulseColors.muted) },
+                minLines = 4,
+                maxLines = 8,
+                shape = TacticalShapes.innerTile,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = ZonePulseColors.raised,
+                    unfocusedContainerColor = ZonePulseColors.raised,
+                    focusedBorderColor = BrandColors.primaryBorder,
+                    unfocusedBorderColor = ZonePulseColors.border,
+                    focusedTextColor = ZonePulseColors.text,
+                    unfocusedTextColor = ZonePulseColors.text,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            if (inputText.isNotBlank() && parsedExport == null) {
+                Text(
+                    text = stringResource(R.string.meta_import_invalid),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TrustSemanticColors.revokedRed,
+                )
+            }
+
+            if (parsedExport != null) {
+                Surface(
+                    shape = TacticalShapes.innerTile,
+                    color = ZonePulseColors.raised,
+                    border = BorderStroke(1.dp, BrandColors.primaryBorder),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = "Vorschau: ${parsedExport.weaponName} — ${parsedExport.label}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = ZonePulseColors.text,
+                        )
+                        Text(
+                            text = "Modus: ${parsedExport.modeId} • Aufsätze: ${parsedExport.slots.size}",
+                            style = TacticalType.telemetry.copy(fontSize = 11.sp),
+                            color = BrandColors.primary,
+                        )
+                        parsedExport.slots.forEach { slot ->
+                            Text(
+                                text = "• ${slot.slotId}: ${slot.attachmentName}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ZonePulseColors.muted,
+                            )
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        onImportLoadout(parsedExport)
+                        onDismiss()
+                    },
+                    shape = TacticalShapes.pill,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandColors.primary,
+                        contentColor = ZonePulseColors.background,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.meta_import_save_btn),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }

@@ -123,6 +123,7 @@ fun ArsenalScreen(
     var isSavingBuild by remember { mutableStateOf(false) }
     var compareBuildIds by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
     var showCompareSheet by rememberSaveable { mutableStateOf(false) }
+    var showImportSheet by rememberSaveable { mutableStateOf(false) }
 
     val unmeasuredScore = remember {
         evaluateMetaScore(
@@ -472,6 +473,21 @@ fun ArsenalScreen(
                             contentColor = if (visibleBuilds.isEmpty()) ZonePulseColors.muted else ZonePulseColors.signal,
                         )
                         if (repository != null && catalogData.weapons.isNotEmpty()) {
+                            FilledTonalButton(
+                                onClick = { showImportSheet = true },
+                                shape = TacticalShapes.innerTile,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = ZonePulseColors.raised,
+                                    contentColor = ZonePulseColors.text,
+                                ),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.meta_import_btn),
+                                    style = TacticalType.kicker.copy(fontSize = 10.sp),
+                                    maxLines = 1,
+                                )
+                            }
                             FilledTonalButton(
                                 onClick = {
                                     editingBuildId = null
@@ -922,6 +938,19 @@ fun ArsenalScreen(
             buildB = compareBuildB,
             onClearCompare = { compareBuildIds = emptyList() },
             onDismiss = { showCompareSheet = false },
+        )
+    }
+
+    if (showImportSheet && repository != null) {
+        ImportLoadoutSheet(
+            onImportLoadout = { exportData ->
+                coroutineScope.launch {
+                    runCatching {
+                        LoadoutExportCodec.importExportToRepository(exportData, repository)
+                    }
+                }
+            },
+            onDismiss = { showImportSheet = false },
         )
     }
 }

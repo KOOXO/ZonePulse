@@ -192,4 +192,13 @@
     <string name="map_grid_sector_selected">Sector %1$s selected</string>
     <string name="map_poi_copy_coords">Coordinates copied: %1$s</string>
     <string name="map_poi_delete_pin">Delete Pin</string>
+    <string name="meta_import_btn">Import Loadout</string>
+    <string name="meta_import_kicker">LOADOUT IMPORT</string>
+    <string name="meta_import_title">Import Loadout Code</string>
+    <string name="meta_import_hint">Paste ZonePulse Loadout JSON or Code here...</string>
+    <string name="meta_import_paste_btn">Paste from Clipboard</string>
+    <string name="meta_import_save_btn">Save to Custom Loadouts</string>
+    <string name="meta_import_invalid">Invalid Loadout Code. Please check the text.</string>
+    <string name="meta_export_share_btn">Share Loadout</string>
+    <string name="meta_export_copied">Loadout Code copied to clipboard!</string>
 </resources>
