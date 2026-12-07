@@ -36,6 +36,16 @@ data class TacticalChecklist(
         return copy(steps = resetSteps)
     }
 
+    fun mergeStepStatesFrom(saved: TacticalChecklist?): TacticalChecklist {
+        if (saved == null || saved.steps.isEmpty()) return this
+        val doneById = saved.steps.associate { it.id to it.isDone }
+        return copy(
+            steps = steps.map { step ->
+                step.copy(isDone = doneById[step.id] ?: step.isDone)
+            },
+        )
+    }
+
     fun getSpeechAnnouncement(languageCode: String = "de"): String {
         val isGerman = languageCode.startsWith("de", ignoreCase = true)
         val open = nextOpenStep
@@ -75,6 +85,17 @@ object MapTacticalChecklistBuilder {
     const val CATEGORY_KEYCARD = "KEYCARD"
     const val CATEGORY_EASTER_EGG = "EASTER EGG"
     const val CATEGORY_ROTATION = "ROTATION"
+
+    fun checklistKey(
+        mapId: String,
+        modeId: String,
+        targetId: String,
+    ): String {
+        val cleanMap = mapId.trim().lowercase().ifEmpty { "unknown-map" }
+        val cleanMode = modeId.trim().uppercase().ifEmpty { "UNKNOWN" }
+        val cleanTarget = targetId.trim().ifEmpty { "default" }
+        return "$cleanMap::$cleanMode::$cleanTarget"
+    }
 
     fun buildChecklistForPoi(
         poiId: String,

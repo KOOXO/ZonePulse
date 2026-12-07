@@ -3,6 +3,7 @@ package com.zonepulse.app.data.prefs
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.ui.arsenal.CommunityComment
+import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.state.GamingPlatform
 import com.zonepulse.app.ui.state.OcrScanFilter
 import com.zonepulse.app.ui.state.ScannerReticleColor
@@ -86,4 +87,5 @@ data class PersistedUserState(
     val claimedEventRewardIds: Set<String> = emptySet(),
     val weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
     val notificationPermissionPrompted: Boolean = false,
+    val checklistStates: Map<String, TacticalChecklist> = emptyMap(),
 )

@@ -4,6 +4,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.ui.map.MapTacticalChecklistBuilder
 import com.zonepulse.app.ui.state.GamingPlatform
 import com.zonepulse.app.ui.state.OcrScanFilter
 import com.zonepulse.app.ui.state.ScannerReticleColor
@@ -13,6 +14,7 @@ import com.zonepulse.app.ui.theme.TacticalAccentPreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -26,10 +28,13 @@ class UserStateDataStoreTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun createRepository(file: File): DataStoreUserStateRepository {
+    private fun createRepository(
+        file: File,
+        scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    ): DataStoreUserStateRepository {
         val dataStore = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            scope = scope,
             produceFile = { file },
         )
         return DataStoreUserStateRepository(dataStore)
@@ -237,6 +242,76 @@ class UserStateDataStoreTest {
         repo.markNotificationPermissionPrompted()
         state = repo.userState.first()
         assertTrue(state.notificationPermissionPrompted)
+    }
+
+    @Test
+    fun favoriteBuildsRecentWeaponsAndChecklistStatesSurviveRepositoryRestartAndIsolateScopes() = runBlocking {
+        val targetFile = File(tempFolder.root, "restart_persistence.preferences_pb")
+        val firstJob = SupervisorJob()
+        val firstRepo = createRepository(targetFile, CoroutineScope(Dispatchers.IO + firstJob))
+
+        // Favorites & recent weapons with deduplication
+        firstRepo.toggleFavoriteBuild("build-axion-br")
+        firstRepo.toggleFavoriteBuild("build-mx9-res")
+        firstRepo.recordRecentWeapon("axion")
+        firstRepo.recordRecentWeapon("mx-9")
+        firstRepo.recordRecentWeapon("axion")
+
+        // Distinct checklist keys per map / mode / POI
+        val verdanskBrKey = MapTacticalChecklistBuilder.checklistKey("verdansk-br", "BattleRoyale", "poi:bunker-01")
+        val verdanskResKey = MapTacticalChecklistBuilder.checklistKey("verdansk-br", "Resurgence", "poi:bunker-01")
+        val rebirthKey = MapTacticalChecklistBuilder.checklistKey("rebirth-res", "Resurgence", "poi:bioweapons")
+
+        val verdanskBrChecklist = MapTacticalChecklistBuilder.buildChecklistForPoi(
+            poiId = "bunker-01",
+            poiName = "Bunker 01",
+            categoryName = "BUNKER",
+            sector = "A4",
+        ).toggleStep("1")
+
+        val verdanskResChecklist = MapTacticalChecklistBuilder.buildChecklistForPoi(
+            poiId = "bunker-01",
+            poiName = "Bunker 01",
+            categoryName = "BUNKER",
+            sector = "A4",
+        ).toggleStep("2")
+
+        val rebirthChecklist = MapTacticalChecklistBuilder.buildChecklistForPoi(
+            poiId = "bioweapons",
+            poiName = "Bioweapons Lab",
+            categoryName = "KEYCARD_DOOR",
+            sector = "B2",
+        ).toggleStep("1").toggleStep("3")
+
+        firstRepo.saveChecklistState(verdanskBrKey, verdanskBrChecklist)
+        firstRepo.saveChecklistState(verdanskResKey, verdanskResChecklist)
+        firstRepo.saveChecklistState(rebirthKey, rebirthChecklist)
+
+        // Cancel first process DataStore scope before opening fresh instance on the same file
+        firstJob.cancelAndJoin()
+
+        val secondJob = SupervisorJob()
+        val restartedRepo = createRepository(targetFile, CoroutineScope(Dispatchers.IO + secondJob))
+        val reloaded = restartedRepo.userState.first()
+
+        assertEquals(setOf("build-axion-br", "build-mx9-res"), reloaded.favorites.favoriteBuildIds)
+        assertEquals(listOf("axion", "mx-9"), reloaded.recentWeaponIds)
+
+        assertEquals(3, reloaded.checklistStates.size)
+        assertTrue(reloaded.checklistStates.getValue(verdanskBrKey).steps[0].isDone)
+        assertEquals(false, reloaded.checklistStates.getValue(verdanskBrKey).steps[1].isDone)
+        assertEquals(false, reloaded.checklistStates.getValue(verdanskResKey).steps[0].isDone)
+        assertTrue(reloaded.checklistStates.getValue(verdanskResKey).steps[1].isDone)
+        assertEquals(2, reloaded.checklistStates.getValue(rebirthKey).completedCount)
+
+        // Toggle favorite off and verify persistence after another reload
+        restartedRepo.toggleFavoriteBuild("build-axion-br")
+        secondJob.cancelAndJoin()
+
+        val thirdJob = SupervisorJob()
+        val finalState = createRepository(targetFile, CoroutineScope(Dispatchers.IO + thirdJob)).userState.first()
+        assertEquals(setOf("build-mx9-res"), finalState.favorites.favoriteBuildIds)
+        thirdJob.cancelAndJoin()
     }
 
     @Test

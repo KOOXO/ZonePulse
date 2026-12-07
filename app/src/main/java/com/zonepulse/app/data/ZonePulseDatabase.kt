@@ -202,6 +202,9 @@ interface GameCatalogDao {
     @Query("SELECT * FROM weapon_builds WHERE modeId = :modeId AND patchId = :patchId AND status IN ('APPROVED', 'STALE') ORDER BY roleId, label")
     fun observeBuilds(modeId: String, patchId: String): Flow<List<WeaponBuildEntity>>
 
+    @Query("SELECT * FROM weapon_builds WHERE status IN ('APPROVED', 'STALE') ORDER BY roleId, label")
+    fun observeAllActiveBuilds(): Flow<List<WeaponBuildEntity>>
+
     @Query("SELECT * FROM weapon_builds WHERE id = :buildId LIMIT 1")
     suspend fun getBuild(buildId: String): WeaponBuildEntity?
 

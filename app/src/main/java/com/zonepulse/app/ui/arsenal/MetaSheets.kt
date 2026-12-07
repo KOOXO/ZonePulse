@@ -1,5 +1,6 @@
 package com.zonepulse.app.ui.arsenal
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
@@ -7,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
@@ -35,10 +41,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,10 +59,13 @@ import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.data.sync.CatalogSyncStatus
 import com.zonepulse.app.ui.components.FactorWeightRow
 import com.zonepulse.app.ui.components.StatusPill
+import com.zonepulse.app.ui.components.performTacticalHaptic
+import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -547,11 +560,14 @@ internal fun ApexAttachmentDetailSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun MetaBuildDetailSheet(
     build: MetaBuildItem,
     modeLabel: String,
+    isFavorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
+    onExportCopied: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     comments: List<CommunityComment> = emptyList(),
@@ -560,6 +576,9 @@ internal fun MetaBuildDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val roleLabel = stringResource(build.roleFilter.labelRes)
     val scoreText = build.scoreResult.score?.toString() ?: "—"
     val slotsText = if (build.attachments.isEmpty()) {
@@ -621,28 +640,68 @@ internal fun MetaBuildDetailSheet(
                         color = ZonePulseColors.muted,
                     )
                 }
-                StatusPill(
-                    text = when {
-                        build.isUserCustom -> stringResource(R.string.meta_build_evidence_custom)
-                        build.status == "STALE" -> stringResource(R.string.meta_build_status_stale)
-                        else -> stringResource(R.string.meta_build_status_approved)
-                    },
-                    containerColor = when {
-                        build.isUserCustom -> TacticalPalette.amberTint
-                        build.status == "STALE" -> TacticalPalette.goldTint
-                        else -> TacticalPalette.signalTint
-                    },
-                    borderColor = when {
-                        build.isUserCustom -> TacticalPalette.amberBorder
-                        build.status == "STALE" -> TacticalPalette.goldBorder
-                        else -> TacticalPalette.signalBorder
-                    },
-                    contentColor = when {
-                        build.isUserCustom -> ZonePulseColors.amber
-                        build.status == "STALE" -> ZonePulseColors.gold
-                        else -> ZonePulseColors.signal
-                    },
-                )
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    StatusPill(
+                        text = when {
+                            build.isUserCustom -> stringResource(R.string.meta_build_evidence_custom)
+                            build.status == "STALE" -> stringResource(R.string.meta_build_status_stale)
+                            else -> stringResource(R.string.meta_build_status_approved)
+                        },
+                        containerColor = when {
+                            build.isUserCustom -> TacticalPalette.amberTint
+                            build.status == "STALE" -> TacticalPalette.goldTint
+                            else -> TacticalPalette.signalTint
+                        },
+                        borderColor = when {
+                            build.isUserCustom -> TacticalPalette.amberBorder
+                            build.status == "STALE" -> TacticalPalette.goldBorder
+                            else -> TacticalPalette.signalBorder
+                        },
+                        contentColor = when {
+                            build.isUserCustom -> ZonePulseColors.amber
+                            build.status == "STALE" -> ZonePulseColors.gold
+                            else -> ZonePulseColors.signal
+                        },
+                    )
+                    if (onToggleFavorite != null) {
+                        Surface(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                onToggleFavorite()
+                            },
+                            shape = TacticalShapes.pill,
+                            color = if (isFavorite) TacticalPalette.goldTint else ZonePulseColors.raised,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isFavorite) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
+                            ),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                    contentDescription = stringResource(R.string.meta_build_favorite_cd, build.label),
+                                    tint = if (isFavorite) TacticalPalette.apexGold else ZonePulseColors.muted,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Text(
+                                    text = stringResource(
+                                        if (isFavorite) R.string.meta_build_favorited_btn
+                                        else R.string.meta_build_favorite_btn,
+                                    ),
+                                    style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                                    color = if (isFavorite) TacticalPalette.apexGold else ZonePulseColors.text,
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             Surface(
@@ -803,15 +862,15 @@ internal fun MetaBuildDetailSheet(
                 }
             }
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val url = build.sourceUrl
                 if (!url.isNullOrBlank()) {
                     FilledTonalButton(
                         onClick = { openExternalUrl(context, url) },
-                        modifier = Modifier.weight(1f),
                         shape = TacticalShapes.innerTile,
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = TacticalPalette.amberTint,
@@ -832,8 +891,35 @@ internal fun MetaBuildDetailSheet(
                     }
                 }
                 OutlinedButton(
+                    onClick = {
+                        val exportText = LoadoutExportCodec.buildShareText(build)
+                        coroutineScope.launch {
+                            clipboard.setClipEntry(
+                                ClipEntry(ClipData.newPlainText("ZonePulse Loadout ${build.label}", exportText)),
+                            )
+                            onExportCopied?.invoke()
+                        }
+                    },
+                    shape = TacticalShapes.innerTile,
+                    border = BorderStroke(1.dp, BrandColors.primaryBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = BrandColors.primary,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(
+                        text = stringResource(R.string.meta_loadouts_export_code_btn),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                OutlinedButton(
                     onClick = { shareVerifiedText(context, "${build.weaponName} · ${build.label}", sharePayload) },
-                    modifier = Modifier.weight(1f),
                     shape = TacticalShapes.innerTile,
                     border = BorderStroke(1.dp, ZonePulseColors.borderStrong),
                     colors = ButtonDefaults.outlinedButtonColors(

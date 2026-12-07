@@ -507,7 +507,11 @@ fun MapScreen(
                         ),
                     ) {
                         Text(
-                            text = if (activeMapFilterCount > 0) "FILTER ($activeMapFilterCount)" else "FILTER",
+                            text = if (activeMapFilterCount > 0) {
+                                stringResource(R.string.map_filter_btn_count, activeMapFilterCount)
+                            } else {
+                                stringResource(R.string.map_filter_btn)
+                            },
                             style = TacticalType.kicker.copy(fontSize = 10.sp),
                             maxLines = 1,
                         )
@@ -583,7 +587,7 @@ fun MapScreen(
                         FilterChip(
                             selected = selectedSector == null,
                             onClick = { selectedSector = null },
-                            label = { Text("Alle Sektoren", fontSize = 11.sp) },
+                            label = { Text(stringResource(R.string.map_filter_all_sectors), fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = BrandColors.primaryTint,
                                 selectedLabelColor = BrandColors.primary,
@@ -918,8 +922,12 @@ fun MapScreen(
                 languageCode = languageCode,
             )
         }
-        val checklistKey = "${baseChecklist.poiId}:$languageCode"
-        val currentChecklist = state.checklistStates[checklistKey] ?: baseChecklist
+        val checklistKey = MapTacticalChecklistBuilder.checklistKey(
+            mapId = activeMapItem.id,
+            modeId = activeMapItem.mode.name,
+            targetId = "briefing:${selectedSector.orEmpty().ifBlank { "all" }}:${baseChecklist.poiId}",
+        )
+        val currentChecklist = baseChecklist.mergeStepStatesFrom(state.checklistStates[checklistKey])
 
         MapBriefingSheet(
             activeMap = activeMapItem,
@@ -930,11 +938,11 @@ fun MapScreen(
             bunkerIntelByPoi = interactiveData.bunkerIntelByPoi,
             checklist = currentChecklist,
             onToggleChecklistStep = { stepId ->
-                val latest = state.checklistStates[checklistKey] ?: baseChecklist
+                val latest = baseChecklist.mergeStepStatesFrom(state.checklistStates[checklistKey])
                 onUpdateChecklist(checklistKey, latest.toggleStep(stepId))
             },
             onResetChecklist = {
-                val latest = state.checklistStates[checklistKey] ?: baseChecklist
+                val latest = baseChecklist.mergeStepStatesFrom(state.checklistStates[checklistKey])
                 onUpdateChecklist(checklistKey, latest.reset())
             },
             onSpeakRadio = onSpeakRadio,
@@ -955,8 +963,12 @@ fun MapScreen(
                 languageCode = languageCode,
             )
         }
-        val poiChecklistKey = "${poi.id}:$languageCode"
-        val currentPoiChecklist = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+        val poiChecklistKey = MapTacticalChecklistBuilder.checklistKey(
+            mapId = activeMapItem.id,
+            modeId = activeMapItem.mode.name,
+            targetId = "poi:${poi.id}",
+        )
+        val currentPoiChecklist = basePoiChecklist.mergeStepStatesFrom(state.checklistStates[poiChecklistKey])
 
         PoiIntelDetailSheet(
             entry = IntelPoiEntry(poi = poi, bunkerIntel = intel),
@@ -1019,11 +1031,11 @@ fun MapScreen(
             onShowMessage = onShowMessage,
             checklist = currentPoiChecklist,
             onToggleChecklistStep = { stepId ->
-                val latest = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+                val latest = basePoiChecklist.mergeStepStatesFrom(state.checklistStates[poiChecklistKey])
                 onUpdateChecklist(poiChecklistKey, latest.toggleStep(stepId))
             },
             onResetChecklist = {
-                val latest = state.checklistStates[poiChecklistKey] ?: basePoiChecklist
+                val latest = basePoiChecklist.mergeStepStatesFrom(state.checklistStates[poiChecklistKey])
                 onUpdateChecklist(poiChecklistKey, latest.reset())
             },
         )
@@ -1141,13 +1153,13 @@ private fun MapFilterSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "TAC-MAP FILTER",
+                text = stringResource(R.string.map_filter_sheet_title),
                 style = TacticalType.kicker,
                 color = BrandColors.primary,
             )
 
             Text(
-                text = "KATEGORIE FILTER",
+                text = stringResource(R.string.map_filter_category_title),
                 style = TacticalType.kicker.copy(fontSize = 10.sp),
                 color = ZonePulseColors.muted,
             )
@@ -1171,7 +1183,7 @@ private fun MapFilterSheet(
             }
 
             Text(
-                text = "HERKUNFT FILTER",
+                text = stringResource(R.string.map_filter_origin_title),
                 style = TacticalType.kicker.copy(fontSize = 10.sp),
                 color = ZonePulseColors.muted,
             )
@@ -1196,7 +1208,7 @@ private fun MapFilterSheet(
 
             if (availableSectors.isNotEmpty()) {
                 Text(
-                    text = "SEKTOR SCHNELLAUSWAHL",
+                    text = stringResource(R.string.map_filter_sector_title),
                     style = TacticalType.kicker.copy(fontSize = 10.sp),
                     color = ZonePulseColors.muted,
                 )
@@ -1209,7 +1221,7 @@ private fun MapFilterSheet(
                     FilterChip(
                         selected = selectedSector == null,
                         onClick = { onSelectSector(null) },
-                        label = { Text("Alle Sektoren", fontSize = 11.sp) },
+                        label = { Text(stringResource(R.string.map_filter_all_sectors), fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = BrandColors.primaryTint,
                             selectedLabelColor = BrandColors.primary,
@@ -1239,7 +1251,7 @@ private fun MapFilterSheet(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Filter anwenden", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.map_filter_apply_btn), fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -52,12 +52,14 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -70,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -98,7 +101,7 @@ import java.util.UUID
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WeaponDossierSheet(
     weapon: MetaWeaponItem,
@@ -110,6 +113,8 @@ internal fun WeaponDossierSheet(
     onDismiss: () -> Unit,
     isWatched: Boolean = false,
     onToggleWatched: (() -> Unit)? = null,
+    favoriteBuildIds: Set<String> = emptySet(),
+    onToggleFavoriteBuild: ((String) -> Unit)? = null,
     weaponPulseVotes: Map<String, Int> = emptyMap(),
     onSetWeaponPulseVote: ((Int) -> Unit)? = null,
     comments: List<CommunityComment> = emptyList(),
@@ -367,24 +372,53 @@ internal fun WeaponDossierSheet(
                                 horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                StatusPill(
-                                    text = stringResource(tierRes),
-                                    containerColor = if (activeBuild.isUserCustom) {
-                                        TacticalPalette.amberTint
-                                    } else {
-                                        TacticalPalette.signalTint
-                                    },
-                                    borderColor = if (activeBuild.isUserCustom) {
-                                        TacticalPalette.amberBorder
-                                    } else {
-                                        TacticalPalette.signalBorder
-                                    },
-                                    contentColor = if (activeBuild.isUserCustom) {
-                                        ZonePulseColors.amber
-                                    } else {
-                                        ZonePulseColors.signal
-                                    },
-                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (onToggleFavoriteBuild != null) {
+                                        val isBuildFav = activeBuild.id in favoriteBuildIds
+                                        Surface(
+                                            onClick = {
+                                                performTacticalHaptic(haptic)
+                                                onToggleFavoriteBuild(activeBuild.id)
+                                            },
+                                            shape = TacticalShapes.pill,
+                                            color = if (isBuildFav) TacticalPalette.goldTint else ZonePulseColors.surface,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (isBuildFav) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
+                                            ),
+                                        ) {
+                                            Icon(
+                                                imageVector = if (isBuildFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                                contentDescription = stringResource(R.string.meta_build_favorite_cd, activeBuild.label),
+                                                tint = if (isBuildFav) TacticalPalette.apexGold else ZonePulseColors.muted,
+                                                modifier = Modifier
+                                                    .padding(4.dp)
+                                                    .size(14.dp),
+                                            )
+                                        }
+                                    }
+                                    StatusPill(
+                                        text = stringResource(tierRes),
+                                        containerColor = if (activeBuild.isUserCustom) {
+                                            TacticalPalette.amberTint
+                                        } else {
+                                            TacticalPalette.signalTint
+                                        },
+                                        borderColor = if (activeBuild.isUserCustom) {
+                                            TacticalPalette.amberBorder
+                                        } else {
+                                            TacticalPalette.signalBorder
+                                        },
+                                        contentColor = if (activeBuild.isUserCustom) {
+                                            ZonePulseColors.amber
+                                        } else {
+                                            ZonePulseColors.signal
+                                        },
+                                    )
+                                }
                                 Text(
                                     text = stringResource(R.string.meta_top5_score_badge, activeScoreText),
                                     style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
@@ -1635,6 +1669,18 @@ private fun EditorSliderRow(
     steps: Int,
     onValueChange: (Float) -> Unit,
 ) {
+    val sliderState = remember(steps, range) {
+        SliderState(
+            value = value,
+            steps = steps,
+            trackRange = range,
+        )
+    }
+    LaunchedEffect(value) {
+        if (kotlin.math.abs(sliderState.value - value) > 0.0001f) {
+            sliderState.value = value
+        }
+    }
     Column {
         Text(
             text = label,
@@ -1642,10 +1688,11 @@ private fun EditorSliderRow(
             color = ZonePulseColors.text,
         )
         Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = range,
-            steps = steps,
+            state = sliderState,
+            onValueChange = { updated ->
+                sliderState.value = updated
+                onValueChange(updated)
+            },
             colors = SliderDefaults.colors(
                 thumbColor = ZonePulseColors.amber,
                 activeTrackColor = ZonePulseColors.amber,
@@ -1847,7 +1894,8 @@ internal fun ImportLoadoutSheet(
     isImporting: Boolean = false,
     errorMessage: String? = null,
 ) {
-    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var inputText by remember { mutableStateOf("") }
     val parsedExport = remember(inputText) { LoadoutExportCodec.parseLoadoutJson(inputText) }
 
@@ -1886,9 +1934,17 @@ internal fun ImportLoadoutSheet(
                 }
                 OutlinedButton(
                     onClick = {
-                        val clipText = clipboardManager.getText()?.text.orEmpty()
-                        if (clipText.isNotBlank()) {
-                            inputText = clipText
+                        scope.launch {
+                            val clipData = clipboard.getClipEntry()?.clipData
+                            val clipText = clipData
+                                ?.takeIf { it.itemCount > 0 }
+                                ?.getItemAt(0)
+                                ?.text
+                                ?.toString()
+                                .orEmpty()
+                            if (clipText.isNotBlank()) {
+                                inputText = clipText
+                            }
                         }
                     },
                     shape = TacticalShapes.pill,
@@ -1948,13 +2004,21 @@ internal fun ImportLoadoutSheet(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = "Vorschau: ${parsedExport.weaponName} — ${parsedExport.label}",
+                            text = stringResource(
+                                R.string.meta_import_preview_title,
+                                parsedExport.weaponName,
+                                parsedExport.label,
+                            ),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = ZonePulseColors.text,
                         )
                         Text(
-                            text = "Modus: ${parsedExport.modeId} • Aufsätze: ${parsedExport.slots.size}",
+                            text = stringResource(
+                                R.string.meta_import_preview_meta,
+                                parsedExport.modeId,
+                                parsedExport.slots.size,
+                            ),
                             style = TacticalType.telemetry.copy(fontSize = 11.sp),
                             color = BrandColors.primary,
                         )
@@ -2078,121 +2142,6 @@ private fun CompareMetricRow(
                     color = ZonePulseColors.text,
                     modifier = Modifier.weight(1f),
                 )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun MetaFilterSheet(
-    trendFilter: WeaponTrendFilter,
-    onSelectTrendFilter: (WeaponTrendFilter) -> Unit,
-    onlySlotBlocks: Boolean,
-    onToggleOnlySlotBlocks: (Boolean) -> Unit,
-    onlyWeaponPatches: Boolean,
-    onToggleOnlyWeaponPatches: (Boolean) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = ZonePulseColors.surface,
-        contentColor = ZonePulseColors.text,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = ZonePulseColors.borderStrong) },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = 18.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(
-                text = "TAKTISCHE FILTER",
-                style = TacticalType.kicker,
-                color = BrandColors.primary,
-            )
-
-            Text(
-                text = "PATCH TREND FILTER",
-                style = TacticalType.kicker.copy(fontSize = 10.sp),
-                color = ZonePulseColors.muted,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                WeaponTrendFilter.entries.forEach { trend ->
-                    val selected = trend == trendFilter
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSelectTrendFilter(trend) },
-                        shape = TacticalShapes.innerTile,
-                        label = { Text(trend.name, fontSize = 11.5.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = TacticalPalette.amberTint,
-                            selectedLabelColor = ZonePulseColors.amber,
-                        ),
-                    )
-                }
-            }
-
-            HorizontalDivider(color = ZonePulseColors.border)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Nur Apex-Aufsatz-Sperren anzeigen",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ZonePulseColors.text,
-                )
-                Switch(
-                    checked = onlySlotBlocks,
-                    onCheckedChange = onToggleOnlySlotBlocks,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = BrandColors.primary,
-                        checkedTrackColor = BrandColors.primaryTint,
-                    ),
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Nur Waffen mit Patch-Änderungen",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ZonePulseColors.text,
-                )
-                Switch(
-                    checked = onlyWeaponPatches,
-                    onCheckedChange = onToggleOnlyWeaponPatches,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = BrandColors.primary,
-                        checkedTrackColor = BrandColors.primaryTint,
-                    ),
-                )
-            }
-
-            Button(
-                onClick = onDismiss,
-                shape = TacticalShapes.pill,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = BrandColors.primary,
-                    contentColor = ZonePulseColors.background,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Filter anwenden", fontWeight = FontWeight.Bold)
             }
         }
     }

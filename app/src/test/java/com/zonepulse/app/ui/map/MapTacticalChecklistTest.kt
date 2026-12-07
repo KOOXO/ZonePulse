@@ -128,5 +128,40 @@ class MapTacticalChecklistTest {
         )
         assertTrue(enChecklist.getSpeechAnnouncement("en").startsWith("Next step:"))
     }
+
+    @Test
+    fun checklistKeysIsolateMapsModesAndTargetsAndMergePreservesCompletionAcrossLocales() {
+        val brKey = MapTacticalChecklistBuilder.checklistKey("Verdansk-BR", "BattleRoyale", "poi:bunker-1")
+        val resKey = MapTacticalChecklistBuilder.checklistKey("Verdansk-BR", "Resurgence", "poi:bunker-1")
+        val otherMapKey = MapTacticalChecklistBuilder.checklistKey("rebirth-res", "Resurgence", "poi:bunker-1")
+
+        assertTrue(brKey != resKey)
+        assertTrue(brKey != otherMapKey)
+        assertTrue(resKey != otherMapKey)
+
+        val savedGerman = MapTacticalChecklistBuilder.buildChecklistForPoi(
+            poiId = "bunker-1",
+            poiName = "Bunker 01",
+            categoryName = "BUNKER",
+            sector = "A4",
+            languageCode = "de",
+        ).toggleStep("1").toggleStep("3")
+
+        val freshEnglish = MapTacticalChecklistBuilder.buildChecklistForPoi(
+            poiId = "bunker-1",
+            poiName = "Bunker 01",
+            categoryName = "BUNKER",
+            sector = "A4",
+            languageCode = "en",
+        )
+
+        val merged = freshEnglish.mergeStepStatesFrom(savedGerman)
+        assertEquals(2, merged.completedCount)
+        assertTrue(merged.steps[0].isDone)
+        assertFalse(merged.steps[1].isDone)
+        assertTrue(merged.steps[2].isDone)
+        // Fresh localized labels are preserved instead of overwritten by stale saved strings
+        assertEquals("Verify access status", merged.steps[0].title)
+    }
 }
 

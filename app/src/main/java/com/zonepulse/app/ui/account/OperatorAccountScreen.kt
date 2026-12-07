@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -61,6 +62,7 @@ fun OperatorAccountScreen(
     repository: OperatorAccountRepository,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val session by repository.session.collectAsState(initial = null)
     var profile by remember { mutableStateOf<OperatorProfile?>(null) }
     var favorites by remember { mutableStateOf<List<OperatorFavorite>>(emptyList()) }
@@ -76,7 +78,9 @@ fun OperatorAccountScreen(
         repository.accountEvents.collect { event ->
             when (event) {
                 OperatorAccountEvent.PasswordRecoveryRequired -> recoveryPending = true
-                OperatorAccountEvent.AuthRedirectFailed -> errorMessage = "The secure sign-in link could not be verified."
+                OperatorAccountEvent.AuthRedirectFailed -> {
+                    errorMessage = resources.getString(R.string.account_err_redirect_failed)
+                }
             }
         }
     }
@@ -92,7 +96,7 @@ fun OperatorAccountScreen(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            errorMessage = error.message ?: "Could not load your operator profile."
+            errorMessage = error.message ?: resources.getString(R.string.account_err_load_profile)
         }
     }
 
@@ -115,7 +119,7 @@ fun OperatorAccountScreen(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            errorMessage = error.message ?: "The request could not be completed."
+            errorMessage = error.message ?: resources.getString(R.string.account_err_request_failed)
         } finally {
             isBusy = false
         }
@@ -198,7 +202,7 @@ fun OperatorAccountScreen(
         } else if (session == null) {
             AccountCard {
                 Text(
-                    "OPERATOR ACCESS",
+                    stringResource(R.string.account_access_kicker),
                     style = TacticalType.kicker,
                     color = BrandColors.primary,
                 )
@@ -209,32 +213,40 @@ fun OperatorAccountScreen(
                         scope.launch {
                             perform {
                                 repository.createAnonymousOperatorSession()
-                                statusMessage = "Private operator session created on this device."
+                                statusMessage = resources.getString(R.string.account_session_created)
                             }
                         }
                     },
                 ) {
-                    Text("Continue privately without email")
+                    Text(stringResource(R.string.account_continue_private_btn))
                 }
                 OutlinedButton(
                     enabled = !isBusy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { registrationMode = !registrationMode },
                 ) {
-                    Text(if (registrationMode) "Hide account sign-in" else "I already secured an account")
+                    Text(
+                        stringResource(
+                            if (registrationMode) {
+                                R.string.account_hide_signin_btn
+                            } else {
+                                R.string.account_already_secured_btn
+                            },
+                        ),
+                    )
                 }
                 if (registrationMode) {
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email address") },
+                        label = { Text(stringResource(R.string.account_email_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password · 12 characters minimum") },
+                        label = { Text(stringResource(R.string.account_password_label)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -251,7 +263,7 @@ fun OperatorAccountScreen(
                             }
                         },
                     ) {
-                        Text("Sign in")
+                        Text(stringResource(R.string.account_signin_btn))
                     }
                     OutlinedButton(
                         enabled = !isBusy,
@@ -260,12 +272,12 @@ fun OperatorAccountScreen(
                             scope.launch {
                                 perform {
                                     repository.register(email, password)
-                                    statusMessage = "Check your inbox to verify your email."
+                                    statusMessage = resources.getString(R.string.account_register_notice)
                                 }
                             }
                         },
                     ) {
-                        Text("Create account")
+                        Text(stringResource(R.string.account_create_btn))
                     }
                     TextButton(
                         enabled = !isBusy,
@@ -273,12 +285,12 @@ fun OperatorAccountScreen(
                             scope.launch {
                                 perform {
                                     repository.requestPasswordReset(email)
-                                    statusMessage = "If the address is registered, a password reset link is on its way."
+                                    statusMessage = resources.getString(R.string.account_reset_notice)
                                 }
                             }
                         },
                     ) {
-                        Text("Forgot password?")
+                        Text(stringResource(R.string.account_forgot_password_btn))
                     }
                 }
             }
@@ -286,7 +298,13 @@ fun OperatorAccountScreen(
             val currentSession = requireNotNull(session)
             AccountCard {
                 Text(
-                    if (currentSession.isAnonymous) "PRIVATE OPERATOR SESSION" else "SECURED ACCOUNT",
+                    stringResource(
+                        if (currentSession.isAnonymous) {
+                            R.string.account_private_session_kicker
+                        } else {
+                            R.string.account_secured_kicker
+                        },
+                    ),
                     style = TacticalType.kicker,
                     color = BrandColors.primary,
                 )
@@ -295,22 +313,21 @@ fun OperatorAccountScreen(
                 }
                 if (!currentSession.isAnonymous && !currentSession.emailVerified) {
                     Text(
-                        "Verify your email before using profile and favorites.",
+                        stringResource(R.string.account_verify_email_warning),
                         color = TacticalPalette.amberBorder,
                     )
                     Text(
-                        "A pending email change has not been verified yet. Keep this app installed and open " +
-                            "the verification link to finish securing the account.",
+                        stringResource(R.string.account_pending_email_warning),
                         color = TacticalPalette.amberBorder,
                     )
                 } else if (profile == null) {
-                    Text("Choose your unique operator name and avatar. Your private profile syncs under this account.")
+                    Text(stringResource(R.string.account_choose_name_prompt))
                     OutlinedTextField(
                         value = operatorName,
                         onValueChange = { operatorName = it },
-                        label = { Text("Operator name") },
+                        label = { Text(stringResource(R.string.account_operator_name_label)) },
                         singleLine = true,
-                        supportingText = { Text("3–20 letters, numbers or underscores") },
+                        supportingText = { Text(stringResource(R.string.account_operator_name_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     AvatarChoices(
@@ -325,16 +342,16 @@ fun OperatorAccountScreen(
                                 perform {
                                     val validation = OperatorNamePolicy.validate(operatorName)
                                     val normalized = requireNotNull(validation.normalized) {
-                                        validation.error?.name ?: "Enter a valid operator name."
+                                        validation.error?.name ?: resources.getString(R.string.account_err_invalid_name)
                                     }
                                     profile = repository.reserveOperatorName(normalized, selectedAvatar)
                                     operatorName = requireNotNull(profile).operatorName
-                                    statusMessage = "Operator profile created."
+                                    statusMessage = resources.getString(R.string.account_profile_created)
                                 }
                             }
                         },
                     ) {
-                        Text("Reserve operator name")
+                        Text(stringResource(R.string.account_reserve_name_btn))
                     }
                 } else {
                     OperatorIdentity(profile = profile!!, selectedAvatar = selectedAvatar) {
@@ -343,9 +360,9 @@ fun OperatorAccountScreen(
                     OutlinedTextField(
                         value = operatorName,
                         onValueChange = { operatorName = it },
-                        label = { Text("Operator name") },
+                        label = { Text(stringResource(R.string.account_operator_name_label)) },
                         singleLine = true,
-                        supportingText = { Text("3–20 letters, numbers or underscores") },
+                        supportingText = { Text(stringResource(R.string.account_operator_name_hint)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Button(
@@ -356,29 +373,28 @@ fun OperatorAccountScreen(
                                 perform {
                                     val validation = OperatorNamePolicy.validate(operatorName)
                                     val normalized = requireNotNull(validation.normalized) {
-                                        validation.error?.name ?: "Enter a valid operator name."
+                                        validation.error?.name ?: resources.getString(R.string.account_err_invalid_name)
                                     }
                                     profile = repository.reserveOperatorName(normalized, selectedAvatar)
                                     operatorName = requireNotNull(profile).operatorName
-                                    statusMessage = "Operator profile saved."
+                                    statusMessage = resources.getString(R.string.account_profile_saved)
                                 }
                             }
                         },
                     ) {
-                        Text("Save profile")
+                        Text(stringResource(R.string.account_save_profile_btn))
                     }
                     FavoritesSection(favorites)
                 }
                 if (currentSession.isAnonymous) {
                     Text(
-                        "This private account is tied to this device until you add and verify an email. " +
-                            "Secure it to recover the same operator profile and favorites on another device.",
+                        stringResource(R.string.account_private_device_notice),
                         color = ZonePulseColors.muted,
                     )
                     OutlinedTextField(
                         value = secureEmail,
                         onValueChange = { secureEmail = it },
-                        label = { Text("Email to secure this account") },
+                        label = { Text(stringResource(R.string.account_secure_email_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -389,14 +405,12 @@ fun OperatorAccountScreen(
                             scope.launch {
                                 perform {
                                     repository.requestAccountSecurity(secureEmail)
-                                    statusMessage =
-                                        "Check your email and open the verification link on this device. " +
-                                            "Then return here to set a password."
+                                    statusMessage = resources.getString(R.string.account_secure_email_sent)
                                 }
                             }
                         },
                     ) {
-                        Text("Add email and secure account")
+                        Text(stringResource(R.string.account_secure_account_btn))
                     }
                 } else if (currentSession.emailVerified) {
                     OutlinedButton(
@@ -404,19 +418,19 @@ fun OperatorAccountScreen(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { recoveryPending = true },
                     ) {
-                        Text("Change password")
+                        Text(stringResource(R.string.account_change_password_btn))
                     }
                     if (recoveryPending || newPassword.isNotEmpty()) {
                         OutlinedTextField(
                             value = newPassword,
                             onValueChange = { newPassword = it },
-                            label = { Text("New password · 12 characters minimum") },
+                            label = { Text(stringResource(R.string.account_new_password_label)) },
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Button(
-                            enabled = !isBusy && newPassword.length >= 12,
+                            enabled = (!isBusy && newPassword.length >= 12),
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {
                                 scope.launch {
@@ -424,12 +438,12 @@ fun OperatorAccountScreen(
                                         repository.updatePassword(newPassword)
                                         newPassword = ""
                                         recoveryPending = false
-                                        statusMessage = "Password updated."
+                                        statusMessage = resources.getString(R.string.account_password_updated)
                                     }
                                 }
-                            }
+                            },
                         ) {
-                            Text("Set password")
+                            Text(stringResource(R.string.account_set_password_btn))
                         }
                     }
                     OutlinedButton(
@@ -439,12 +453,12 @@ fun OperatorAccountScreen(
                             scope.launch {
                                 perform {
                                     repository.signOut()
-                                    statusMessage = "Signed out."
+                                    statusMessage = resources.getString(R.string.account_signed_out)
                                 }
                             }
                         },
                     ) {
-                        Text("Sign out")
+                        Text(stringResource(R.string.account_signout_btn))
                     }
                 }
                 OutlinedButton(
@@ -455,7 +469,7 @@ fun OperatorAccountScreen(
                         showDeleteConfirmation = true
                     },
                 ) {
-                    Text("Delete account and personal data")
+                    Text(stringResource(R.string.account_delete_btn))
                 }
             }
         }
@@ -471,17 +485,14 @@ fun OperatorAccountScreen(
                 showDeleteConfirmation = false
                 deletionConfirmation = ""
             },
-            title = { Text("Permanently delete account?") },
+            title = { Text(stringResource(R.string.account_delete_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        "Your operator profile, favorites and community contributions will be deleted. " +
-                            "This action cannot be undone.",
-                    )
+                    Text(stringResource(R.string.account_delete_dialog_body))
                     OutlinedTextField(
                         value = deletionConfirmation,
                         onValueChange = { deletionConfirmation = it },
-                        label = { Text("Type DELETE to confirm") },
+                        label = { Text(stringResource(R.string.account_delete_confirm_label)) },
                         singleLine = true,
                     )
                 }
@@ -496,12 +507,12 @@ fun OperatorAccountScreen(
                                 repository.deleteAccount()
                                 profile = null
                                 favorites = emptyList()
-                                statusMessage = "Account and associated personal data deleted."
+                                statusMessage = resources.getString(R.string.account_deleted_notice)
                             }
                         }
                     },
                 ) {
-                    Text("Delete permanently", color = ZonePulseColors.danger)
+                    Text(stringResource(R.string.account_delete_forever_btn), color = ZonePulseColors.danger)
                 }
             },
             dismissButton = {
@@ -511,7 +522,7 @@ fun OperatorAccountScreen(
                         deletionConfirmation = ""
                     },
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.account_cancel_btn))
                 }
             },
             containerColor = ZonePulseColors.raised,
@@ -539,7 +550,7 @@ private fun AccountCard(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun AvatarChoices(selected: OperatorAvatar, onSelected: (OperatorAvatar) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("OPERATOR AVATAR", style = TacticalType.kicker, color = ZonePulseColors.muted)
+        Text(stringResource(R.string.account_avatar_kicker), style = TacticalType.kicker, color = ZonePulseColors.muted)
         OperatorAvatar.entries.forEach { avatar ->
             val label = "${if (selected == avatar) "●" else "○"}  ${avatar.label}"
             OutlinedButton(
@@ -566,7 +577,7 @@ private fun OperatorIdentity(
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(selectedAvatar.label.uppercase(), style = TacticalType.kicker, color = BrandColors.primary)
             Text("@${profile.operatorName}", style = TacticalType.hudTitle, color = ZonePulseColors.text)
-            Text("ZONEPULSE OPERATOR", style = TacticalType.telemetry, color = ZonePulseColors.muted)
+            Text(stringResource(R.string.account_role_label), style = TacticalType.telemetry, color = ZonePulseColors.muted)
         }
     }
     AvatarChoices(selected = selectedAvatar, onSelected = onAvatarSelected)
@@ -575,9 +586,9 @@ private fun OperatorIdentity(
 @Composable
 private fun FavoritesSection(favorites: List<OperatorFavorite>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("PERSONAL COLLECTION", style = TacticalType.kicker, color = BrandColors.primary)
+        Text(stringResource(R.string.account_collection_kicker), style = TacticalType.kicker, color = BrandColors.primary)
         if (favorites.isEmpty()) {
-            Text("No synced favorites yet.", color = ZonePulseColors.muted)
+            Text(stringResource(R.string.account_collection_empty), color = ZonePulseColors.muted)
             return@Column
         }
         FavoriteContentType.entries.forEach { type ->

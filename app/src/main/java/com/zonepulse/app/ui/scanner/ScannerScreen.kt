@@ -73,6 +73,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -153,13 +154,12 @@ fun ScannerScreen(
     onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
     cameraPreviewSlot: (@Composable (Modifier) -> Unit)? = null,
 ) {
-    val context = LocalContext.current
     val view = LocalView.current
     val haptic = LocalHapticFeedback.current
 
     var isMatchModeActive by rememberSaveable { mutableStateOf(false) }
     var isDemoRunning by remember { mutableStateOf(false) }
-    var demoStepIndex by remember { mutableStateOf(0) }
+    var demoStepIndex by remember { mutableIntStateOf(0) }
     var isDemoCompleted by remember { mutableStateOf(false) }
 
     val activeMap = state.activeMap
@@ -1276,7 +1276,7 @@ private fun OcrCandidateCard(
 
     val matchedContext = remember(displayedText, hasText, isEditing) {
         if (hasText && !isEditing) {
-            OcrContextMatcher.match(displayedText.orEmpty())
+            OcrContextMatcher.match(displayedText)
         } else {
             null
         }
@@ -2270,28 +2270,32 @@ private fun MatchModeOledHud(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 StatusPill(
-                    text = if (demoResult != null) stringResource(R.string.scanner_demo_badge) else "LIVE MATCH HUD",
+                    text = if (demoResult != null) {
+                        stringResource(R.string.scanner_demo_badge)
+                    } else {
+                        stringResource(R.string.scanner_match_hud_live_badge)
+                    },
                     containerColor = TacticalPalette.signalTint,
                     borderColor = TacticalPalette.signalBorder,
                     contentColor = ZonePulseColors.signal,
                 )
                 Text(
-                    text = demoResult?.weaponName ?: "RAM-7",
+                    text = demoResult?.weaponName ?: stringResource(R.string.scanner_match_hud_standby_title),
                     style = androidx.compose.ui.text.TextStyle(
-                        fontSize = 44.sp,
+                        fontSize = if (demoResult != null) 44.sp else 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                     ),
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "${demoResult?.sectorName ?: "SEKTOR D4"} // ${activeMap.name.uppercase()}",
+                    text = "${demoResult?.sectorName ?: stringResource(R.string.scanner_match_hud_standby_sector)} // ${activeMap.name.uppercase()}",
                     style = TacticalType.telemetry.copy(fontSize = 20.sp),
                     color = ZonePulseColors.amber,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = demoResult?.recommendation ?: "VT-7 Spiritfire Suppressor L • JAK Glassless Optic",
+                    text = demoResult?.recommendation ?: stringResource(R.string.scanner_match_hud_standby_hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = ZonePulseColors.signal,
                     textAlign = TextAlign.Center,
@@ -2367,7 +2371,11 @@ private fun ScannerDemoSimulationCard(
                     contentColor = if (isDemoCompleted) ZonePulseColors.signal else ZonePulseColors.amber,
                 )
                 Text(
-                    text = "STEP ${currentStep.stepIndex}/3 · ${currentStep.title}",
+                    text = stringResource(
+                        R.string.scanner_demo_step_label,
+                        currentStep.stepIndex,
+                        currentStep.title,
+                    ),
                     style = TacticalType.kicker.copy(fontSize = 10.sp),
                     color = ZonePulseColors.muted,
                 )

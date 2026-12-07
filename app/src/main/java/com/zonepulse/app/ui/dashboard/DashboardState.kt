@@ -37,6 +37,7 @@ internal data class DashboardLiveData(
     val activeMapBunkers: List<BunkerWithPoi> = emptyList(),
     val favoritePois: List<PoiRecord> = emptyList(),
     val favoriteBuilds: List<WeaponBuildEntity> = emptyList(),
+    val weaponsById: Map<String, WeaponEntity> = emptyMap(),
     val recentWeapons: List<WeaponEntity> = emptyList(),
     val recentMaps: List<GameMap> = emptyList(),
     val watchedWeaponAlerts: List<WeaponPatchAlert> = emptyList(),
@@ -137,15 +138,17 @@ internal fun rememberDashboardLiveData(
                 modeId = activeModeId,
                 activePatchId = patchId.ifBlank { null },
             ),
-            catalogRepository.observeBuilds(activeModeId, patchId),
+            catalogRepository.observeAllActiveBuilds(),
             catalogRepository.observeWeapons(),
             metaWatchFlow,
-        ) { allPois, activeBunkers, modeBuilds, allWeapons, metaWatch ->
+        ) { allPois, activeBunkers, allActiveBuilds, allWeapons, metaWatch ->
             val activePois = allPois.filter {
                 it.mapId == activeMapId && it.modeId.equals(activeModeId, ignoreCase = true)
             }
             val favPois = allPois.filter { it.id in state.favorites.favoritePoiIds }
-            val favBuilds = modeBuilds.filter { it.id in state.favorites.favoriteBuildIds }
+            val favBuilds = allActiveBuilds
+                .filter { it.id in state.favorites.favoriteBuildIds }
+                .distinctBy(WeaponBuildEntity::id)
             val weaponsById = allWeapons.associateBy(WeaponEntity::id)
             val recWeapons = state.recentWeaponIds.mapNotNull { weaponsById[it] }
             val watchAlerts = WeaponPatchWatcher.evaluateFromEntities(
@@ -162,6 +165,7 @@ internal fun rememberDashboardLiveData(
                 activeMapBunkers = activeBunkers,
                 favoritePois = favPois,
                 favoriteBuilds = favBuilds,
+                weaponsById = weaponsById,
                 recentWeapons = recWeapons,
                 recentMaps = recentMaps,
                 watchedWeaponAlerts = watchAlerts,

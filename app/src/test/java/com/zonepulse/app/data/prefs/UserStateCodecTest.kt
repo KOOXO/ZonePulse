@@ -1,5 +1,7 @@
 package com.zonepulse.app.data.prefs
 
+import com.zonepulse.app.ui.map.TacticalChecklist
+import com.zonepulse.app.ui.map.TacticalChecklistStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -74,10 +76,49 @@ class UserStateCodecTest {
     }
 
     @Test
+    fun checklistStatesEncodeDecodeUpsertAndCapWithoutCorrupting() {
+        var states = emptyMap<String, TacticalChecklist>()
+        for (i in 1..105) {
+            val key = "verdansk-br::BATTLEROYALE::poi-$i"
+            states = UserStateCodec.upsertChecklistState(
+                current = states,
+                key = key,
+                checklist = TacticalChecklist(
+                    poiId = "poi-$i",
+                    title = "Bunker $i",
+                    category = "BUNKER",
+                    steps = listOf(
+                        TacticalChecklistStep("1", "Step 1", "Detail 1", isDone = i % 2 == 0),
+                        TacticalChecklistStep("2", "Step 2", "Detail 2", isDone = false),
+                    ),
+                ),
+            )
+        }
+
+        assertEquals(UserStateCodec.MAX_CHECKLIST_STATES, states.size)
+        assertTrue(states.containsKey("verdansk-br::BATTLEROYALE::poi-105"))
+        assertTrue(!states.containsKey("verdansk-br::BATTLEROYALE::poi-1"))
+
+        val ignoredBlank = UserStateCodec.upsertChecklistState(
+            current = states,
+            key = "   ",
+            checklist = states.values.first(),
+        )
+        assertEquals(states, ignoredBlank)
+
+        val encoded = UserStateCodec.encodeChecklistStates(states)
+        val decoded = UserStateCodec.decodeChecklistStates(encoded)
+        assertEquals(states, decoded)
+        assertTrue(decoded.getValue("verdansk-br::BATTLEROYALE::poi-104").steps.first().isDone)
+    }
+
+    @Test
     fun corruptedJsonFallsBackSafelyWithoutExceptions() {
         assertTrue(UserStateCodec.decodeIdSet("{not-json").isEmpty())
         assertTrue(UserStateCodec.decodeRecentList("broken").isEmpty())
         assertTrue(UserStateCodec.decodeScanHistory("[{\"bad\":true}, 42]").isEmpty())
+        assertTrue(UserStateCodec.decodeChecklistStates("{broken").isEmpty())
+        assertTrue(UserStateCodec.decodeChecklistStates("{\"k1\":{\"steps\":[]}}").isEmpty())
         assertNull(
             UserStateCodec.decodeScanHistory(
                 "[{\"scanId\":\"s1\",\"trustStatusAtScan\":\"UNKNOWN\",\"patchIdAtScan\":\"\"}]",

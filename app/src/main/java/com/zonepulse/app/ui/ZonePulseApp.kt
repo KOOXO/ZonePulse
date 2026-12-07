@@ -127,7 +127,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -213,6 +212,7 @@ fun ZonePulseApp(
                 savedBlueprints = loaded.savedBlueprints,
                 claimedEventRewardIds = loaded.claimedEventRewardIds,
                 weaponComments = loaded.weaponComments,
+                checklistStates = loaded.checklistStates,
                 notificationPermissionPrompted = loaded.notificationPermissionPrompted,
             )
         }
@@ -908,6 +908,26 @@ fun ZonePulseApp(
                                     arsenalFocusedWeaponId = weaponId,
                                 )
                             },
+                            onOpenFavoriteBuild = { weaponId, modeId ->
+                                val targetMode = when (modeId.uppercase(Locale.ROOT)) {
+                                    "BATTLE_ROYALE", "BATTLE ROYALE" -> GameMode.BattleRoyale
+                                    "RESURGENCE" -> GameMode.Resurgence
+                                    "DMZ" -> GameMode.Dmz
+                                    else -> GameMode.entries.firstOrNull {
+                                        it.name.equals(modeId, ignoreCase = true) ||
+                                            it.label.equals(modeId, ignoreCase = true)
+                                    }
+                                }
+                                if (targetMode != null && targetMode != uiState.selectedMode) {
+                                    val firstMapForMode = GameCatalog.maps.firstOrNull { it.mode == targetMode }
+                                        ?: uiState.activeMap
+                                    updateGameContext(targetMode, firstMapForMode, uiState.gameContext.selectedPatchId)
+                                }
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Meta,
+                                    arsenalFocusedWeaponId = weaponId,
+                                )
+                            },
                             onToggleEventRewardClaimed = { rewardId ->
                                 if (!isInPreview && userStateRepository != null) {
                                     scope.launch {
@@ -1056,6 +1076,11 @@ fun ZonePulseApp(
                                 uiState = uiState.copy(
                                     checklistStates = uiState.checklistStates + (key to checklist),
                                 )
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveChecklistState(key, checklist)
+                                    }
+                                }
                             },
                             onShowMessage = { msg ->
                                 scope.launch { snackbarHostState.showSnackbar(msg) }
@@ -1071,6 +1096,21 @@ fun ZonePulseApp(
                                 updateGameContext(mode, firstMapForMode, uiState.gameContext.selectedPatchId)
                             },
                             watchedWeaponIds = uiState.favorites.watchedWeaponIds,
+                            favoriteBuildIds = uiState.favorites.favoriteBuildIds,
+                            onToggleFavoriteBuild = { buildId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.toggleFavoriteBuild(buildId)
+                                    }
+                                }
+                            },
+                            onRecordRecentWeapon = { weaponId ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.recordRecentWeapon(weaponId)
+                                    }
+                                }
+                            },
                             onToggleWatchedWeapon = { weaponId ->
                                 if (!isInPreview && userStateRepository != null) {
                                     val isAdding = weaponId !in uiState.favorites.watchedWeaponIds

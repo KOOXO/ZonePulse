@@ -40,6 +40,9 @@ class CatalogRepository @Inject constructor(
     fun observeBuilds(modeId: String, patchId: String): Flow<List<WeaponBuildEntity>> =
         dao.observeBuilds(modeId, patchId)
 
+    fun observeAllActiveBuilds(): Flow<List<WeaponBuildEntity>> =
+        dao.observeAllActiveBuilds()
+
     fun observeAttachmentsForBuild(buildId: String): Flow<List<WeaponBuildAttachmentEntity>> =
         dao.observeAttachmentsForBuild(buildId)
 

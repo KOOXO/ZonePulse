@@ -352,4 +352,146 @@
     <string name="scanner_demo_running_badge">DEMO LÄUFT</string>
     <string name="scanner_demo_close_btn">Demo schließen</string>
     <string name="scanner_demo_to_match_btn">Im Match-HUD öffnen</string>
+
+    <!-- Fix-Paket C: Rest-Audit, Favoriten, Karten-Filter & Lokalisierung -->
+    <string name="meta_filter_btn">FILTER</string>
+    <string name="meta_filter_btn_count">FILTER (%1$d)</string>
+    <string name="meta_filter_sheet_title">TAKTISCHE FILTER</string>
+    <string name="meta_filter_patch_trend_title">PATCH-TREND-FILTER</string>
+    <string name="meta_filter_apex_blocks_only">Nur Apex-Aufsatz-Sperren anzeigen</string>
+    <string name="meta_filter_weapon_patches_only">Nur Waffen mit Patch-Änderungen</string>
+    <string name="meta_filter_apply_btn">Filter anwenden</string>
+    <string name="meta_trend_all">ALLE</string>
+    <string name="meta_trend_buffs">BUFFS</string>
+    <string name="meta_trend_nerfs">NERFS</string>
+    <string name="meta_trend_apex">APEX</string>
+    <string name="meta_build_favorite_cd">Favorit für %1$s umschalten</string>
+    <string name="meta_build_favorite_btn">Favorit</string>
+    <string name="meta_build_favorited_btn">Favorisiert</string>
+    <string name="meta_import_preview_title">Vorschau: %1$s — %2$s</string>
+    <string name="meta_import_preview_meta">Modus: %1$s · Aufsätze: %2$d</string>
+
+    <string name="map_filter_btn">FILTER</string>
+    <string name="map_filter_btn_count">FILTER (%1$d)</string>
+    <string name="map_filter_sheet_title">TAC-MAP FILTER</string>
+    <string name="map_filter_category_title">KATEGORIE-FILTER</string>
+    <string name="map_filter_origin_title">HERKUNFT-FILTER</string>
+    <string name="map_filter_sector_title">SEKTOR-SCHNELLAUSWAHL</string>
+    <string name="map_filter_all_sectors">Alle Sektoren</string>
+    <string name="map_filter_apply_btn">Filter anwenden</string>
+    <string name="map_poi_action_copy">Kopieren</string>
+    <string name="map_poi_action_intel">Intel</string>
+    <string name="map_poi_action_note">Notiz</string>
+    <string name="map_poi_coords_format">Sektor %1$s (X: %2$s%%, Y: %3$s%%)</string>
+    <string name="map_poi_sector_coords_line">%1$s · X: %2$s%% Y: %3$s%%</string>
+
+    <string name="scanner_match_hud_live_badge">LIVE MATCH HUD</string>
+    <string name="scanner_match_hud_standby_title">SCANNER BEREIT</string>
+    <string name="scanner_match_hud_standby_sector">SEKTOR BEREIT</string>
+    <string name="scanner_match_hud_standby_hint">Demo-Scan starten oder OCR-Fadenkreuz ausrichten für Live-Loadout &amp; Sektor-Callout.</string>
+    <string name="scanner_demo_step_label">SCHRITT %1$d/3 · %2$s</string>
+
+    <string name="account_err_redirect_failed">Der sichere Anmeldelink konnte nicht verifiziert werden.</string>
+    <string name="account_err_load_profile">Dein Operator-Profil konnte nicht geladen werden.</string>
+    <string name="account_err_request_failed">Die Anfrage konnte nicht abgeschlossen werden.</string>
+    <string name="account_access_kicker">OPERATOR-ZUGANG</string>
+    <string name="account_session_created">Private Operator-Sitzung auf diesem Gerät erstellt.</string>
+    <string name="account_continue_private_btn">Privat ohne E-Mail fortfahren</string>
+    <string name="account_hide_signin_btn">Konto-Anmeldung ausblenden</string>
+    <string name="account_already_secured_btn">Ich habe bereits ein Konto gesichert</string>
+    <string name="account_email_label">E-Mail-Adresse</string>
+    <string name="account_password_label">Passwort · mindestens 12 Zeichen</string>
+    <string name="account_signin_btn">Anmelden</string>
+    <string name="account_register_notice">Prüfe dein Postfach, um deine E-Mail zu bestätigen.</string>
+    <string name="account_create_btn">Konto erstellen</string>
+    <string name="account_reset_notice">Falls die Adresse registriert ist, ist ein Link zum Zurücksetzen unterwegs.</string>
+    <string name="account_forgot_password_btn">Passwort vergessen?</string>
+    <string name="account_private_session_kicker">PRIVATE OPERATOR-SITZUNG</string>
+    <string name="account_secured_kicker">GESICHERTES KONTO</string>
+    <string name="account_verify_email_warning">Bestätige zuerst deine E-Mail, um Profil und Favoriten zu nutzen.</string>
+    <string name="account_pending_email_warning">Eine ausstehende E-Mail-Änderung wurde noch nicht bestätigt. Behalte die App installiert und öffne den Bestätigungslink, um die Sicherung abzuschließen.</string>
+    <string name="account_choose_name_prompt">Wähle deinen eindeutigen Operator-Namen und Avatar. Dein privates Profil synchronisiert unter diesem Konto.</string>
+    <string name="account_operator_name_label">Operator-Name</string>
+    <string name="account_operator_name_hint">3–20 Buchstaben, Ziffern oder Unterstriche</string>
+    <string name="account_err_invalid_name">Bitte einen gültigen Operator-Namen eingeben.</string>
+    <string name="account_profile_created">Operator-Profil erstellt.</string>
+    <string name="account_reserve_name_btn">Operator-Namen reservieren</string>
+    <string name="account_profile_saved">Operator-Profil gespeichert.</string>
+    <string name="account_save_profile_btn">Profil speichern</string>
+    <string name="account_private_device_notice">Dieses private Konto ist an dieses Gerät gebunden, bis du eine E-Mail hinzufügst und bestätigst. Sichere es, um Profil und Favoriten auf anderen Geräten wiederherzustellen.</string>
+    <string name="account_secure_email_label">E-Mail zur Kontosicherung</string>
+    <string name="account_secure_email_sent">Prüfe deine E-Mails und öffne den Bestätigungslink auf diesem Gerät. Kehre danach hierher zurück, um ein Passwort zu setzen.</string>
+    <string name="account_secure_account_btn">E-Mail hinzufügen &amp; Konto sichern</string>
+    <string name="account_change_password_btn">Passwort ändern</string>
+    <string name="account_new_password_label">Neues Passwort · mindestens 12 Zeichen</string>
+    <string name="account_password_updated">Passwort aktualisiert.</string>
+    <string name="account_set_password_btn">Passwort setzen</string>
+    <string name="account_signed_out">Abgemeldet.</string>
+    <string name="account_signout_btn">Abmelden</string>
+    <string name="account_delete_btn">Konto und persönliche Daten löschen</string>
+    <string name="account_delete_dialog_title">Konto dauerhaft löschen?</string>
+    <string name="account_delete_dialog_body">Dein Operator-Profil, deine Favoriten und Community-Beiträge werden gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="account_delete_confirm_label">Zum Bestätigen DELETE eingeben</string>
+    <string name="account_deleted_notice">Konto und zugehörige persönliche Daten gelöscht.</string>
+    <string name="account_delete_forever_btn">Dauerhaft löschen</string>
+    <string name="account_cancel_btn">Abbrechen</string>
+    <string name="account_avatar_kicker">OPERATOR-AVATAR</string>
+    <string name="account_role_label">ZONEPULSE OPERATOR</string>
+    <string name="account_collection_kicker">PERSÖNLICHE SAMMLUNG</string>
+    <string name="account_collection_empty">Noch keine synchronisierten Favoriten.</string>
+
+    <!-- Auftrag 015: Meta UX Redesign (4 Bereiche: Übersicht, Waffen, Loadouts, Patch-Radar) -->
+    <string name="meta_tab_overview">Übersicht</string>
+    <string name="meta_tab_weapons">Waffen</string>
+    <string name="meta_tab_loadouts">Loadouts</string>
+    <string name="meta_tab_patch_radar">Patch-Radar</string>
+
+    <string name="meta_overview_highlights_kicker">META-HIGHLIGHTS</string>
+    <string name="meta_overview_metric_mode_patch">MODUS &amp; PATCH</string>
+    <string name="meta_overview_metric_picks_sub">%1$d Top-Picks</string>
+    <string name="meta_overview_metric_dmz_sub">DMZ separat erfasst</string>
+    <string name="meta_overview_metric_patches">PATCH-DYNAMIK</string>
+    <string name="meta_overview_metric_patches_sub">%1$d Buffs · %2$d Nerfs</string>
+    <string name="meta_overview_metric_loadouts">LOADOUTS &amp; FAVORITEN</string>
+    <string name="meta_overview_metric_loadouts_sub">%1$d Loadouts · %2$d ★</string>
+    <string name="meta_overview_metric_vault">TRESOR &amp; WATCHLIST</string>
+    <string name="meta_overview_metric_vault_sub">%1$d Baupläne · %2$d ★</string>
+
+    <string name="meta_overview_shortcuts_kicker">SCHNELLZUGRIFF</string>
+    <string name="meta_overview_shortcut_weapons">Waffen-Katalog (%1$d)</string>
+    <string name="meta_overview_shortcut_loadouts">Loadouts (%1$d)</string>
+    <string name="meta_overview_shortcut_patches">Patch-Radar (%1$d)</string>
+    <string name="meta_overview_shortcut_vault">Mein Tresor (%1$d)</string>
+
+    <string name="meta_overview_pulse_kicker">COMMUNITY-PULSE HIGHLIGHTS</string>
+    <string name="meta_overview_pulse_stats">%1$d Pulse-Votes · %2$d Field-Reports</string>
+    <string name="meta_overview_pulse_desc">Stimme auf Waffen-Cards ab oder lies verifizierte Field-Reports anderer Operator.</string>
+    <string name="meta_overview_pulse_open_feedback">Zum Feedback im Patch-Radar</string>
+
+    <string name="meta_weapons_search_placeholder">Waffe, Klasse, Patch oder Apex suchen…</string>
+    <string name="meta_weapons_filter_stable">Stabil (%1$d)</string>
+    <string name="meta_trend_stable">STABIL</string>
+    <string name="meta_weapons_reset_filters_btn">Filter zurücksetzen</string>
+    <string name="meta_weapon_comments_count">%1$d Reports</string>
+
+    <string name="meta_loadouts_filter_all">Alle (%1$d)</string>
+    <string name="meta_loadouts_filter_custom">Eigene (%1$d)</string>
+    <string name="meta_loadouts_filter_official">Offiziell (%1$d)</string>
+    <string name="meta_loadouts_group_custom">EIGENE LOADOUTS (%1$d)</string>
+    <string name="meta_loadouts_group_official">OFFIZIELLE PRESETS &amp; EMPFEHLUNGEN (%1$d)</string>
+    <string name="meta_loadouts_empty_custom_filter">Noch keine eigenen Loadouts in dieser Rolle. Erstelle ein neues Setup oder importiere einen Code.</string>
+    <string name="meta_loadouts_empty_official_filter">Für diesen Modus und diese Rolle liegen noch keine offiziellen Presets vor.</string>
+    <string name="meta_loadouts_export_code_btn">Export-Code</string>
+    <string name="meta_loadouts_vault_card_desc">%1$d Baupläne gespeichert · %2$d Meta-Ready · Live-Check gegen aktiven Modus.</string>
+    <string name="meta_loadouts_vault_open_btn">Tresor öffnen</string>
+
+    <string name="meta_radar_deltas_kicker">BUFFS &amp; NERFS IM FOKUS (%1$d)</string>
+    <string name="meta_radar_deltas_subtitle">Tippe auf eine gepatchte Waffe für exakte Schadens-, Reichweiten- und Rückstoß-Werte.</string>
+    <string name="meta_radar_attachments_kicker">KOMPATIBLE AUFSÄTZE (%1$d)</string>
+    <string name="meta_radar_attachments_subtitle">Verifizierte Gunsmith-Aufsätze aus dem Katalog je Waffe — tippe auf eine Waffe für das vollständige Dossier.</string>
+    <string name="meta_radar_attachments_show_all">Alle Waffen zeigen (%1$d)</string>
+    <string name="meta_radar_attachments_show_less">Weniger anzeigen</string>
+    <string name="meta_radar_feedback_kicker">COMMUNITY-FEEDBACK ZU WAFFEN</string>
+    <string name="meta_radar_feedback_subtitle">Live Community-Pulse &amp; gespeicherte Field-Reports je Waffe — tippe für Kommentare &amp; Upvotes.</string>
+    <string name="meta_radar_feedback_open_dossier">Field-Reports (%1$d)</string>
 </resources>

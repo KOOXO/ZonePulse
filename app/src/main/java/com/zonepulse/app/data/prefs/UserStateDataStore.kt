@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.ui.arsenal.CommunityComment
+import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.state.GamingPlatform
 import com.zonepulse.app.ui.state.OcrScanFilter
 import com.zonepulse.app.ui.state.ScannerReticleColor
@@ -54,6 +55,7 @@ object UserPreferenceKeys {
     val SCAN_HISTORY_JSON = stringPreferencesKey("scan_history_json")
     val SAVED_BLUEPRINTS_JSON = stringPreferencesKey("saved_blueprints_json")
     val CLAIMED_EVENT_REWARD_IDS = stringPreferencesKey("claimed_event_reward_ids")
+    val CHECKLIST_STATES_JSON = stringPreferencesKey("checklist_states_json")
 }
 
 interface UserStateRepository {
@@ -87,6 +89,7 @@ interface UserStateRepository {
     suspend fun saveBlueprint(blueprint: SavedWeaponBlueprint)
     suspend fun deleteBlueprint(id: String)
     suspend fun toggleEventRewardClaimed(rewardId: String)
+    suspend fun saveChecklistState(checklistKey: String, checklist: TacticalChecklist)
 }
 
 @Singleton
@@ -313,6 +316,22 @@ class DataStoreUserStateRepository @Inject constructor(
         }
     }
 
+    override suspend fun saveChecklistState(checklistKey: String, checklist: TacticalChecklist) {
+        val cleanKey = checklistKey.trim()
+        if (cleanKey.isEmpty()) return
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeChecklistStates(
+                raw = prefs[UserPreferenceKeys.CHECKLIST_STATES_JSON],
+            )
+            val updated = UserStateCodec.upsertChecklistState(
+                current = current,
+                key = cleanKey,
+                checklist = checklist,
+            )
+            prefs[UserPreferenceKeys.CHECKLIST_STATES_JSON] = UserStateCodec.encodeChecklistStates(updated)
+        }
+    }
+
     companion object {
         internal fun mapPreferencesToState(prefs: Preferences): PersistedUserState {
             val context = PersistedGameContext.validated(
@@ -353,6 +372,9 @@ class DataStoreUserStateRepository @Inject constructor(
             )
             val notificationPermissionPrompted =
                 prefs[UserPreferenceKeys.NOTIFICATION_PERMISSION_PROMPTED] ?: false
+            val checklistStates = UserStateCodec.decodeChecklistStates(
+                raw = prefs[UserPreferenceKeys.CHECKLIST_STATES_JSON],
+            )
 
             return PersistedUserState(
                 context = context,
@@ -372,6 +394,7 @@ class DataStoreUserStateRepository @Inject constructor(
                 claimedEventRewardIds = claimedEventRewardIds,
                 weaponComments = weaponComments,
                 notificationPermissionPrompted = notificationPermissionPrompted,
+                checklistStates = checklistStates,
             )
         }
     }

@@ -110,6 +110,9 @@ fun DashboardScreen(
     onOpenPoiInIntel: (PoiRecord) -> Unit = { onOpenIntel() },
     onQuickSwitchMap: (GameMap) -> Unit = {},
     onOpenWeaponInArsenal: (String) -> Unit = { onOpenMeta() },
+    onOpenFavoriteBuild: (weaponId: String, modeId: String) -> Unit = { weaponId, _ ->
+        onOpenWeaponInArsenal(weaponId)
+    },
     onToggleEventRewardClaimed: (String) -> Unit = {},
     onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -395,7 +398,15 @@ fun DashboardScreen(
                             state.favorites.favoriteBuildIds.size,
                         ),
                         accentColor = TrustSemanticColors.observationGold,
-                        onClick = onOpenIntel,
+                        onClick = {
+                            if (state.favorites.favoriteBuildIds.isNotEmpty() &&
+                                state.favorites.favoritePoiIds.isEmpty()
+                            ) {
+                                onOpenMeta()
+                            } else {
+                                onOpenIntel()
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -553,8 +564,9 @@ fun DashboardScreen(
                             }
                         }
                         liveData.favoriteBuilds.take(3).forEach { build ->
+                            val weaponName = liveData.weaponsById[build.weaponId]?.name ?: build.weaponId
                             Surface(
-                                onClick = { onOpenWeaponInArsenal(build.weaponId) },
+                                onClick = { onOpenFavoriteBuild(build.weaponId, build.modeId) },
                                 shape = TacticalShapes.innerTile,
                                 color = ZonePulseColors.raised,
                                 border = BorderStroke(1.dp, ZonePulseColors.border),
@@ -574,7 +586,7 @@ fun DashboardScreen(
                                             color = ZonePulseColors.text,
                                         )
                                         Text(
-                                            text = "${build.weaponId} · ${build.roleId}",
+                                            text = "$weaponName · ${build.roleId} · ${build.modeId}",
                                             style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
                                             color = ZonePulseColors.muted,
                                         )

@@ -348,9 +348,10 @@ fun IntelScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         FilterChip(
                             selected = activeMapOnly,
@@ -370,30 +371,42 @@ fun IntelScreen(
                         FilterChip(
                             selected = !activeMapOnly,
                             onClick = { activeMapOnly = false },
-                            label = { Text(stringResource(R.string.intel_scope_all_maps)) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.intel_scope_all_maps),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = BrandColors.primaryTint,
                                 selectedLabelColor = BrandColors.primary,
                             ),
                         )
-                        Spacer(modifier = Modifier.weight(1f))
-                        OutlinedButton(
-                            onClick = { showCreatePinSheet = true },
-                            shape = TacticalShapes.innerTile,
-                            border = BorderStroke(1.dp, TrustSemanticColors.observationBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = TrustSemanticColors.observationGold,
-                            ),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        ) {
-                            Icon(Icons.Rounded.AddLocationAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.intel_add_pin_btn),
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                            )
-                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = { showCreatePinSheet = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = TacticalShapes.innerTile,
+                        border = BorderStroke(1.dp, TrustSemanticColors.observationBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = TrustSemanticColors.observationGold,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            Icons.Rounded.AddLocationAlt,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.intel_add_pin_btn),
+                            fontSize = 12.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
 
                     // Category filters

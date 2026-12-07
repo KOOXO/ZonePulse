@@ -1,5 +1,6 @@
 package com.zonepulse.app.ui.map
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -44,6 +45,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,10 +59,11 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -82,6 +85,7 @@ import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.TrustSemanticColors
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun InteractiveMapCanvas(
@@ -101,7 +105,9 @@ internal fun InteractiveMapCanvas(
     onOpenIntel: ((PoiRecord) -> Unit)? = null,
     onShowMessage: ((String) -> Unit)? = null,
 ) {
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
     // Rendering entry-point provenance gate (fail-closed)
     val renderable = remember(geometryPackage) {
         geometryPackage.toRenderableOrGridFallback()
@@ -777,13 +783,20 @@ internal fun InteractiveMapCanvas(
                                 }
                             }
                             Column {
+                                val xPct = String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedX ?: 0.0) * 100)
+                                val yPct = String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedY ?: 0.0) * 100)
                                 Text(
                                     text = selectedPoi.name,
                                     style = TacticalType.hudTitle.copy(fontSize = 13.sp),
                                     color = ZonePulseColors.text,
                                 )
                                 Text(
-                                    text = "${selectedPoi.sector} • X: ${String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedX ?: 0.0) * 100)}% Y: ${String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedY ?: 0.0) * 100)}%",
+                                    text = stringResource(
+                                        R.string.map_poi_sector_coords_line,
+                                        selectedPoi.sector,
+                                        xPct,
+                                        yPct,
+                                    ),
                                     style = TacticalType.telemetry.copy(fontSize = 10.sp),
                                     color = ZonePulseColors.muted,
                                 )
@@ -817,8 +830,19 @@ internal fun InteractiveMapCanvas(
                     ) {
                         OutlinedButton(
                             onClick = {
-                                val coordsStr = "Sector ${selectedPoi.sector} (X: ${String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedX ?: 0.0) * 100)}%, Y: ${String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedY ?: 0.0) * 100)}%)"
-                                clipboardManager.setText(AnnotatedString(coordsStr))
+                                val xPct = String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedX ?: 0.0) * 100)
+                                val yPct = String.format(java.util.Locale.US, "%.1f", (selectedPoi.normalizedY ?: 0.0) * 100)
+                                val coordsStr = resources.getString(
+                                    R.string.map_poi_coords_format,
+                                    selectedPoi.sector,
+                                    xPct,
+                                    yPct,
+                                )
+                                scope.launch {
+                                    clipboard.setClipEntry(
+                                        ClipEntry(ClipData.newPlainText("ZonePulse Coordinates", coordsStr)),
+                                    )
+                                }
                                 onShowMessage?.invoke(coordsStr)
                             },
                             shape = TacticalShapes.pill,
@@ -834,7 +858,7 @@ internal fun InteractiveMapCanvas(
                             )
                             Spacer(modifier = Modifier.size(4.dp))
                             Text(
-                                text = "Kopieren",
+                                text = stringResource(R.string.map_poi_action_copy),
                                 style = TacticalType.kicker.copy(fontSize = 10.sp),
                                 color = ZonePulseColors.text,
                             )
@@ -856,7 +880,7 @@ internal fun InteractiveMapCanvas(
                                 )
                                 Spacer(modifier = Modifier.size(4.dp))
                                 Text(
-                                    text = "Intel",
+                                    text = stringResource(R.string.map_poi_action_intel),
                                     style = TacticalType.kicker.copy(fontSize = 10.sp),
                                     color = BrandColors.primary,
                                 )
@@ -879,7 +903,7 @@ internal fun InteractiveMapCanvas(
                                 )
                                 Spacer(modifier = Modifier.size(4.dp))
                                 Text(
-                                    text = "Notiz",
+                                    text = stringResource(R.string.map_poi_action_note),
                                     style = TacticalType.kicker.copy(fontSize = 10.sp),
                                     color = ZonePulseColors.text,
                                 )

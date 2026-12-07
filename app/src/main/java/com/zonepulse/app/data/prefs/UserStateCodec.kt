@@ -2,6 +2,8 @@ package com.zonepulse.app.data.prefs
 
 import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.arsenal.CommunityCommentCodec
+import com.zonepulse.app.ui.map.TacticalChecklist
+import com.zonepulse.app.ui.map.TacticalChecklistStep
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -15,6 +17,7 @@ object UserStateCodec {
     const val MAX_SCAN_HISTORY = 20
     const val MAX_SAVED_BLUEPRINTS = 50
     const val MAX_CLAIMED_EVENT_REWARDS = 200
+    const val MAX_CHECKLIST_STATES = 100
 
     fun encodeIdSet(ids: Set<String>, maxSize: Int = MAX_FAVORITES): String {
         val array = JSONArray()
@@ -380,6 +383,102 @@ object UserStateCodec {
         weaponId = weaponId,
         commentId = commentId,
     )
+
+    fun encodeChecklistStates(
+        states: Map<String, TacticalChecklist>,
+        maxSize: Int = MAX_CHECKLIST_STATES,
+    ): String {
+        val root = JSONObject()
+        var count = 0
+        states.forEach { (rawKey, checklist) ->
+            if (count >= maxSize) return@forEach
+            val cleanKey = rawKey.trim()
+            if (cleanKey.isEmpty()) return@forEach
+            val stepsArray = JSONArray()
+            checklist.steps.forEach { step ->
+                val cleanStepId = step.id.trim()
+                if (cleanStepId.isNotEmpty()) {
+                    stepsArray.put(
+                        JSONObject()
+                            .put("id", cleanStepId)
+                            .put("title", step.title)
+                            .put("detail", step.detail)
+                            .put("isDone", step.isDone),
+                    )
+                }
+            }
+            val itemObj = JSONObject()
+                .put("poiId", checklist.poiId)
+                .put("title", checklist.title)
+                .put("category", checklist.category)
+                .put("steps", stepsArray)
+            root.put(cleanKey, itemObj)
+            count++
+        }
+        return root.toString()
+    }
+
+    fun decodeChecklistStates(
+        raw: String?,
+        maxSize: Int = MAX_CHECKLIST_STATES,
+    ): Map<String, TacticalChecklist> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val root = JSONObject(raw)
+            buildMap {
+                val keys = root.keys()
+                while (keys.hasNext() && size < maxSize) {
+                    val key = keys.next().trim()
+                    if (key.isEmpty()) continue
+                    val obj = root.optJSONObject(key) ?: continue
+                    val stepsArray = obj.optJSONArray("steps") ?: continue
+                    val steps = buildList {
+                        for (i in 0 until stepsArray.length()) {
+                            val stepObj = stepsArray.optJSONObject(i) ?: continue
+                            val stepId = stepObj.optString("id", "").trim()
+                            if (stepId.isEmpty()) continue
+                            add(
+                                TacticalChecklistStep(
+                                    id = stepId,
+                                    title = stepObj.optString("title", ""),
+                                    detail = stepObj.optString("detail", ""),
+                                    isDone = stepObj.optBoolean("isDone", false),
+                                ),
+                            )
+                        }
+                    }
+                    if (steps.isEmpty()) continue
+                    put(
+                        key,
+                        TacticalChecklist(
+                            poiId = obj.optString("poiId", key).ifBlank { key },
+                            title = obj.optString("title", ""),
+                            category = obj.optString("category", "ROTATION").ifBlank { "ROTATION" },
+                            steps = steps,
+                        ),
+                    )
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun upsertChecklistState(
+        current: Map<String, TacticalChecklist>,
+        key: String,
+        checklist: TacticalChecklist,
+        maxSize: Int = MAX_CHECKLIST_STATES,
+    ): Map<String, TacticalChecklist> {
+        val cleanKey = key.trim()
+        if (cleanKey.isEmpty()) return current
+        val updated = current.toMutableMap()
+        updated.remove(cleanKey)
+        if (updated.size >= maxSize) {
+            val oldestKey = updated.keys.firstOrNull()
+            if (oldestKey != null) updated.remove(oldestKey)
+        }
+        updated[cleanKey] = checklist
+        return updated.toMap()
+    }
 
     private fun normalizePulseVote(vote: Int): Int = when {
         vote > 0 -> 1

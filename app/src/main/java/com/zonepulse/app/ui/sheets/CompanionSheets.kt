@@ -50,11 +50,13 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -535,9 +537,24 @@ internal fun TtsControlSheet(
                             color = if (config.enabled) ZonePulseColors.amber else ZonePulseColors.dim,
                         )
                     }
+                    val volumeSliderState = remember {
+                        SliderState(
+                            value = config.volume.coerceIn(0f, 1f),
+                            trackRange = 0f..1f,
+                        )
+                    }
+                    LaunchedEffect(config.volume) {
+                        val clamped = config.volume.coerceIn(0f, 1f)
+                        if (kotlin.math.abs(volumeSliderState.value - clamped) > 0.0001f) {
+                            volumeSliderState.value = clamped
+                        }
+                    }
                     Slider(
-                        value = config.volume,
-                        onValueChange = { onConfigChange(config.copy(volume = it)) },
+                        state = volumeSliderState,
+                        onValueChange = { updated ->
+                            volumeSliderState.value = updated
+                            onConfigChange(config.copy(volume = updated))
+                        },
                         enabled = config.enabled,
                         colors = SliderDefaults.colors(
                             thumbColor = ZonePulseColors.amber,
