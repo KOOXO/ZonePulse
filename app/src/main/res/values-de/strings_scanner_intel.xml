@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_intel_kicker">KNOWLEDGE-ENGINE-ABGLEICH</string>
+    <string name="scanner_intel_analyzing">Prüfe Knowledge Engine…</string>
+
+    <string name="scanner_intel_trust_verified">VERIFIED · Offiziell</string>
+    <string name="scanner_intel_trust_community">COMMUNITY · Kuratiert</string>
+    <string name="scanner_intel_trust_observation">OBSERVATION · Lokal</string>
+    <string name="scanner_intel_trust_unverified">UNVERIFIED · Ungeprüft</string>
+    <string name="scanner_intel_trust_unknown">UNKNOWN · Kein Treffer</string>
+
+    <string name="scanner_intel_cat_bunker">Bunker</string>
+    <string name="scanner_intel_cat_keypad">Keypad / Schloss</string>
+    <string name="scanner_intel_cat_code">Zahlenfolge</string>
+    <string name="scanner_intel_cat_hint">Hinweis / Dokument</string>
+    <string name="scanner_intel_cat_keycard">Keycard</string>
+    <string name="scanner_intel_cat_secret">Geheimraum</string>
+    <string name="scanner_intel_cat_object">Taktisches Objekt</string>
+    <string name="scanner_intel_cat_unknown">Unbekannt</string>
+
+    <string name="scanner_intel_codes_label">ERKANNTE ZAHLENFOLGEN</string>
+    <string name="scanner_intel_code_verified">Stimmt mit offiziellem Eintrag überein</string>
+    <string name="scanner_intel_code_uncertain">Unsichere OCR-Erkennung</string>
+    <string name="scanner_intel_code_unconfirmed">Unbestätigter Kandidat</string>
+
+    <string name="scanner_intel_validity_static">STATISCH</string>
+    <string name="scanner_intel_validity_seasonal">SAISONAL · %1$s</string>
+    <string name="scanner_intel_validity_dynamic">DYNAMISCH PRO MATCH</string>
+    <string name="scanner_intel_dynamic_note">Match-abhängiger Code — niemals dauerhaft gültig.</string>
+    <string name="scanner_intel_stale_note">Anderer Patch — bitte neu prüfen.</string>
+    <string name="scanner_intel_other_map_badge">Andere Karte</string>
+    <string name="scanner_intel_no_match">Kein verifizierter Eintrag in der Knowledge Engine gefunden.</string>
+
+    <string name="scanner_intel_issue_error">Kamera- oder OCR-Fehler — keine Werte geschätzt.</string>
+    <string name="scanner_intel_issue_unreadable">Bild unscharf oder verrauscht — ruhiger und näher halten.</string>
+    <string name="scanner_intel_issue_uncertain">Unsichere Zeichen erkannt — Text prüfen oder korrigieren.</string>
+    <string name="scanner_intel_issue_multi_codes">Mehrere Zahlenfolgen erkannt — passenden Code manuell prüfen.</string>
+    <string name="scanner_intel_issue_multi_hits">Mehrere mögliche Treffer in der Wissensbasis gefunden.</string>
+    <string name="scanner_intel_issue_conflict">Widersprüchliche Informationen erkannt — nicht automatisch vertrauen.</string>
+    <string name="scanner_intel_issue_unverified">Nur ungeprüfte Daten oder lokale Beobachtungen gefunden.</string>
+</resources>

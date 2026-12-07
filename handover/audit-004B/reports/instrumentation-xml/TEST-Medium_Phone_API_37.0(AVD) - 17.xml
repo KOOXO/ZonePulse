@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="35" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-05T16:01:29" hostname="localhost">
+  <testsuite name="com.zonepulse.app.data.WeaponCatalogDaoTest" tests="8" failures="0" errors="0" skipped="0" time="0.714" timestamp="2026-12-05T16:01:29" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="buildHasOneAttachmentPerSlotAndOptionalSourcesRemainNull" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.082" />
+    <testcase name="remoteCatalogSyncPreservesUserCustomBuildsAndAppliesRevocations" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.204" />
+    <testcase name="patchChangesOnlyExposeApprovedOrStaleRows" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.022" />
+    <testcase name="updatingSourceKeepsExistingRowsAndForeignKeyReferences" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.033" />
+    <testcase name="customBuildSaveEditAndDeleteLifecycleWorksSafely" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.112" />
+    <testcase name="officialCatalogSeederPopulatesCatalogSeedWithRankingsAndDmzIsolation" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.177" />
+    <testcase name="replacingBuildAttachmentsValidatesSlotsAndKeepsTheOldBuildOnFailure" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.048" />
+    <testcase name="measurementsAreOnlyReturnedForApprovedOrStaleBuilds" classname="com.zonepulse.app.data.WeaponCatalogDaoTest" time="0.036" />
+  </testsuite>
+  <testsuite name="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" tests="6" failures="0" errors="0" skipped="0" time="1.389" timestamp="2026-12-05T16:01:29" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="versionTwoWeaponDataSurvivesApexSlotMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.218" />
+    <testcase name="versionThreeDataSurvivesPatchChangesMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.203" />
+    <testcase name="versionFiveDataSurvivesKnowledgeEngineMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.212" />
+    <testcase name="versionSixDataSurvivesMapZoneAndAvailabilityMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.225" />
+    <testcase name="versionFourDataSurvivesRankingsAndBuildTierMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.235" />
+    <testcase name="versionOneDataSurvivesCatalogMigration" classname="com.zonepulse.app.data.ZonePulseDatabaseMigrationTest" time="0.296" />
+  </testsuite>
+  <testsuite name="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" tests="12" failures="0" errors="0" skipped="0" time="1.709" timestamp="2026-12-05T16:01:29" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="aliasResolutionAndUnifiedSearchFindPoisBunkersAndCatalogItems" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.177" />
+    <testcase name="mapRemovalProtectsIndirectNonOfficialBunkerIntelOnOfficialPoiAndReactivatesOnReturn" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.251" />
+    <testcase name="bunkerIntelLinksToPoiAndEnforcesForeignKey" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.067" />
+    <testcase name="officialAndUnverifiedObservationsRemainStrictlySeparated" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.107" />
+    <testcase name="invalidMapZoneGeometryRollsBackSyncTransactionCompletely" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.086" />
+    <testcase name="poisAreStoredFilteredByMapAndModeAndPreserveNullCoordinates" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.040" />
+    <testcase name="mapRemovalPhysicallyDeletesMapOnlyWhenNoProtectedDataExistsAndCleansOfficialAliases" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.189" />
+    <testcase name="poiSectionSyncPreservesOfficialParentPoiWhenNonOfficialBunkerIntelOrAliasDependsOnIt" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.143" />
+    <testcase name="validityScopesDistinguishStaticSeasonalAndDynamicCodes" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.046" />
+    <testcase name="signedCatalogSyncPreservesKnowledgeWhenSectionsOmittedAndProtectsObservationsOnUpdateAndRollback" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.383" />
+    <testcase name="mapZonesEnforceForeignKeysLayerFilteringGeometryValidationAndCommunitySeparation" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.051" />
+    <testcase name="mapRemovalProtectsMapReferencedByNonOfficialRecognitionAlias" classname="com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest" time="0.169" />
+  </testsuite>
+  <testsuite name="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" tests="9" failures="0" errors="0" skipped="0" time="2.679" timestamp="2026-12-05T16:01:29" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="unknownTextWithoutDatabaseMatchRemainsUnknownAndNeverFabricatesFacts" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.235" />
+    <testcase name="trustClassificationSeparatesObservationAiUnverifiedAndStalePatch" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.331" />
+    <testcase name="recognizedBunkerAndAliasLinksToVerifiedPoiAndCorroboratesCode" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.185" />
+    <testcase name="dynamicPerMatchCodeWarnsAndNeverConfirmsStaticCode" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.357" />
+    <testcase name="communityCuratedEntriesReturnCommunityTrustAndNeverVerified" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.287" />
+    <testcase name="multipleMatchesMultipleCodesAndCrossMapFallbackAreDetectedCleanly" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.417" />
+    <testcase name="conflictingCodesTriggerContradictionAndDowngradeTrust" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.320" />
+    <testcase name="handlesCameraErrorsBlurryReadsAndManualEditOverrides" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.141" />
+    <testcase name="endToEndStabilizerLatchAndSeededCatalogConnectToKnowledgeEngine" classname="com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest" time="0.406" />
+  </testsuite>
+</testsuites>

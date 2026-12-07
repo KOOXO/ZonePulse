@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">AKSEN HUD</string>
+    <string name="prefs_accent_title">Warna aksen taktis</string>
+    <string name="prefs_accent_desc">Preset teruji kontras untuk setup gelap. Warna kamera langsung, Apex, dan peringatan tetap tidak berubah.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">RETIKEL PEMINDAI</string>
+    <string name="prefs_reticle_title">Retikel jendela bidik</string>
+    <string name="prefs_reticle_desc">Pilih tampilan panduan optik pada jendela bidik pemindai.</string>
+    <string name="prefs_reticle_corners">Sudut</string>
+    <string name="prefs_reticle_cross">Silang</string>
+    <string name="prefs_reticle_dot">Titik</string>
+    <string name="prefs_reticle_off">Mati</string>
+    <string name="prefs_reticle_preview">Pratinjau</string>
+    <string name="prefs_reticle_color_label">Warna retikel</string>
+    <string name="prefs_reticle_color_hud">Aksen HUD</string>
+    <string name="prefs_reticle_color_signal">Hijau Sinyal</string>
+    <string name="prefs_reticle_color_white">Putih Taktis</string>
+    <string name="prefs_reticle_color_red">Merah Target</string>
+
+    <string name="prefs_platform_kicker">PLATFORM GAME</string>
+    <string name="prefs_local_saved_hint">Disimpan secara lokal di perangkat ini tanpa akun.</string>
+</resources>

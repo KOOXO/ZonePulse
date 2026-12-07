@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUD ACCENT</string>
+    <string name="prefs_accent_title">Tactical accent color</string>
+    <string name="prefs_accent_desc">Contrast-tested presets for dark setups. Live-camera, Apex, and warning colors stay fixed.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">SCANNER RETICLE</string>
+    <string name="prefs_reticle_title">Viewfinder reticle</string>
+    <string name="prefs_reticle_desc">Choose how the optical guide appears in the scanner viewfinder.</string>
+    <string name="prefs_reticle_corners">Corners</string>
+    <string name="prefs_reticle_cross">Cross</string>
+    <string name="prefs_reticle_dot">Dot</string>
+    <string name="prefs_reticle_off">Off</string>
+    <string name="prefs_reticle_preview">Preview</string>
+    <string name="prefs_reticle_color_label">Reticle color</string>
+    <string name="prefs_reticle_color_hud">HUD Accent</string>
+    <string name="prefs_reticle_color_signal">Signal Green</string>
+    <string name="prefs_reticle_color_white">Tactical White</string>
+    <string name="prefs_reticle_color_red">Target Red</string>
+
+    <string name="prefs_platform_kicker">GAMING PLATFORM</string>
+    <string name="prefs_local_saved_hint">Saved locally on this device without an account.</string>
+</resources>

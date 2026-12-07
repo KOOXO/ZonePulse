@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.135Z" hostname="HOME" time="0.045">
+  <properties/>
+  <testcase name="snapshotIsFreshForThreeCalendarDaysAndExpiresAfterThat" classname="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" time="0.017"/>
+  <testcase name="resurgenceUsesItsOwnModeSnapshot" classname="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" time="0.024"/>
+  <testcase name="battleRoyaleBoardKeepsFivePicksAndPlacesRemainingWeaponsBehindThem" classname="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" time="0.0"/>
+  <testcase name="roleFilterIsAppliedBeforeTopFiveIsSplit" classname="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" time="0.001"/>
+  <testcase name="dmzDoesNotReuseWarzoneBattleRoyaleWeapons" classname="com.zonepulse.app.arsenal.MetaWeaponCatalogTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

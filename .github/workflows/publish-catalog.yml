@@ -1,0 +1,98 @@
+name: Validate, Sign & Publish ZonePulse Catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/src/main/assets/catalog-seed.json"
+      - "tools/catalog/**"
+  workflow_dispatch:
+    inputs:
+      catalog_base_url:
+        description: "Base HTTPS URL where catalog-v<version>.json will be hosted (defaults to GitHub Pages URL)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  validate-and-sign:
+    runs-on: ubuntu-latest
+    outputs:
+      catalog_version: ${{ steps.meta.outputs.catalog_version }}
+      catalog_file: ${{ steps.meta.outputs.catalog_file }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Validate catalog-seed.json via unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Read catalog version and prepare bundle
+        id: meta
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("app/src/main/assets/catalog-seed.json"))["catalogVersion"])')
+          FILE_NAME="catalog-v${VERSION}.json"
+          mkdir -p dist
+          cp app/src/main/assets/catalog-seed.json "dist/${FILE_NAME}"
+          echo "catalog_version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "catalog_file=${FILE_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Sign catalog manifest (ECDSA P-256 / SHA-256)
+        env:
+          ZONEPULSE_CATALOG_PRIVATE_KEY: ${{ secrets.ZONEPULSE_CATALOG_PRIVATE_KEY }}
+          ZONEPULSE_CATALOG_PUBLIC_KEY: ${{ vars.ZONEPULSE_CATALOG_PUBLIC_KEY }}
+          BASE_URL_OVERRIDE: ${{ github.event.inputs.catalog_base_url }}
+        run: |
+          if [ -z "${ZONEPULSE_CATALOG_PRIVATE_KEY}" ]; then
+            echo "ZONEPULSE_CATALOG_PRIVATE_KEY secret is not configured; skipping signing step."
+            exit 0
+          fi
+          BASE_URL="${BASE_URL_OVERRIDE:-https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}}"
+          BASE_URL="${BASE_URL%/}"
+          CATALOG_URL="${BASE_URL}/${{ steps.meta.outputs.catalog_file }}"
+          java tools/catalog/CatalogSigner.java sign \
+            "dist/${{ steps.meta.outputs.catalog_file }}" \
+            "dist/manifest.json" \
+            "${CATALOG_URL}" \
+            "${ZONEPULSE_CATALOG_PRIVATE_KEY}"
+          if [ -n "${ZONEPULSE_CATALOG_PUBLIC_KEY}" ]; then
+            java tools/catalog/CatalogSigner.java verify \
+              "dist/manifest.json" \
+              "dist/${{ steps.meta.outputs.catalog_file }}" \
+              "${ZONEPULSE_CATALOG_PUBLIC_KEY}"
+          fi
+
+      - name: Upload signed catalog artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zonepulse-catalog-v${{ steps.meta.outputs.catalog_version }}
+          path: dist/
+
+      - name: Upload Pages artifact (when enabled)
+        if: vars.ENABLE_PAGES_PUBLISH == 'true' && hashFiles('dist/manifest.json') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  deploy-pages:
+    needs: validate-and-sign
+    if: vars.ENABLE_PAGES_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy catalog to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.426Z" hostname="HOME" time="0.208">
+  <properties/>
+  <testcase name="parsesAndValidatesCatalogWithKnowledgeSectionsIncludingMapZonesAndCommunityCurated" classname="com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest" time="0.014"/>
+  <testcase name="legacySeedCatalogParsesWithoutKnowledgeSections" classname="com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest" time="0.009"/>
+  <testcase name="rejectsMalformedOrUnverifiedKnowledgePayloads" classname="com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest" time="0.185"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

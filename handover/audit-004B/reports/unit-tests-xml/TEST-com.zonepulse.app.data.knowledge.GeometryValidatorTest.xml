@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.data.knowledge.GeometryValidatorTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.185Z" hostname="HOME" time="0.049">
+  <properties/>
+  <testcase name="polygonValidationRejectsDegenerateDuplicateOutOfBoundsAndSelfIntersectingShapes" classname="com.zonepulse.app.data.knowledge.GeometryValidatorTest" time="0.009"/>
+  <testcase name="poiCoordinatesValidateNullPairsBoundsAndFiniteValues" classname="com.zonepulse.app.data.knowledge.GeometryValidatorTest" time="0.002"/>
+  <testcase name="renderGateStripsUnapprovedOrInvalidVectorGeometryFailClosed" classname="com.zonepulse.app.data.knowledge.GeometryValidatorTest" time="0.005"/>
+  <testcase name="circleValidationEnforcesAspectRatioAndFullContainment" classname="com.zonepulse.app.data.knowledge.GeometryValidatorTest" time="0.004"/>
+  <testcase name="polylineAndJsonParsingValidateCorrectly" classname="com.zonepulse.app.data.knowledge.GeometryValidatorTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZonePulse — Taktischer Companion Prototyp (Vorschau)</title>
+  <style>
+    :root {
+      /* Material 3 Dark Tactical Palette */
+      --md-bg: #090d12;
+      --md-surface-0: #0e141b;
+      --md-surface-1: #141c26;
+      --md-surface-2: #1a2431;
+      --md-surface-3: #222f40;
+      --md-surface-bright: #2a394d;
+
+      --md-primary: #4ade80;
+      --md-primary-container: #123823;
+      --md-on-primary: #042411;
+      --md-on-primary-container: #bbf7d0;
+
+      --md-secondary: #38bdf8;
+      --md-secondary-container: #0f2f45;
+      --md-on-secondary-container: #bae6fd;
+
+      --md-apex: #fbbf24;
+      --md-apex-container: #3a2707;
+      --md-on-apex: #261700;
+      --md-on-apex-container: #fde68a;
+
+      --md-danger: #fb7185;
+      --md-danger-container: #45121d;
+      --md-on-danger-container: #fecdd3;
+
+      --md-text: #f1f5f9;
+      --md-text-muted: #94a3b8;
+      --md-text-dim: #64748b;
+      --md-outline: #2b3849;
+      --md-outline-soft: rgba(148, 163, 184, 0.14);
+
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 28px;
+      --radius-pill: 999px;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --shadow-elev-1: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-elev-2: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+      --transition-sheet: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 15%, #132030 0%, #06090d 65%);
+      color: var(--md-text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Desktop Prototype Stage */
+    .prototype-stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      gap: 12px;
+    }
+
+    .spike-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 14px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 28, 38, 0.85);
+      border: 1px solid var(--md-outline);
+      font-size: 12px;
+      color: var(--md-text-muted);
+      backdrop-filter: blur(8px);
+      max-width: 440px;
+      text-align: center;
+    }
+
+    .spike-ribbon strong {
+      color: var(--md-apex);
+      font-weight: 600;
+    }
+
+    .spike-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Mobile Device Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 850px;
+      max-height: calc(100vh - 74px);
+      background: var(--md-surface-0);
+      border-radius: 36px;
+      border: 2px solid #263344;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 6px rgba(15, 23, 34, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 520px) {
+      .prototype-stage {
+        padding: 0;
+        gap: 0;
+      }
+      .spike-ribbon {
+        display: none;
+      }
+      .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    /* Simulated Android Status Bar */
+    .status-bar {
+      height: 28px;
+      padding: 6px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--md-text-muted);
+      background: var(--md-surface-0);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Top App Bar (Material 3 Small Top App Bar) */
+    .top-app-bar {
+      height: 58px;
+      padding: 0 14px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--md-surface-0);
+      border-bottom: 1px solid var(--md-outline-soft);
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1b4332 0%, #0f2922 100%);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.14);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--md-apex-container);
+      color: var(--md-apex);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--md-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .adfree-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: background var(--transition-fast), transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background: var(--md-surface-2);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.active {
+      background: var(--md-primary-container);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--md-primary);
+    }
+
+    .icon-btn .badge-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      border: 1.5px solid var(--md-surface-1);
+    }
+
+    .icon-btn.muted .badge-dot {
+      background: var(--md-danger);
+    }
+
+    /* Main Content Scrollable Area */
+    .main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 14px 18px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--md-surface-3) transparent;
+    }
+
+    .main-viewport::-webkit-scrollbar {
+      width: 5px;
+    }
+    .main-viewport::-webkit-scrollbar-thumb {
+      background: var(--md-surface-3);
+      border-radius: 99px;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlide 180ms ease-out;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Common M3 Components */
+    .m3-card {
+      background: var(--md-surface-1);
+      border: 1px solid var(--md-outline-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-elev-1);
+    }
+
+    .m3-card-tonal {
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .sim-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--md-on-secondary-container);
+    }
+
+    .sim-banner svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--md-secondary);
+    }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--md-text-muted);
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+
+    .m3-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-1);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--md-text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .m3-chip:hover {
+      background: var(--md-surface-2);
+      color: var(--md-text);
+    }
+
+    .m3-chip.selected {
+      background: var(--md-primary-container);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--md-on-primary-container);
+    }
+
+    .m3-chip.apex-chip.selected {
+      background: var(--md-apex-container);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--md-on-apex-container);
+    }
+
+    .btn-primary {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 14px;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform var(--transition-fast), filter var(--transition-fast), background var(--transition-fast);
+      box-shadow: 0 6px 18px rgba(74, 222, 128, 0.25);
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary.stop-mode {
+      background: var(--md-danger-container);
+      color: var(--md-on-danger-container);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      box-shadow: none;
+    }
+
+    .btn-tonal {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-2);
+      color: var(--md-text);
+      font-size: 13px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+    .btn-tonal:hover { background: var(--md-surface-3); }
+    .btn-tonal:active { transform: scale(0.97); }
+
+    .btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    /* ================= SCANNER VIEW ================= */
+    .viewfinder-card {
+      padding: 10px;
+      background: linear-gradient(180deg, #131b24 0%, #0e141b 100%);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .camera-stage {
+      position: relative;
+      height: 224px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #070b10;
+      border: 1px solid #223042;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .camera-feed-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.25;
+      transition: opacity 300ms ease, transform 600ms ease;
+    }
+
+    .camera-stage.running .camera-feed-svg {
+      opacity: 0.92;
+      transform: scale(1.02);
+    }
+
+    .reticle-box {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: border-color 240ms ease, box-shadow 240ms ease;
+      background: rgba(9, 13, 18, 0.28);
+      backdrop-filter: blur(1px);
+    }
+
+    .camera-stage.scanning .reticle-box {
+      border-color: var(--md-secondary);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .camera-stage.locked .reticle-box {
+      border: 2px solid var(--md-primary);
+      box-shadow: 0 0 26px rgba(74, 222, 128, 0.28);
+    }
+
+    .camera-stage.uncertain .reticle-box {
+      border: 2px solid var(--md-apex);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.25);
+    }
+
+    .corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: currentColor;
+      border-style: solid;
+    }
+    .corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+    .corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+    .corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+    .corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+    .scan-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--md-secondary), transparent);
+      box-shadow: 0 0 10px var(--md-secondary);
+      opacity: 0;
+      top: 12%;
+    }
+
+    .camera-stage.scanning .scan-line {
+      opacity: 1;
+      animation: scanSweep 1.3s ease-in-out infinite;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 10%; }
+      50% { top: 88%; }
+      100% { top: 10%; }
+    }
+
+    .cam-hud-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(9, 13, 18, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: 11px;
+      font-weight: 650;
+      backdrop-filter: blur(4px);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--md-text-dim);
+    }
+    .pulse-dot.live {
+      background: var(--md-primary);
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+      animation: pingDot 1.4s infinite;
+    }
+    .pulse-dot.warn {
+      background: var(--md-apex);
+    }
+    .pulse-dot.scan {
+      background: var(--md-secondary);
+      animation: pingDot 1s infinite;
+    }
+
+    @keyframes pingDot {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    .cam-hud-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .confidence-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(9, 13, 18, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .conf-track {
+      width: 44px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--md-surface-3);
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--md-primary);
+      transition: width 320ms ease, background 240ms ease;
+    }
+
+    .scanner-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* Tactical Scanner Result Cards */
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .map-badge-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .map-badge-title h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--md-surface-3);
+      color: var(--md-secondary);
+      width: fit-content;
+    }
+
+    .uncertain-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--md-apex-container);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--md-on-apex-container);
+      font-size: 12px;
+    }
+    .uncertain-alert.visible { display: flex; }
+
+    .tactical-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tac-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline-soft);
+    }
+
+    .tac-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tac-icon.green { background: var(--md-primary-container); color: var(--md-primary); }
+    .tac-icon.red { background: var(--md-danger-container); color: var(--md-danger); }
+    .tac-icon.amber { background: var(--md-apex-container); color: var(--md-apex); }
+    .tac-icon.blue { background: var(--md-secondary-container); color: var(--md-secondary); }
+
+    .tac-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tac-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--md-text-muted);
+    }
+
+    .tac-value {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--md-text);
+    }
+
+    .quick-jumps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ================= INTERACTIVE MAP VIEW ================= */
+    .mode-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--md-surface-1);
+      border: 1px solid var(--md-outline);
+    }
+
+    .seg-btn {
+      height: 34px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--md-text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .seg-btn.active {
+      background: var(--md-surface-3);
+      color: var(--md-text);
+      box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.35);
+    }
+
+    .map-canvas-shell {
+      position: relative;
+      height: 315px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0a1118;
+      border: 1px solid var(--md-outline);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .map-svg-wrap {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      transform-origin: center center;
+    }
+    .map-svg-wrap:active { cursor: grabbing; }
+
+    .map-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--md-outline);
+      background: rgba(14, 20, 27, 0.9);
+      color: var(--md-text);
+      font-size: 16px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn:hover { background: var(--md-surface-3); }
+
+    .poi-marker {
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+    .poi-marker:hover {
+      filter: brightness(1.2);
+    }
+
+    .poi-detail-card {
+      background: var(--md-surface-1);
+      border: 1px solid var(--md-outline);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .poi-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stat-tag {
+      font-size: 11px;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline-soft);
+      color: var(--md-text-muted);
+    }
+    .stat-tag.high { color: var(--md-danger); border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.08); }
+    .stat-tag.mid { color: var(--md-apex); border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+    .stat-tag.safe { color: var(--md-primary); border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.08); }
+
+    /* ================= ARSENAL / META VIEW ================= */
+    .apex-spotlight {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(20, 28, 38, 0.95) 65%);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .apex-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--md-apex);
+      color: var(--md-on-apex);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .weapon-card {
+      background: var(--md-surface-1);
+      border: 1px solid var(--md-outline-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .weapon-card:hover {
+      border-color: var(--md-outline);
+      background: var(--md-surface-2);
+    }
+    .weapon-card:active { transform: scale(0.99); }
+
+    .weapon-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tier-badge {
+      padding: 4px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+    }
+    .tier-splus { background: var(--md-primary-container); color: var(--md-primary); border: 1px solid rgba(74, 222, 128, 0.4); }
+    .tier-s { background: var(--md-secondary-container); color: var(--md-secondary); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .tier-a { background: var(--md-surface-3); color: var(--md-text-muted); }
+
+    .apex-attachment-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
+
+    .apex-att-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .apex-att-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--md-apex);
+    }
+
+    .apex-att-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--md-text);
+    }
+
+    .apex-att-bonus {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--md-primary);
+      white-space: nowrap;
+    }
+
+    .mini-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--md-text-muted);
+    }
+
+    .mini-track {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--md-surface-3);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--md-secondary);
+    }
+
+    /* ================= BOTTOM NAVIGATION BAR (M3) ================= */
+    .bottom-nav {
+      height: 74px;
+      padding: 6px 12px 12px;
+      background: var(--md-surface-1);
+      border-top: 1px solid var(--md-outline-soft);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 6;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--md-text-muted);
+      padding: 0;
+    }
+
+    .nav-pill {
+      width: 60px;
+      height: 30px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .nav-item:active .nav-pill { transform: scale(0.92); }
+
+    .nav-item.active .nav-pill {
+      background: var(--md-primary-container);
+      color: var(--md-primary);
+    }
+
+    .nav-label {
+      font-size: 11.5px;
+      font-weight: 650;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-item.active .nav-label {
+      color: var(--md-text);
+      font-weight: 750;
+    }
+
+    /* ================= BOTTOM SHEETS (One-handed Modals) ================= */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 11, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 20;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+      animation: fadeBg 180ms ease;
+    }
+
+    @keyframes fadeBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-height: 88%;
+      background: var(--md-surface-1);
+      border-top: 1px solid var(--md-outline);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.65);
+      animation: slideUp var(--transition-sheet);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(44px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--md-surface-bright);
+      margin: 0 auto 2px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Map Selection Grid in Correction Sheet */
+    .map-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .map-option-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-2);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all var(--transition-fast);
+    }
+
+    .map-option-btn:hover { background: var(--md-surface-3); }
+    .map-option-btn.selected {
+      background: var(--md-primary-container);
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    .map-option-name { font-size: 13px; font-weight: 700; }
+    .map-option-sub { font-size: 11px; color: var(--md-text-muted); }
+
+    /* Audio Sheet */
+    .audio-cue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cue-btn {
+      padding: 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--md-outline);
+      background: var(--md-surface-2);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all var(--transition-fast);
+    }
+    .cue-btn:hover { background: var(--md-surface-3); border-color: var(--md-secondary); }
+    .cue-btn:active { transform: scale(0.97); }
+    .cue-btn.playing {
+      border-color: var(--md-primary);
+      background: var(--md-primary-container);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline-soft);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--md-primary);
+      cursor: pointer;
+    }
+
+    /* Stats & Share Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-k { font-size: 11px; color: var(--md-text-muted); font-weight: 600; }
+    .stat-v { font-size: 20px; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.02em; }
+
+    /* Screenshot Share Card Preview */
+    .share-card-preview {
+      position: relative;
+      border-radius: 20px;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(74, 222, 128, 0.18), transparent 45%),
+        radial-gradient(circle at 10% 95%, rgba(56, 189, 248, 0.16), transparent 50%),
+        linear-gradient(160deg, #121a24 0%, #090d13 100%);
+      border: 1px solid rgba(74, 222, 128, 0.38);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .share-card-watermark {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--md-apex);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .share-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .share-metric {
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .share-metric .lbl { font-size: 10px; color: var(--md-text-muted); }
+    .share-metric .val { font-size: 16px; font-weight: 800; font-family: var(--font-mono); margin-top: 2px; }
+
+    /* Attachment List inside Build Detail Sheet */
+    .att-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .att-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--md-surface-2);
+      border: 1px solid var(--md-outline-soft);
+      font-size: 12.5px;
+    }
+
+    .att-row.is-apex {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .att-slot { font-size: 11px; color: var(--md-text-muted); font-weight: 600; }
+    .att-val { font-weight: 700; text-align: right; }
+
+    /* Snackbar / Toast */
+    .snackbar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 86px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: #1e293b;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--md-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-elev-2);
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .snackbar.show {
+      display: flex;
+      animation: fadeSlide 180ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="prototype-stage">
+    <div class="spike-ribbon">
+      <span class="spike-pill">● Design-Spike</span>
+      <span><strong>ZonePulse</strong> · Einhändiger M3-Prototyp · Werbefrei · Simulierte Vorschau</span>
+    </div>
+
+    <div class="phone-frame" id="appFrame">
+      <!-- Simulated Android Status Bar -->
+      <div class="status-bar">
+        <span>23:04</span>
+        <div class="status-icons">
+          <span>5G</span>
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="6" width="2.5" height="4" rx="0.6"/>
+            <rect x="3.8" y="4" width="2.5" height="6" rx="0.6"/>
+            <rect x="7.6" y="2" width="2.5" height="8" rx="0.6"/>
+            <rect x="11.4" y="0" width="2.5" height="10" rx="0.6"/>
+          </svg>
+          <span>89%</span>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="top-app-bar">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#4ade80" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="12" cy="12" r="4" stroke="#38bdf8" stroke-width="2"/>
+              <circle cx="12" cy="12" r="1.6" fill="#4ade80"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">
+              ZonePulse
+              <span class="preview-tag">Vorschau</span>
+            </div>
+            <div class="brand-sub">
+              <span class="adfree-dot"></span>
+              100% werbefrei · Companion
+            </div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="btnOpenAudio" title="Taktische Audiohinweise" aria-label="Taktische Audiohinweise">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span class="badge-dot" id="audioBadgeDot"></span>
+          </button>
+
+          <button class="icon-btn" id="btnOpenStats" title="Persönliche Statistik (Demo)" aria-label="Persönliche Statistik">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main class="main-viewport" id="mainViewport">
+
+        <!-- ==================== 1. SCANNER VIEW ==================== -->
+        <section class="view-panel active" id="view-scanner" aria-label="Minimap Scanner">
+          <div class="sim-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <div>
+              <strong>Simulierte Vorschau:</strong> Kamera-Feed &amp; KI-Minimap-Erkennung sind in diesem Design-Spike nachgestellt. Keine echte Kamera- oder API-Verbindung.
+            </div>
+          </div>
+
+          <div class="viewfinder-card">
+            <div class="camera-stage" id="cameraStage">
+              <div class="camera-grid-bg"></div>
+              <svg class="camera-feed-svg" id="cameraFeedSvg" viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice"></svg>
+
+              <div class="cam-hud-top">
+                <div class="hud-pill" id="scannerStatusPill">
+                  <span class="pulse-dot" id="scannerDot"></span>
+                  <span id="scannerStatusText">Kamera bereit</span>
+                </div>
+                <div class="hud-pill" id="scannerModePill">Auto-Scan</div>
+              </div>
+
+              <div class="reticle-box" id="reticleBox">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <div class="scan-line"></div>
+                <span id="reticleLabel" style="font-size:11px;font-weight:700;color:var(--md-text-muted);text-align:center;padding:0 10px;">
+                  Minimap ins Feld halten
+                </span>
+              </div>
+
+              <div class="cam-hud-bottom">
+                <div class="confidence-bar-wrap">
+                  <span>Konfidenz</span>
+                  <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+                  <span id="confPercent">--%</span>
+                </div>
+                <button class="btn-tonal btn-sm" id="btnSimulateUncertain" style="height:28px;font-size:11px;padding:0 10px;background:rgba(14,20,27,0.85);">
+                  Test-Feed wechseln
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Feed Scenario Chips -->
+            <div class="chip-scroll" id="simScenarioChips" aria-label="Simulierte Kamera-Eingaben">
+              <button class="m3-chip selected" data-scenario="rebirth">Feed: Rebirth Island</button>
+              <button class="m3-chip" data-scenario="verdansk">Feed: Verdansk (BR)</button>
+              <button class="m3-chip" data-scenario="uncertain">Feed: Unsicher (61%)</button>
+              <button class="m3-chip" data-scenario="dmz">Feed: Al Mazrah (DMZ)</button>
+            </div>
+
+            <!-- One-Handed Primary Controls: NO separate scan button! -->
+            <div class="scanner-actions-row">
+              <button class="btn-primary" id="btnToggleCamera">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span id="btnCameraLabel">Kamera starten</span>
+              </button>
+              <button class="btn-tonal" id="btnOpenCorrectMap" title="Karte manuell korrigieren">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                Korrigieren
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant Concise Tactical Feedback -->
+          <div class="m3-card" id="scannerResultCard">
+            <div class="result-header">
+              <div class="map-badge-title">
+                <span class="mode-pill" id="resModePill">Resurgence · Auto-Erkennung</span>
+                <h2 id="resMapName">Rebirth Island</h2>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10.5px;color:var(--md-text-muted);font-weight:700;">ZONE / TIMER</div>
+                <div id="resZoneTimer" style="font-family:var(--font-mono);font-size:15px;font-weight:800;color:var(--md-primary);">
+                  Phase 3 · 01:18
+                </div>
+              </div>
+            </div>
+
+            <div class="uncertain-alert" id="uncertainAlert">
+              <div>
+                <strong>Unsichere Erkennung (61%)</strong> — bitte Karte kurz manuell bestätigen.
+              </div>
+              <button class="btn-tonal btn-sm" id="btnAlertCorrect" style="border-color:rgba(251,191,36,0.5);color:var(--md-apex);flex-shrink:0;">
+                Wählen
+              </button>
+            </div>
+
+            <div class="tactical-grid">
+              <div class="tac-item">
+                <div class="tac-icon green">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                  </svg>
+                </div>
+                <div class="tac-body">
+                  <span class="tac-label">Position &amp; Rotation</span>
+                  <span class="tac-value" id="resRotation">Sektor E4 · Süd-Rotation über Harbor-Deckung empfohlen</span>
+                </div>
+              </div>
+
+              <div class="tac-item">
+                <div class="tac-icon red">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+                <div class="tac-body">
+                  <span class="tac-label">Bedrohung &amp; Hotspots</span>
+                  <span class="tac-value" id="resThreat">Control Center &amp; Prison-Dach stark umkämpft (Hoher Push)</span>
+                </div>
+              </div>
+
+              <div class="tac-item">
+                <div class="tac-icon amber">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </div>
+                <div class="tac-body">
+                  <span class="tac-label">Taktik- &amp; Loadout-Hinweis</span>
+                  <span class="tac-value" id="resTip">Nahkampf-Fokus · SMG mit Apex-Taktikgriff &amp; Smoke einpacken</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-jumps">
+              <button class="btn-tonal btn-sm" id="btnJumpToMap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                </svg>
+                Auf Karte öffnen
+              </button>
+              <button class="btn-tonal btn-sm" id="btnJumpToMeta">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+                Passendes Meta-Build
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. INTERACTIVE MAP VIEW ==================== -->
+        <section class="view-panel" id="view-map" aria-label="Interaktive Karte">
+          <div class="mode-segmented" id="mapModeSegmented">
+            <button class="seg-btn" data-mode="br">Battle Royale</button>
+            <button class="seg-btn active" data-mode="resurgence">Resurgence</button>
+            <button class="seg-btn" data-mode="dmz">DMZ</button>
+          </div>
+
+          <div class="chip-scroll" id="mapListChips"></div>
+
+          <div class="map-canvas-shell" id="mapCanvasShell">
+            <div class="map-overlay-top">
+              <div class="hud-pill" id="mapCanvasTitle">Rebirth Island · Resurgence</div>
+              <div class="hud-pill" style="color:var(--md-primary);border-color:rgba(74,222,128,0.35);" id="mapPoiCount">6 POIs</div>
+            </div>
+
+            <div class="map-svg-wrap" id="mapSvgWrap">
+              <svg id="interactiveMapSvg" width="100%" height="100%" viewBox="0 0 400 320"></svg>
+            </div>
+
+            <div class="map-zoom-controls">
+              <button class="zoom-btn" id="btnZoomIn" aria-label="Hineinzoomen">+</button>
+              <button class="zoom-btn" id="btnZoomOut" aria-label="Herauszoomen">−</button>
+              <button class="zoom-btn" id="btnZoomReset" aria-label="Ansicht zurücksetzen" style="font-size:12px;">⟲</button>
+            </div>
+          </div>
+
+          <!-- Layer Filters -->
+          <div class="chip-scroll" id="mapLayerChips">
+            <button class="m3-chip selected" data-layer="all">Alle Marker</button>
+            <button class="m3-chip" data-layer="hot">Hot-Drops</button>
+            <button class="m3-chip" data-layer="buy">Buy Stations</button>
+            <button class="m3-chip" data-layer="bunker">Bunker / Keycards</button>
+            <button class="m3-chip" data-layer="extract">Heli / Exfil / Aufträge</button>
+          </div>
+
+          <!-- Selected POI Card -->
+          <div class="poi-detail-card" id="poiDetailCard">
+            <div class="section-row">
+              <div>
+                <div class="section-title" style="font-size:10.5px;">Ausgewählter POI</div>
+                <div id="poiName" style="font-size:16px;font-weight:750;margin-top:2px;">Control Center</div>
+              </div>
+              <button class="btn-tonal btn-sm" id="btnPingPoi">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                Ping-Ton
+              </button>
+            </div>
+            <div class="poi-meta-row" id="poiTagsRow"></div>
+            <div id="poiDesc" style="font-size:12.5px;color:var(--md-text-muted);line-height:1.4;">
+              Zentraler Hotspot mit schnellem Cash-Fokus. Hoher Druck aus Richtung Prison und Living Quarters.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. META / ARSENAL VIEW ==================== -->
+        <section class="view-panel" id="view-arsenal" aria-label="Meta und Arsenal">
+          <div class="apex-spotlight">
+            <div>
+              <span class="apex-badge">★ Neu · Apex-Aufsätze</span>
+              <div style="font-size:13.5px;font-weight:750;margin-top:5px;">Apex-Tuning im Arsenal aktiv</div>
+              <div style="font-size:11.5px;color:var(--md-text-muted);margin-top:2px;">
+                Priorisierte Meta-Builds mit hervorgehobenen Apex-Slots (Demo-Daten).
+              </div>
+            </div>
+            <button class="btn-tonal btn-sm" id="btnFilterApexOnly" style="border-color:rgba(251,191,36,0.45);color:var(--md-apex);flex-shrink:0;">
+              Apex-Fokus
+            </button>
+          </div>
+
+          <div class="chip-scroll" id="arsenalFilterChips">
+            <button class="m3-chip selected" data-filter="all">Alle Meta-Builds</button>
+            <button class="m3-chip" data-filter="S+">Meta S+</button>
+            <button class="m3-chip" data-filter="SMG">Kurzdistanz (SMG)</button>
+            <button class="m3-chip" data-filter="AR">Langdistanz (AR)</button>
+            <button class="m3-chip" data-filter="Sniper">Sniper</button>
+            <button class="m3-chip apex-chip" data-filter="apex">Nur Apex-Fokus</button>
+          </div>
+
+          <div id="weaponListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar (3 Main Tabs Only) -->
+      <nav class="bottom-nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-tab="scanner">
+          <div class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <span class="nav-label">Scanner</span>
+        </button>
+
+        <button class="nav-item" data-tab="map">
+          <div class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+              <line x1="8" y1="2" x2="8" y2="18"></line>
+              <line x1="16" y1="6" x2="16" y2="22"></line>
+            </svg>
+          </div>
+          <span class="nav-label">Karte</span>
+        </button>
+
+        <button class="nav-item" data-tab="arsenal">
+          <div class="nav-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+          </div>
+          <span class="nav-label">Arsenal</span>
+        </button>
+      </nav>
+
+      <!-- Snackbar -->
+      <div class="snackbar" id="snackbar">
+        <span id="snackbarMsg"></span>
+        <span style="color:var(--md-primary);font-size:11px;font-weight:750;">OK</span>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: MANUELLE KARTEN-KORREKTUR ==================== -->
+      <div class="sheet-backdrop" id="sheetCorrection">
+        <div class="bottom-sheet" role="dialog" aria-label="Karte manuell korrigieren">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Karte manuell korrigieren</h3>
+            <button class="close-btn" data-close="sheetCorrection" aria-label="Schließen">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--md-text-muted);">
+            Wähle Modus und Karte, falls die Minimap-Erkennung unsicher war. Scanner &amp; Karte synchronisieren sich sofort.
+          </div>
+          <div class="mode-segmented" id="corrModeSeg">
+            <button class="seg-btn" data-mode="br">Battle Royale</button>
+            <button class="seg-btn active" data-mode="resurgence">Resurgence</button>
+            <button class="seg-btn" data-mode="dmz">DMZ</button>
+          </div>
+          <div class="map-select-grid" id="corrMapGrid"></div>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: TAKTISCHE AUDIOHINWEISE ==================== -->
+      <div class="sheet-backdrop" id="sheetAudio">
+        <div class="bottom-sheet" role="dialog" aria-label="Taktische Audiohinweise">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 class="sheet-title">Taktische Audiohinweise</h3>
+            <button class="close-btn" data-close="sheetAudio" aria-label="Schließen">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--md-text-muted);line-height:1.4;">
+            Kurze, lokal per Web Audio synthetisierte Taktik-Signale (keine Spiel-Audiodateien kopiert).
+          </div>
+
+          <div class="volume-row">
+            <button class="btn-tonal btn-sm" id="btnMuteToggle" style="min-width:92px;">
+              🔊 Aktiv
+            </button>
+            <input type="range" id="audioVolumeSlider" min="0" max="100" value="65" aria-label="Lautstärke" />
+            <span id="audioVolumeLabel" style="font-family:var(--font-mono);font-size:12px;width:36px;text-align:right;">65%</span>
+          </div>
+
+          <div class="section-title" style="font-size:11px;margin-top:2px;">Signale vorhören</div>
+          <div class="audio-cue-grid">
+            <button class="cue-btn" data-cue="lock">
+              <span style="font-size:12.5px;font-weight:750;color:var(--md-primary);">● Scanner-Lock</span>
+              <span style="font-size:11px;color:var(--md-text-muted);">Präziser Dual-Chirp bei Kartenerkennung</span>
+            </button>
+            <button class="cue-btn" data-cue="zone">
+              <span style="font-size:12.5px;font-weight:750;color:var(--md-secondary);">◎ Zone-Shift</span>
+              <span style="font-size:11px;color:var(--md-text-muted);">Tiefer Taktik-Impuls vor Gas-Bewegung</span>
+            </button>
+            <button class="cue-btn" data-cue="threat">
+              <span style="font-size:12.5px;font-weight:750;color:var(--md-danger);">▲ Hot-Drop / Ping</span>
+              <span style="font-size:11px;color:var(--md-text-muted);">Doppelter Radar-Warnimpuls</span>
+            </button>
+            <button class="cue-btn" data-cue="apex">
+              <span style="font-size:12.5px;font-weight:750;color:var(--md-apex);">★ Apex-Hinweis</span>
+              <span style="font-size:11px;color:var(--md-text-muted);">Mechanischer Klick + Loadout-Signal</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: PERSÖNLICHE STATISTIK (DEMO) ==================== -->
+      <div class="sheet-backdrop" id="sheetStats">
+        <div class="bottom-sheet" role="dialog" aria-label="Persönliche Statistik">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h3 class="sheet-title">Persönliche Statistik</h3>
+              <span class="preview-tag">Demo</span>
+            </div>
+            <button class="close-btn" data-close="sheetStats" aria-label="Schließen">✕</button>
+          </div>
+
+          <div class="sim-banner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div>
+              <strong>Nur Beispielwerte:</strong> Keine Accounts, kein Login, keine Live-API. „Stats laden“ simuliert lokalen Screenshot-/OCR-Import.
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="btn-primary" id="btnLoadDemoStats" style="height:42px;font-size:13px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Stats laden
+            </button>
+            <button class="btn-tonal" id="btnGenerateShareCard" style="height:42px;font-size:13px;border-color:rgba(74,222,128,0.4);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              Share-Card
+            </button>
+          </div>
+
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-tile">
+              <span class="stat-k">K/D-Verhältnis (Demo)</span>
+              <span class="stat-v" id="stKd" style="color:var(--md-primary);">1.84</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-k">Siegquote (Demo)</span>
+              <span class="stat-v" id="stWin">18.5%</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-k">Ø Schaden / Match</span>
+              <span class="stat-v" id="stDmg" style="color:var(--md-secondary);">2,940</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-k">Top-Waffe (Demo)</span>
+              <span class="stat-v" id="stWeapon" style="font-size:14px;padding-top:4px;">Striker-9 Apex</span>
+            </div>
+          </div>
+
+          <!-- Demo Screenshot / Share Card -->
+          <div class="section-row" style="margin-top:2px;">
+            <span class="section-title" style="font-size:11px;">Screenshot-Statistik-Karte (Vorschau)</span>
+            <span id="shareProfileTag" style="font-size:11px;color:var(--md-text-muted);font-family:var(--font-mono);">OCR-Snapshot #1</span>
+          </div>
+
+          <div class="share-card-preview" id="shareCardPreview">
+            <span class="share-card-watermark">DEMO-DATEN · VORSCHAU</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;border-radius:11px;background:var(--md-primary-container);border:1px solid rgba(74,222,128,0.45);display:grid;place-items:center;font-weight:800;color:var(--md-primary);font-size:13px;">
+                ZP
+              </div>
+              <div>
+                <div style="font-size:14px;font-weight:800;" id="scOperator">DEMO_OPERATOR_01</div>
+                <div style="font-size:11px;color:var(--md-text-muted);" id="scSubtitle">Resurgence · Rebirth Island · Letzte 20 Runden</div>
+              </div>
+            </div>
+
+            <div class="share-card-grid">
+              <div class="share-metric">
+                <div class="lbl">K/D</div>
+                <div class="val" id="scKd" style="color:var(--md-primary);">1.84</div>
+              </div>
+              <div class="share-metric">
+                <div class="lbl">Siege</div>
+                <div class="val" id="scWins">18.5%</div>
+              </div>
+              <div class="share-metric">
+                <div class="lbl">Ø DMG</div>
+                <div class="val" id="scDmg" style="color:var(--md-secondary);">2.94k</div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;">
+              <span style="color:var(--md-apex);font-weight:700;" id="scWeapon">★ Striker-9 · Apex-Kompensator</span>
+              <span style="color:var(--md-text-dim);font-family:var(--font-mono);">ZonePulse · Ad-Free</span>
+            </div>
+          </div>
+
+          <button class="btn-tonal" id="btnShareScreenshot" style="width:100%;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            Statistik-Karte teilen / exportieren (Demo)
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: BUILD & APEX DETAILS ==================== -->
+      <div class="sheet-backdrop" id="sheetBuild">
+        <div class="bottom-sheet" role="dialog" aria-label="Build Details">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div>
+              <span class="tier-badge tier-splus" id="bdTier">S+</span>
+              <h3 class="sheet-title" id="bdName" style="margin-top:6px;">Striker-9 (CQB)</h3>
+            </div>
+            <button class="close-btn" data-close="sheetBuild" aria-label="Schließen">✕</button>
+          </div>
+          <div id="bdRole" style="font-size:12.5px;color:var(--md-text-muted);"></div>
+
+          <!-- Prominent Apex Highlight inside Detail Sheet -->
+          <div class="apex-attachment-box" style="padding:12px;">
+            <div class="apex-att-left">
+              <span class="apex-att-kicker">★ Empfohlener Apex-Aufsatz</span>
+              <span class="apex-att-name" id="bdApexName">Apex-Taktikgriff MK II</span>
+              <span id="bdApexEffect" style="font-size:11.5px;color:var(--md-text-muted);margin-top:2px;"></span>
+            </div>
+            <span class="apex-att-bonus" id="bdApexDelta">+18% Handling</span>
+          </div>
+
+          <div class="section-title" style="font-size:11px;">Vollständiges Loadout (5 Slots)</div>
+          <div class="att-list" id="bdAttachments"></div>
+
+          <button class="btn-primary" id="btnCopyBuild" style="width:100%;height:44px;">
+            Build-Code kopieren (Vorschau)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= DATA MODEL (All BR, Resurgence & DMZ Maps + Meta Builds + Demo Stats) ================= */
+      const MODE_LABELS = {
+        br: 'Battle Royale',
+        resurgence: 'Resurgence',
+        dmz: 'DMZ'
+      };
+
+      const MAPS_DATA = {
+        br: [
+          {
+            id: 'verdansk',
+            name: 'Verdansk',
+            mode: 'br',
+            zonePhase: 'Phase 4 · 01:42',
+            rotation: 'Sektor D5 · Südwest-Rotation über Hospital-Rand mit Rauchgranaten',
+            threat: 'Superstore & Stadium stark besetzt · Scharfschützen auf Dächern',
+            tip: 'Langdistanz-AR + schnelle SMG für Häuserkämpfe wählen',
+            terrainColor: '#162822',
+            waterPath: 'M 0 215 Q 150 185 260 225 T 400 205 L 400 232 Q 250 250 150 212 T 0 242 Z',
+            landPath: 'M 25 25 L 375 20 L 385 295 L 20 300 Z',
+            pois: [
+              { id: 'superstore', name: 'Superstore', x: 145, y: 120, type: 'hot', risk: 'Hoch', loot: 'Tier S Cash', desc: 'Schneller Loadout-Drop durch dichte Kisten. Mehrere Ausgänge Richtung Storage Town.' },
+              { id: 'hospital', name: 'Hospital', x: 205, y: 185, type: 'buy', risk: 'Mittel', loot: 'Tier A Taktik', desc: 'Zentrale Buy Station im Innenhof; Dach bietet guten Überblick über den Kanal.' },
+              { id: 'stadium', name: 'Stadium', x: 265, y: 115, type: 'hot', risk: 'Hoch', loot: 'Tier A+', desc: 'Stark umkämpft in Mid-Game-Kreisen. Aufzüge nur mit Teamabsicherung nutzen.' },
+              { id: 'bunker11', name: 'Bunker 11 (Nord)', x: 185, y: 48, type: 'bunker', risk: 'Mittel', loot: 'Geheim / Spezial', desc: 'Hochwertiger Spezial-Loot nach Code-Freischaltung; frühe Rotation nötig.' },
+              { id: 'airport', name: 'Airport Hangar', x: 88, y: 78, type: 'extract', risk: 'Mittel', loot: 'Fahrzeuge / Heli', desc: 'Schnelle Fahrzeugrotation entlang der Startbahn, wenig Deckung im Offenen.' }
+            ]
+          },
+          {
+            id: 'urzikstan',
+            name: 'Urzikstan',
+            mode: 'br',
+            zonePhase: 'Phase 3 · 02:05',
+            rotation: 'Sektor G3 · Entlang der Bahnlinie nach Old Town ausweichen',
+            threat: 'Popov Power & Orlov Military Base unter hohem Squad-Druck',
+            tip: 'Seilrutschen für Dach-Flanks nutzen; Apex-Mündung reduziert Vertikal-Rückstoß',
+            terrainColor: '#222116',
+            waterPath: 'M 40 320 Q 110 210 190 190 T 360 110 L 385 125 Q 210 215 135 235 T 70 320 Z',
+            landPath: 'M 15 18 L 385 18 L 385 302 L 15 302 Z',
+            pois: [
+              { id: 'popov', name: 'Popov Power', x: 210, y: 90, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Hohe Vertikalität über Kühltürme. Ideal für aggressive frühe Gefechte.' },
+              { id: 'oldtown', name: 'Old Town', x: 175, y: 175, type: 'buy', risk: 'Hoch', loot: 'Tier A+', desc: 'Verwinkelte Gassen und zentrale Buy Station. SMG + Apex-Griff empfohlen.' },
+              { id: 'lowtown', name: 'Low Town', x: 115, y: 245, type: 'extract', risk: 'Niedrig', loot: 'Boote & Verträge', desc: 'Ruhiger Einstieg über Wasserwege mit guter Rotationsanbindung.' },
+              { id: 'seaport', name: 'Seaport District', x: 300, y: 235, type: 'bunker', risk: 'Mittel', loot: 'Tier A', desc: 'Container-Deckung und verstecktes Lager nahe der Hafenmauer.' }
+            ]
+          },
+          {
+            id: 'almazrah_br',
+            name: 'Al Mazrah (BR)',
+            mode: 'br',
+            zonePhase: 'Phase 2 · 02:30',
+            rotation: 'Sektor E6 · Über Akhdar-Kamm Höhe halten statt Tal-Straße',
+            threat: 'Al Mazrah City Hochhäuser mit Sniper-Overwatch',
+            tip: 'Rauch + mobile Deckung für offene Wüstenübergänge bereithalten',
+            terrainColor: '#292218',
+            waterPath: 'M 0 155 Q 140 165 210 140 T 400 175 L 400 198 Q 220 165 140 185 T 0 178 Z',
+            landPath: 'M 18 20 L 382 20 L 382 298 L 18 298 Z',
+            pois: [
+              { id: 'city', name: 'Al Mazrah City', x: 245, y: 80, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Hochhaus-Dächer dominieren das Nord-Viertel. Seilrutschen im Blick behalten.' },
+              { id: 'observatory', name: 'Zaya Observatory', x: 195, y: 175, type: 'hot', risk: 'Hoch', loot: 'Tier A+', desc: 'Höchster Punkt der Karte; ideal für Endzone-Positionierung.' },
+              { id: 'hydro', name: 'Hydroelectric', x: 130, y: 145, type: 'buy', risk: 'Mittel', loot: 'Tier A', desc: 'Gute Balance aus Buy Station, Wasserwegen und solider Deckung.' },
+              { id: 'airport_am', name: 'Al Malik Airport', x: 305, y: 255, type: 'extract', risk: 'Mittel', loot: 'Heli / Verträge', desc: 'Schnelle Aufträge im Terminal, offene Landebahn meiden.' }
+            ]
+          },
+          {
+            id: 'caldera',
+            name: 'Caldera',
+            mode: 'br',
+            zonePhase: 'Phase 3 · 01:55',
+            rotation: 'Sektor C4 · Peak umgehen, West-Flanke über Mines wählen',
+            threat: 'Peak & Capital mit starkem Höhenvorteil der Gegner',
+            tip: 'Thermalsicht oder klare Apex-Optik gegen dichte Vegetation nutzen',
+            terrainColor: '#192a1b',
+            waterPath: 'M 0 0 L 400 0 L 400 320 L 0 320 Z',
+            landPath: 'M 65 45 Q 205 18 335 55 Q 375 165 320 275 Q 190 302 72 260 Q 30 160 65 45 Z',
+            pois: [
+              { id: 'peak', name: 'Peak', x: 205, y: 145, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Zentraler Vulkangipfel mit direkter Gleitreichweite in fast jeden Sektor.' },
+              { id: 'airfield', name: 'Airfield', x: 105, y: 170, type: 'extract', risk: 'Mittel', loot: 'Flugzeuge / Cash', desc: 'Viele Hangars und Verträge für schnellen Start.' },
+              { id: 'capital', name: 'Capital', x: 210, y: 245, type: 'buy', risk: 'Hoch', loot: 'Tier A+', desc: 'Urbane Deckung und zuverlässige Buy Stations im Süden.' },
+              { id: 'arsenal_c', name: 'Arsenal', x: 120, y: 78, type: 'bunker', risk: 'Mittel', loot: 'Tier A', desc: 'Geschützte Hallen mit starkem Waffen-Loot im Nordwesten.' }
+            ]
+          }
+        ],
+        resurgence: [
+          {
+            id: 'rebirth',
+            name: 'Rebirth Island',
+            mode: 'resurgence',
+            zonePhase: 'Phase 3 · 01:18',
+            rotation: 'Sektor E4 · Süd-Rotation über Harbor-Deckung empfohlen',
+            threat: 'Control Center & Prison-Dach stark umkämpft (Hoher Push)',
+            tip: 'Nahkampf-Fokus · SMG mit Apex-Taktikgriff & Smoke einpacken',
+            terrainColor: '#1b262c',
+            waterPath: 'M 0 0 L 400 0 L 400 320 L 0 320 Z',
+            landPath: 'M 48 165 Q 75 78 195 68 Q 325 65 352 135 Q 355 215 268 242 Q 140 258 58 218 Z',
+            pois: [
+              { id: 'control', name: 'Control Center', x: 155, y: 148, type: 'hot', risk: 'Hoch', loot: 'Tier S Cash', desc: 'Zentraler Hotspot mit schnellem Cash-Fokus. Hoher Druck aus Prison & Living Quarters.' },
+              { id: 'prison', name: 'Prison Block', x: 238, y: 132, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Dachkontrolle entscheidet das Mid-Game. Auf Wiedereinstiegs-Flanken achten.' },
+              { id: 'harbor', name: 'Harbor', x: 195, y: 222, type: 'buy', risk: 'Mittel', loot: 'Buy & Deckung', desc: 'Zuverlässige Buy Station unterhalb von Prison; gute Rotationslinie nach Bio.' },
+              { id: 'bioweapons', name: 'Bioweapons', x: 298, y: 95, type: 'bunker', risk: 'Mittel', loot: 'Keycard / Spezial', desc: 'Keller-Duschen & Labor bieten Keycard-Loot und starke frühe Ausrüstung.' },
+              { id: 'headquarters', name: 'Headquarters', x: 102, y: 192, type: 'bunker', risk: 'Mittel', loot: 'Bunker-Tresor', desc: 'Turm + unterirdischer Bunker mit hochwertiger Loadout-Reserve.' },
+              { id: 'chemical', name: 'Chemical Eng.', x: 315, y: 168, type: 'extract', risk: 'Niedrig', loot: 'Verträge / Platten', desc: 'Ruhigere Ost-Flanke für schnelles Re-Gear nach Gulag/Respawn.' }
+            ]
+          },
+          {
+            id: 'fortunes_keep',
+            name: "Fortune's Keep",
+            mode: 'resurgence',
+            zonePhase: 'Phase 2 · 01:34',
+            rotation: 'Sektor F5 · Durch Tunnel unter Keep Richtung Winery rotieren',
+            threat: 'Keep-Innenhof & Town unter konstantem Third-Party-Risiko',
+            tip: 'Vertikale Sprungpunkte & Tunnel für schnelle Flanks nutzen',
+            terrainColor: '#25231b',
+            waterPath: 'M 0 0 L 400 0 L 400 320 L 0 320 Z',
+            landPath: 'M 55 110 Q 175 45 332 82 Q 355 190 295 262 Q 160 282 62 232 Z',
+            pois: [
+              { id: 'keep', name: 'Keep', x: 225, y: 105, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Festung mit vielen Balkonen und geheimen Tunnelzugängen.' },
+              { id: 'town', name: 'Town', x: 105, y: 175, type: 'buy', risk: 'Hoch', loot: 'Tier A+', desc: 'Dichte Häuserfronten am Wasser, ideal für SMG-Duos.' },
+              { id: 'winery', name: 'Winery', x: 285, y: 180, type: 'bunker', risk: 'Mittel', loot: 'Weinkeller-Tresor', desc: 'Unterirdischer Keller mit starkem Cash- und Spezial-Loot.' },
+              { id: 'groundzero', name: 'Ground Zero', x: 185, y: 205, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Krater-Areal mit viel offenem Kampf und schnellen Wiederbelebungen.' }
+            ]
+          },
+          {
+            id: 'vondel_res',
+            name: 'Vondel',
+            mode: 'resurgence',
+            zonePhase: 'Phase 3 · 01:26',
+            rotation: 'Sektor D4 · Kanalschwimmen + Rauch nutzen, Dächer meiden',
+            threat: 'Mall & University Dächer mit starker Long-Range-Präsenz',
+            tip: 'Unterwasser-Pistole oder schnelle SMG für Kanal-Rotationswege',
+            terrainColor: '#1a2520',
+            waterPath: 'M 25 90 L 375 90 L 375 112 L 25 112 Z M 180 25 L 205 25 L 205 295 L 180 295 Z',
+            landPath: 'M 22 25 L 378 25 L 378 295 L 22 295 Z',
+            pois: [
+              { id: 'mall', name: 'Market / Mall', x: 135, y: 155, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Zentrales Gebäude mit mehreren Ebenen und schnellem Shop-Zugang.' },
+              { id: 'castle', name: 'Castle', x: 90, y: 72, type: 'bunker', risk: 'Mittel', loot: 'Tier A+', desc: 'Wassergraben und massive Mauern schützen vor Überraschungs-Pushes.' },
+              { id: 'stadium_v', name: 'Stadium', x: 268, y: 222, type: 'buy', risk: 'Mittel', loot: 'Buy & Verträge', desc: 'Solide Buy Station auf dem Vorplatz, oft ruhiger als Mall.' },
+              { id: 'zoo', name: 'Zoo', x: 285, y: 75, type: 'extract', risk: 'Niedrig', loot: 'Tier A', desc: 'Guter Startpunkt für Squads zum ruhigen Platten- und Cash-Aufbau.' }
+            ]
+          },
+          {
+            id: 'ashika_res',
+            name: 'Ashika Island',
+            mode: 'resurgence',
+            zonePhase: 'Phase 2 · 01:40',
+            rotation: 'Sektor E5 · Über unterirdische Wasserwege nach Castle ausweichen',
+            threat: 'Tsuki Castle & Apartments extrem stark bespielt',
+            tip: 'Nebel-Sichtlinien beachten; Apex-Optik hilft bei Kontrasten',
+            terrainColor: '#1b2129',
+            waterPath: 'M 0 0 L 400 0 L 400 320 L 0 320 Z',
+            landPath: 'M 55 150 Q 125 58 235 66 Q 345 92 336 205 Q 245 275 110 245 Q 48 205 55 150 Z',
+            pois: [
+              { id: 'tsuki', name: 'Tsuki Castle', x: 198, y: 145, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Zentrales Plateau mit Untertunnelung für blitzschnelle Rotationen.' },
+              { id: 'town_center', name: 'Town Center', x: 108, y: 185, type: 'buy', risk: 'Mittel', loot: 'Buy & Cash', desc: 'Kompakte Gebäudezeilen und sichere Shop-Positionen.' },
+              { id: 'powerplant', name: 'Oganikku Farms', x: 120, y: 95, type: 'extract', risk: 'Niedrig', loot: 'Tier A', desc: 'Ruhigerer Nordwest-Drop mit schnellem Weg zum Castle.' },
+              { id: 'beachclub', name: 'Beach Club', x: 285, y: 218, type: 'bunker', risk: 'Mittel', loot: 'Untergrund-Loot', desc: 'Aquarium und Bunkerzugang im Südosten.' }
+            ]
+          },
+          {
+            id: 'area99',
+            name: 'Area 99',
+            mode: 'resurgence',
+            zonePhase: 'Phase 3 · 01:08',
+            rotation: 'Sektor D3 · Über Pod-Korridore rotieren, Reaktor-Mitte kurz meiden',
+            threat: 'Reactor & Nuketown-Testing mit sehr hoher TTK-Frequenz',
+            tip: 'Maximales Tempo: Sprint-to-Fire & Apex-Taktikgriff priorisieren',
+            terrainColor: '#2a2016',
+            waterPath: '',
+            landPath: 'M 32 32 L 368 32 L 368 288 L 32 288 Z',
+            pois: [
+              { id: 'reactor', name: 'Reactor', x: 200, y: 155, type: 'hot', risk: 'Hoch', loot: 'Tier S', desc: 'Herzstück der Karte – extrem schnelle Respawn-Gefechte aus allen Winkeln.' },
+              { id: 'pods', name: 'Pods', x: 112, y: 105, type: 'buy', risk: 'Mittel', loot: 'Tier A', desc: 'Wohnmodule mit engen Gängen und schneller Buy Station.' },
+              { id: 'testsite', name: 'Test Site', x: 292, y: 112, type: 'hot', risk: 'Hoch', loot: 'Tier A+', desc: 'Klassisches Nuketown-Layout mit extrem hohem Duell-Tempo.' },
+              { id: 'bunker_a99', name: 'Loading Bay', x: 215, y: 245, type: 'bunker', risk: 'Mittel', loot: 'Spezial-Kisten', desc: 'Schwere Tore und gute Deckung für Endzone-Vorbereitung.' }
+            ]
+          }
+        ],
+        dmz: [
+          {
+            id: 'almazrah_dmz',
+            name: 'Al Mazrah (DMZ)',
+            mode: 'dmz',
+            zonePhase: 'Strahlung · 09:40 bis Gas',
+            rotation: 'Sektor F4 · Über Zaya-Nord zur nächsten Geisel-/Exfil-Route',
+            threat: 'Tier-3 Bots in Akhdar & Squad-Hunter rund um High-Value-Exfils',
+            tip: 'Schallgedämpfte AR + Dead Drop für Cooldown-Reduktion ansteuern',
+            terrainColor: '#262016',
+            waterPath: 'M 0 155 Q 140 165 210 140 T 400 175 L 400 198 Q 220 165 140 185 T 0 178 Z',
+            landPath: 'M 18 20 L 382 20 L 382 298 L 18 298 Z',
+            pois: [
+              { id: 'deaddrop_city', name: 'Dead Drop · City', x: 242, y: 88, type: 'bunker', risk: 'Mittel', loot: 'Dead Drop / Mission', desc: 'Müllcontainer hinter dem Postgebäude für schnellen Insured-Slot-Cooldown.' },
+              { id: 'exfil_west', name: 'Exfil · Quarry West', x: 75, y: 125, type: 'extract', risk: 'Mittel', loot: 'Exfil-Punkt', desc: 'Gute Übersicht vor Rauch-Aktivierung; Sniper-Felsen im Osten prüfen.' },
+              { id: 'chemist', name: 'Strahlungszone', x: 185, y: 195, type: 'hot', risk: 'Hoch', loot: 'M13B / Gasmaske', desc: 'Schwere Bots & Gas – mindestens 2 Gasmasken vor Einstieg sichern.' },
+              { id: 'buy_dmz', name: 'Buy · Sawah', x: 120, y: 255, type: 'buy', risk: 'Niedrig', loot: 'Platten / Selbst-Revive', desc: 'Sicherer Nachschub im Süden vor finalem Exfil.' }
+            ]
+          },
+          {
+            id: 'ashika_dmz',
+            name: 'Ashika Island (DMZ)',
+            mode: 'dmz',
+            zonePhase: 'Strahlung · 07:15 bis Gas',
+            rotation: 'Sektor D4 · Untergrund-Tunnel für Stealth-Exfil nutzen',
+            threat: 'Sehr frühe PvP-Spawns am Strand · Ashika-Boss im Castle',
+            tip: 'Stealth-Weste + unterdrückte SMG gegen frühe Spawn-Rushes',
+            terrainColor: '#1a2028',
+            waterPath: 'M 0 0 L 400 0 L 400 320 L 0 320 Z',
+            landPath: 'M 55 150 Q 125 58 235 66 Q 345 92 336 205 Q 245 275 110 245 Q 48 205 55 150 Z',
+            pois: [
+              { id: 'castle_dmz', name: 'Tsuki Bombmaker', x: 200, y: 145, type: 'hot', risk: 'Hoch', loot: 'Waffenkoffer', desc: 'Stark vermint mit Selbstschussanlagen; DDoS-Feldaufrüstung hilfreich.' },
+              { id: 'waterways', name: 'Waterways Dead Drop', x: 195, y: 205, type: 'bunker', risk: 'Mittel', loot: 'Dead Drop', desc: 'Unterirdischer Tunnel-Zugang mit U-Boot-Dock und Juggernaut-Patrouille.' },
+              { id: 'exfil_ashika', name: 'Exfil · Port Ashika', x: 295, y: 220, type: 'extract', risk: 'Mittel', loot: 'Exfil-Heli', desc: 'Deckung durch Lagerhallen bis Heli landet.' }
+            ]
+          },
+          {
+            id: 'vondel_dmz',
+            name: 'Vondel (DMZ)',
+            mode: 'dmz',
+            zonePhase: 'Strahlung · 08:30 bis Gas',
+            rotation: 'Sektor E3 · Kanäle nutzen, um aggressive Bot-Patrouillen abzuschütteln',
+            threat: 'Hohe Bot-Dichte rund um Museum & City Hall',
+            tip: 'Key-Chain mitführen für verschlossene Goldbarren-Räume',
+            terrainColor: '#192420',
+            waterPath: 'M 25 90 L 375 90 L 375 112 L 25 112 Z M 180 25 L 205 25 L 205 295 L 180 295 Z',
+            landPath: 'M 22 25 L 378 25 L 378 295 L 22 295 Z',
+            pois: [
+              { id: 'bullfrog', name: 'Bullfrog Route', x: 140, y: 112, type: 'hot', risk: 'Hoch', loot: 'Waffenkoffer', desc: 'Gepanzerter Konvoi entlang der Hauptstraßen.' },
+              { id: 'zoo_dd', name: 'Dead Drop · Zoo', x: 295, y: 72, type: 'bunker', risk: 'Niedrig', loot: 'Dead Drop', desc: 'Ruhiger Abgabepunkt nahe dem Aquarium.' },
+              { id: 'exfil_vondel', name: 'Exfil · Central Station', x: 255, y: 175, type: 'extract', risk: 'Mittel', loot: 'Exfil-Punkt', desc: 'Dachzugang nutzen, um Bot-Schwärme zu umgehen.' }
+            ]
+          },
+          {
+            id: 'building21',
+            name: 'Building 21',
+            mode: 'dmz',
+            zonePhase: 'Lockdown · 06:00',
+            rotation: '3. OG · Server-Raum zuerst öffnen, dann Treppenhaus B sichern',
+            threat: 'Ultra-enge Flure, Velikan-Boss & garantierter PvP-Kontakt',
+            tip: 'Schrotflinte / CQB-SMG mit Apex-Laser & Granatwerfer einpacken',
+            terrainColor: '#1d1924',
+            waterPath: '',
+            landPath: 'M 48 40 L 352 40 L 352 280 L 48 280 Z',
+            pois: [
+              { id: 'armory_b21', name: 'Armory (3. OG)', x: 200, y: 95, type: 'bunker', risk: 'Hoch', loot: 'RGL-80 / Tresor', desc: 'Nur nach Server-Hack öffnungsfähig; extrem begehrt.' },
+              { id: 'server_b21', name: 'Server-Raum (1. OG)', x: 120, y: 165, type: 'hot', risk: 'Hoch', loot: 'Hack-Terminal', desc: 'Pflichtziel für Waffenkammer und Black-Card-Zugang.' },
+              { id: 'exfil_b21', name: 'Aufzug-Exfil B', x: 285, y: 205, type: 'extract', risk: 'Hoch', loot: 'Aufzug-Exfil', desc: 'Löst lauten Alarm aus – Rauch & Trophy-System platzieren.' }
+            ]
+          },
+          {
+            id: 'koschei',
+            name: 'Koschei Complex',
+            mode: 'dmz',
+            zonePhase: 'Bunker · 18:45',
+            rotation: 'Chemical Plant · Nachtsichtgerät aktivieren, West-Bunker ansteuern',
+            threat: 'Dunkelheit, Laserfallen & Rhino/Sniper-Boss im Alpha Cluster',
+            tip: 'Nachtsicht + 2 Autobatterien / Überbrückungskabel im Rucksack',
+            terrainColor: '#151b1b',
+            waterPath: '',
+            landPath: 'M 40 35 L 360 35 L 360 285 L 40 285 Z',
+            pois: [
+              { id: 'chem_plant', name: 'Chemical Plant (Mitte)', x: 200, y: 155, type: 'hot', risk: 'Hoch', loot: 'Nachtsicht Pflicht', desc: 'Zentrale Dunkelkammer; verbindet alle 4 Eingänge mit dem Alpha Cluster.' },
+              { id: 'shopkeeper', name: 'Secure Buy Station', x: 110, y: 105, type: 'buy', risk: 'Niedrig', loot: 'Spezial-Tausch', desc: 'Freischaltung per Dead-Drop-Liste für Stealth-Weste & Teile.' },
+              { id: 'factory_admin', name: 'Factory Admin (Boss)', x: 295, y: 120, type: 'bunker', risk: 'Hoch', loot: 'Waffenkoffer', desc: 'Rhino & Sniper Duo; Thermit & Bombendrohne sparen viel Zeit.' },
+              { id: 'exfil_koschei', name: 'Aufzug-Exfil Ost', x: 285, y: 235, type: 'extract', risk: 'Mittel', loot: 'Bunker-Exfil', desc: 'Ruhigster Ausgang nach Abschluss im Alpha Cluster.' }
+            ]
+          }
+        ]
+      };
+
+      const META_BUILDS = [
+        {
+          id: 'striker9',
+          name: 'Striker-9',
+          category: 'SMG',
+          tier: 'S+',
+          isApex: true,
+          role: 'Ultraschnelle Resurgence-SMG für Häuserkämpfe (0–22m)',
+          apexAttachment: 'Apex-Taktikgriff MK II',
+          apexDelta: '-18% Sprint-to-Fire',
+          apexEffect: 'Reduziert Sprint-zu-Feuer-Zeit massiv und stabilisiert Hüftfeuer beim Rutschen.',
+          stats: { dmg: 86, ctrl: 82, mob: 96 },
+          attachments: [
+            { slot: '★ Apex-Slot', name: 'Apex-Taktikgriff MK II', isApex: true },
+            { slot: 'Mündung', name: 'Zehmn35 Kompensator', isApex: false },
+            { slot: 'Lauf', name: 'Striker Recon Kurz-Lauf', isApex: false },
+            { slot: 'Magazin', name: '50-Schuss Trommel', isApex: false },
+            { slot: 'Schaft', name: 'No Stock Mod', isApex: false }
+          ],
+          code: 'ZP-STR9-APEX-772'
+        },
+        {
+          id: 'mcw_long',
+          name: 'MCW (Laser-AR)',
+          category: 'AR',
+          tier: 'S+',
+          isApex: true,
+          role: 'Kontrollstarke Mittel-/Langdistanz-AR für Verdansk & Urzikstan (25–85m)',
+          apexAttachment: 'Apex-Mündungsbremse V4',
+          apexDelta: '+28% Rückstoßkontrolle',
+          apexEffect: 'Dämpft horizontalen Ausbruch komplett und hält Dauerfeuer auf 70m punktgenau.',
+          stats: { dmg: 84, ctrl: 95, mob: 74 },
+          attachments: [
+            { slot: '★ Apex-Slot', name: 'Apex-Mündungsbremse V4', isApex: true },
+            { slot: 'Lauf', name: '16.5" MCW Cyclone Lang', isApex: false },
+            { slot: 'Visier', name: 'JAK Glassless Optik', isApex: false },
+            { slot: 'Unterlauf', name: 'Bruen Heavy Support', isApex: false },
+            { slot: 'Magazin', name: '60-Schuss Magazin', isApex: false }
+          ],
+          code: 'ZP-MCW-APEX-409'
+        },
+        {
+          id: 'static_hv',
+          name: 'Static-HV',
+          category: 'SMG',
+          tier: 'S',
+          isApex: true,
+          role: 'Hohe Feuerrate + großes Magazin für Squad-Wipes auf Rebirth & Area 99',
+          apexAttachment: 'Apex-Edge Mikro-Visier',
+          apexDelta: '+15% Zielerfassung',
+          apexEffect: 'Sauberes Zielbild ohne visuellen Rückstoß bei maximaler Beweglichkeit.',
+          stats: { dmg: 83, ctrl: 80, mob: 92 },
+          attachments: [
+            { slot: '★ Apex-Slot', name: 'Apex-Edge Mikro-Visier', isApex: true },
+            { slot: 'Mündung', name: 'Quartermaster Suppressor', isApex: false },
+            { slot: 'Lauf', name: 'Auger 840 Leicht-Lauf', isApex: false },
+            { slot: 'Unterlauf', name: 'DR-6 Handstop', isApex: false },
+            { slot: 'Schaft', name: 'Spry 34 Light Stock', isApex: false }
+          ],
+          code: 'ZP-STHV-APEX-918'
+        },
+        {
+          id: 'kar98_apex',
+          name: 'KAR98k (Marksman)',
+          category: 'Sniper',
+          tier: 'S+',
+          isApex: true,
+          role: 'Aggressives One-Shot-Handling bis 75m mit blitzschnellem ADS',
+          apexAttachment: 'Apex-Ballistik-Lauf 762',
+          apexDelta: '+22% Kugeltempo',
+          apexEffect: 'Steigert Geschossgeschwindigkeit deutlich bei kaum spürbarem ADS-Verlust.',
+          stats: { dmg: 96, ctrl: 78, mob: 84 },
+          attachments: [
+            { slot: '★ Apex-Slot', name: 'Apex-Ballistik-Lauf 762', isApex: true },
+            { slot: 'Mündung', name: 'Sonic Suppressor L', isApex: false },
+            { slot: 'Visier', name: 'Range Caller V3.4', isApex: false },
+            { slot: 'Schaft', name: 'Target Sling', isApex: false },
+            { slot: 'Munition', name: '7.92 High Grain', isApex: false }
+          ],
+          code: 'ZP-KAR-APEX-551'
+        },
+        {
+          id: 'holger26',
+          name: 'Holger 26 (Allround)',
+          category: 'AR',
+          tier: 'S',
+          isApex: false,
+          role: 'Zuverlässiges Support-Build für offene BR-Rotationen & DMZ-Bossfights',
+          apexAttachment: 'Optional: Apex-Hybrid-Griff',
+          apexDelta: '+12% Stabilität',
+          apexEffect: 'Optionales Apex-Upgrade für ruhigeres Zielen nach dem Sprint.',
+          stats: { dmg: 85, ctrl: 88, mob: 68 },
+          attachments: [
+            { slot: 'Mündung', name: 'VT-7 Spiritfire Suppressor', isApex: false },
+            { slot: 'Lauf', name: 'Holger Factory Lauf', isApex: false },
+            { slot: 'Visier', name: 'Corio Eagleseye 2.5x', isApex: false },
+            { slot: 'Unterlauf', name: 'Apex-Hybrid-Griff (Opt.)', isApex: true },
+            { slot: 'Schaft', name: 'Ascent Lord Stock', isApex: false }
+          ],
+          code: 'ZP-HOL-STD-214'
+        }
+      ];
+
+      const DEMO_STATS_PROFILES = [
+        {
+          tag: 'OCR-Snapshot #1',
+          operator: 'DEMO_OPERATOR_01',
+          subtitle: 'Resurgence · Rebirth Island · Letzte 20 Runden',
+          kd: '1.84',
+          win: '18.5%',
+          dmg: '2,940',
+          dmgShort: '2.94k',
+          weapon: 'Striker-9 Apex',
+          weaponFull: '★ Striker-9 · Apex-Taktikgriff MK II'
+        },
+        {
+          tag: 'OCR-Snapshot #2',
+          operator: 'DEMO_SNIPER_VIPER',
+          subtitle: 'Battle Royale · Verdansk · Saison-Vorschau',
+          kd: '2.31',
+          win: '24.0%',
+          dmg: '3,480',
+          dmgShort: '3.48k',
+          weapon: 'KAR98k Apex',
+          weaponFull: '★ KAR98k · Apex-Ballistik-Lauf 762'
+        },
+        {
+          tag: 'OCR-Snapshot #3',
+          operator: 'DEMO_DMZ_RUNNER',
+          subtitle: 'DMZ · Al Mazrah & Koschei · Extraktions-Demo',
+          kd: '1.52',
+          win: '78.0% Exfil',
+          dmg: '2,120',
+          dmgShort: '2.12k',
+          weapon: 'MCW Laser-AR',
+          weaponFull: '★ MCW · Apex-Mündungsbremse V4'
+        }
+      ];
+
+      /* ================= APP STATE ================= */
+      const state = {
+        activeTab: 'scanner',
+        cameraRunning: false,
+        scanTimer: null,
+        scenario: 'rebirth',
+        currentMode: 'resurgence',
+        currentMapId: 'rebirth',
+        confidence: 0,
+        isUncertain: false,
+        mapLayer: 'all',
+        selectedPoiId: 'control',
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        arsenalFilter: 'all',
+        audioMuted: false,
+        audioVolume: 0.65,
+        demoStatIdx: 0
+      };
+
+      /* ================= WEB AUDIO API: SELF-DESIGNED TACTICAL CUES ================= */
+      let audioCtx = null;
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTacticalCue(type) {
+        if (state.audioMuted || state.audioVolume <= 0.01) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = state.audioVolume * 0.28;
+        masterGain.connect(ctx.destination);
+
+        const tone = (freq, startOffset, duration, wave = 'sine', endFreq = null) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + duration);
+          }
+          g.gain.setValueAtTime(0.001, now + startOffset);
+          g.gain.exponentialRampToValueAtTime(1.0, now + startOffset + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.02);
+        };
+
+        if (type === 'lock') {
+          tone(740, 0, 0.07, 'triangle', 980);
+          tone(1180, 0.085, 0.11, 'sine');
+        } else if (type === 'zone') {
+          tone(290, 0, 0.14, 'sawtooth', 220);
+          tone(580, 0.16, 0.09, 'triangle');
+        } else if (type === 'threat') {
+          tone(920, 0, 0.06, 'square');
+          tone(920, 0.09, 0.06, 'square');
+          tone(660, 0.18, 0.09, 'triangle');
+        } else if (type === 'apex') {
+          tone(440, 0, 0.045, 'triangle', 660);
+          tone(880, 0.055, 0.08, 'sine');
+          tone(1320, 0.11, 0.14, 'sine');
+        }
+      }
+
+      /* ================= HELPERS ================= */
+      function getMapById(mapId) {
+        for (const mode of Object.keys(MAPS_DATA)) {
+          const found = MAPS_DATA[mode].find(m => m.id === mapId);
+          if (found) return found;
+        }
+        return MAPS_DATA.resurgence[0];
+      }
+
+      let snackTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('snackbar');
+        document.getElementById('snackbarMsg').textContent = msg;
+        el.classList.add('show');
+        clearTimeout(snackTimer);
+        snackTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function openSheet(id) {
+        document.getElementById(id).classList.add('open');
+      }
+      function closeSheet(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      /* ================= NAVIGATION ================= */
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('view-' + tab).classList.add('active');
+
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+
+        document.getElementById('mainViewport').scrollTop = 0;
+        if (tab === 'map') renderInteractiveMap();
+        if (tab === 'arsenal') renderArsenal();
+      }
+
+      document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* ================= SCANNER LOGIC (AUTO-DETECT AFTER CAMERA START) ================= */
+      function renderCameraFeedVector(mapObj) {
+        const svg = document.getElementById('cameraFeedSvg');
+        const poiDots = mapObj.pois.map(p =>
+          `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${p.type === 'hot' ? '#fb7185' : p.type === 'buy' ? '#38bdf8' : '#4ade80'}" opacity="0.85"/>`
+        ).join('');
+        svg.innerHTML = `
+          <rect width="400" height="230" fill="#081018"/>
+          <g transform="translate(0,-42)">
+            ${mapObj.waterPath ? `<path d="${mapObj.waterPath}" fill="#0d2334" opacity="0.7"/>` : ''}
+            <path d="${mapObj.landPath}" fill="${mapObj.terrainColor}" stroke="#334155" stroke-width="2"/>
+            <circle cx="200" cy="155" r="76" fill="none" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.7"/>
+            <circle cx="200" cy="155" r="46" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.4" opacity="0.7"/>
+            ${poiDots}
+          </g>
+        `;
+      }
+
+      function updateScannerResultUI() {
+        const mapObj = getMapById(state.currentMapId);
+        renderCameraFeedVector(mapObj);
+
+        document.getElementById('resMapName').textContent = mapObj.name;
+        document.getElementById('resModePill').textContent =
+          `${MODE_LABELS[mapObj.mode]} · ${state.isUncertain ? 'Prüfung nötig' : 'Auto-Erkannt'}`;
+        document.getElementById('resZoneTimer').textContent = mapObj.zonePhase;
+        document.getElementById('resRotation').textContent = mapObj.rotation;
+        document.getElementById('resThreat').textContent = mapObj.threat;
+        document.getElementById('resTip').textContent = mapObj.tip;
+
+        const alertEl = document.getElementById('uncertainAlert');
+        alertEl.classList.toggle('visible', state.isUncertain);
+      }
+
+      function applyConfidenceVisual(percent, statusMode) {
+        const fill = document.getElementById('confFill');
+        const txt = document.getElementById('confPercent');
+        fill.style.width = percent + '%';
+        txt.textContent = percent ? percent + '%' : '--%';
+
+        if (statusMode === 'locked') {
+          fill.style.background = 'var(--md-primary)';
+        } else if (statusMode === 'uncertain') {
+          fill.style.background = 'var(--md-apex)';
+        } else {
+          fill.style.background = 'var(--md-secondary)';
+        }
+      }
+
+      function runAutoDetectionCycle() {
+        clearTimeout(state.scanTimer);
+        if (!state.cameraRunning) return;
+
+        const stage = document.getElementById('cameraStage');
+        const dot = document.getElementById('scannerDot');
+        const statusTxt = document.getElementById('scannerStatusText');
+        const reticleLabel = document.getElementById('reticleLabel');
+
+        stage.className = 'camera-stage running scanning';
+        dot.className = 'pulse-dot scan';
+        statusTxt.textContent = 'Minimap wird erkannt…';
+        reticleLabel.textContent = 'Auto-Scan aktiv…';
+        applyConfidenceVisual(38, 'scanning');
+
+        // Determine map from simulated feed scenario
+        let targetMapId = 'rebirth';
+        let targetMode = 'resurgence';
+        let conf = 95;
+        let uncertain = false;
+
+        if (state.scenario === 'verdansk') {
+          targetMapId = 'verdansk';
+          targetMode = 'br';
+          conf = 96;
+        } else if (state.scenario === 'dmz') {
+          targetMapId = 'almazrah_dmz';
+          targetMode = 'dmz';
+          conf = 92;
+        } else if (state.scenario === 'uncertain') {
+          targetMapId = 'fortunes_keep';
+          targetMode = 'resurgence';
+          conf = 61;
+          uncertain = true;
+        }
+
+        state.currentMapId = targetMapId;
+        state.currentMode = targetMode;
+        const mapObj = getMapById(targetMapId);
+        renderCameraFeedVector(mapObj);
+
+        state.scanTimer = setTimeout(() => {
+          if (!state.cameraRunning) return;
+          state.confidence = conf;
+          state.isUncertain = uncertain;
+
+          if (uncertain) {
+            stage.className = 'camera-stage running uncertain';
+            dot.className = 'pulse-dot warn';
+            statusTxt.textContent = `Unsicher (${conf}%)`;
+            reticleLabel.textContent = `${mapObj.name}? Bitte prüfen`;
+            applyConfidenceVisual(conf, 'uncertain');
+            playTacticalCue('threat');
+          } else {
+            stage.className = 'camera-stage running locked';
+            dot.className = 'pulse-dot live';
+            statusTxt.textContent = `Auto-Lock · ${mapObj.name}`;
+            reticleLabel.textContent = `${mapObj.name} erkannt`;
+            applyConfidenceVisual(conf, 'locked');
+            playTacticalCue('lock');
+          }
+
+          state.selectedPoiId = mapObj.pois[0].id;
+          updateScannerResultUI();
+        }, 950);
+      }
+
+      function toggleCamera() {
+        state.cameraRunning = !state.cameraRunning;
+        const btn = document.getElementById('btnToggleCamera');
+        const label = document.getElementById('btnCameraLabel');
+        const stage = document.getElementById('cameraStage');
+        const dot = document.getElementById('scannerDot');
+        const statusTxt = document.getElementById('scannerStatusText');
+        const reticleLabel = document.getElementById('reticleLabel');
+
+        if (state.cameraRunning) {
+          btn.classList.add('stop-mode');
+          label.textContent = 'Kamera stoppen';
+          runAutoDetectionCycle();
+        } else {
+          clearTimeout(state.scanTimer);
+          btn.classList.remove('stop-mode');
+          label.textContent = 'Kamera starten';
+          stage.className = 'camera-stage';
+          dot.className = 'pulse-dot';
+          statusTxt.textContent = 'Kamera gestoppt';
+          reticleLabel.textContent = 'Minimap ins Feld halten';
+          applyConfidenceVisual(0, 'scanning');
+        }
+      }
+
+      document.getElementById('btnToggleCamera').addEventListener('click', toggleCamera);
+
+      document.querySelectorAll('#simScenarioChips .m3-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#simScenarioChips .m3-chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          state.scenario = chip.dataset.scenario;
+          if (!state.cameraRunning) {
+            toggleCamera();
+          } else {
+            runAutoDetectionCycle();
+          }
+        });
+      });
+
+      document.getElementById('btnSimulateUncertain').addEventListener('click', () => {
+        const order = ['rebirth', 'verdansk', 'uncertain', 'dmz'];
+        const next = order[(order.indexOf(state.scenario) + 1) % order.length];
+        state.scenario = next;
+        document.querySelectorAll('#simScenarioChips .m3-chip').forEach(c => {
+          c.classList.toggle('selected', c.dataset.scenario === next);
+        });
+        if (!state.cameraRunning) toggleCamera();
+        else runAutoDetectionCycle();
+      });
+
+      document.getElementById('btnJumpToMap').addEventListener('click', () => {
+        switchTab('map');
+        showToast(`Karte fokussiert: ${getMapById(state.currentMapId).name}`);
+      });
+
+      document.getElementById('btnJumpToMeta').addEventListener('click', () => {
+        state.arsenalFilter = state.currentMode === 'resurgence' ? 'SMG' : 'AR';
+        switchTab('arsenal');
+      });
+
+      /* ================= MANUAL MAP CORRECTION SHEET ================= */
+      let corrActiveMode = 'resurgence';
+
+      function renderCorrectionGrid() {
+        document.querySelectorAll('#corrModeSeg .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === corrActiveMode);
+        });
+        const grid = document.getElementById('corrMapGrid');
+        const list = MAPS_DATA[corrActiveMode];
+        grid.innerHTML = list.map(m => `
+          <button class="map-option-btn ${m.id === state.currentMapId ? 'selected' : ''}" data-mapid="${m.id}">
+            <span class="map-option-name">${m.name}</span>
+            <span class="map-option-sub">${m.pois.length} taktische POIs</span>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.map-option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mapObj = getMapById(btn.dataset.mapid);
+            state.currentMapId = mapObj.id;
+            state.currentMode = mapObj.mode;
+            state.isUncertain = false;
+            state.selectedPoiId = mapObj.pois[0].id;
+            if (state.cameraRunning) {
+              document.getElementById('cameraStage').className = 'camera-stage running locked';
+              document.getElementById('scannerDot').className = 'pulse-dot live';
+              document.getElementById('scannerStatusText').textContent = `Manuell · ${mapObj.name}`;
+              document.getElementById('reticleLabel').textContent = `${mapObj.name} bestätigt`;
+              applyConfidenceVisual(100, 'locked');
+            }
+            updateScannerResultUI();
+            if (state.activeTab === 'map') renderInteractiveMap();
+            playTacticalCue('lock');
+            closeSheet('sheetCorrection');
+            showToast(`Karte korrigiert: ${mapObj.name} (${MODE_LABELS[mapObj.mode]})`);
+          });
+        });
+      }
+
+      document.querySelectorAll('#corrModeSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          corrActiveMode = btn.dataset.mode;
+          renderCorrectionGrid();
+        });
+      });
+
+      function openCorrectionSheet() {
+        corrActiveMode = state.currentMode;
+        renderCorrectionGrid();
+        openSheet('sheetCorrection');
+      }
+      document.getElementById('btnOpenCorrectMap').addEventListener('click', openCorrectionSheet);
+      document.getElementById('btnAlertCorrect').addEventListener('click', openCorrectionSheet);
+
+      /* ================= INTERACTIVE MAP VIEW ================= */
+      function renderInteractiveMap() {
+        const mapObj = getMapById(state.currentMapId);
+        state.currentMode = mapObj.mode;
+
+        // Sync mode segmented control
+        document.querySelectorAll('#mapModeSegmented .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === state.currentMode);
+        });
+
+        // Render map selector chips for active mode
+        const mapChipsEl = document.getElementById('mapListChips');
+        mapChipsEl.innerHTML = MAPS_DATA[state.currentMode].map(m => `
+          <button class="m3-chip ${m.id === state.currentMapId ? 'selected' : ''}" data-mapid="${m.id}">
+            ${m.name}
+          </button>
+        `).join('');
+
+        mapChipsEl.querySelectorAll('.m3-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const chosen = getMapById(chip.dataset.mapid);
+            state.currentMapId = chosen.id;
+            state.selectedPoiId = chosen.pois[0].id;
+            state.zoom = 1; state.panX = 0; state.panY = 0;
+            updateScannerResultUI();
+            renderInteractiveMap();
+          });
+        });
+
+        // Filter POIs by layer
+        const filteredPois = mapObj.pois.filter(p => state.mapLayer === 'all' || p.type === state.mapLayer);
+        if (!filteredPois.some(p => p.id === state.selectedPoiId) && filteredPois.length) {
+          state.selectedPoiId = filteredPois[0].id;
+        }
+
+        document.getElementById('mapCanvasTitle').textContent = `${mapObj.name} · ${MODE_LABELS[mapObj.mode]}`;
+        document.getElementById('mapPoiCount').textContent = `${filteredPois.length} Marker`;
+
+        const svg = document.getElementById('interactiveMapSvg');
+        const poiColors = {
+          hot: '#fb7185',
+          buy: '#38bdf8',
+          bunker: '#fbbf24',
+          extract: '#4ade80'
+        };
+
+        const gridLines = [];
+        for (let i = 40; i < 400; i += 40) {
+          gridLines.push(`<line x1="${i}" y1="0" x2="${i}" y2="320" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>`);
+        }
+        for (let j = 40; j < 320; j += 40) {
+          gridLines.push(`<line x1="0" y1="${j}" x2="400" y2="${j}" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>`);
+        }
+
+        const markersSvg = filteredPois.map(p => {
+          const col = poiColors[p.type] || '#4ade80';
+          const isSel = p.id === state.selectedPoiId;
+          return `
+            <g class="poi-marker" data-poi="${p.id}" transform="translate(${p.x}, ${p.y})">
+              ${isSel ? `<circle r="16" fill="${col}" opacity="0.22"/><circle r="15" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 2"/>` : ''}
+              <circle r="${isSel ? 8.5 : 6.5}" fill="#0b1016" stroke="${col}" stroke-width="2.5"/>
+              <circle r="2.5" fill="${col}"/>
+              <rect x="-36" y="11" width="72" height="15" rx="5" fill="rgba(9,13,18,0.86)" stroke="${isSel ? col : 'rgba(148,163,184,0.22)'}" stroke-width="0.9"/>
+              <text x="0" y="21.5" text-anchor="middle" fill="#f1f5f9" font-size="8.5" font-weight="700" font-family="system-ui, sans-serif">${p.name.slice(0, 14)}</text>
+            </g>
+          `;
+        }).join('');
+
+        // Simulated Scanner Squad Position Pin
+        const squadPin = `
+          <g transform="translate(185, 165)" opacity="0.95">
+            <circle r="11" fill="rgba(74,222,128,0.18)"/>
+            <polygon points="0,-7 6,6 0,3 -6,6" fill="#4ade80" stroke="#042411" stroke-width="1.2"/>
+          </g>
+        `;
+
+        svg.innerHTML = `
+          <rect width="400" height="320" fill="#09131c"/>
+          ${mapObj.waterPath ? `<path d="${mapObj.waterPath}" fill="#0d2233"/>` : ''}
+          <path d="${mapObj.landPath}" fill="${mapObj.terrainColor}" stroke="#334155" stroke-width="2"/>
+          ${gridLines.join('')}
+          <circle cx="195" cy="158" r="88" fill="none" stroke="rgba(74,222,128,0.38)" stroke-width="1.5" stroke-dasharray="5 4"/>
+          ${squadPin}
+          ${markersSvg}
+        `;
+
+        applyMapTransform();
+
+        svg.querySelectorAll('.poi-marker').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedPoiId = el.dataset.poi;
+            renderInteractiveMap();
+          });
+        });
+
+        // Update POI Detail Card
+        const activePoi = mapObj.pois.find(p => p.id === state.selectedPoiId) || mapObj.pois[0];
+        document.getElementById('poiName').textContent = activePoi.name;
+        document.getElementById('poiDesc').textContent = activePoi.desc;
+        const riskClass = activePoi.risk === 'Hoch' ? 'high' : activePoi.risk === 'Mittel' ? 'mid' : 'safe';
+        document.getElementById('poiTagsRow').innerHTML = `
+          <span class="stat-tag ${riskClass}">Risiko: ${activePoi.risk}</span>
+          <span class="stat-tag">${activePoi.loot}</span>
+          <span class="stat-tag">Typ: ${activePoi.type.toUpperCase()}</span>
+        `;
+      }
+
+      function applyMapTransform() {
+        const wrap = document.getElementById('mapSvgWrap');
+        wrap.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      }
+
+      document.querySelectorAll('#mapModeSegmented .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newMode = btn.dataset.mode;
+          state.currentMode = newMode;
+          const firstMap = MAPS_DATA[newMode][0];
+          state.currentMapId = firstMap.id;
+          state.selectedPoiId = firstMap.pois[0].id;
+          state.zoom = 1; state.panX = 0; state.panY = 0;
+          updateScannerResultUI();
+          renderInteractiveMap();
+        });
+      });
+
+      document.querySelectorAll('#mapLayerChips .m3-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#mapLayerChips .m3-chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          state.mapLayer = chip.dataset.layer;
+          renderInteractiveMap();
+        });
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.zoom = Math.min(2.2, +(state.zoom + 0.25).toFixed(2));
+        applyMapTransform();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.zoom = Math.max(0.9, +(state.zoom - 0.25).toFixed(2));
+        applyMapTransform();
+      });
+      document.getElementById('btnZoomReset').addEventListener('click', () => {
+        state.zoom = 1; state.panX = 0; state.panY = 0;
+        applyMapTransform();
+      });
+
+      // Simple Drag/Pan for Map Canvas
+      let isDraggingMap = false;
+      let dragStartX = 0, dragStartY = 0;
+      const mapShell = document.getElementById('mapCanvasShell');
+      mapShell.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.zoom-btn') || e.target.closest('.poi-marker')) return;
+        isDraggingMap = true;
+        dragStartX = e.clientX - state.panX;
+        dragStartY = e.clientY - state.panY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingMap) return;
+        state.panX = Math.max(-110, Math.min(110, e.clientX - dragStartX));
+        state.panY = Math.max(-90, Math.min(90, e.clientY - dragStartY));
+        applyMapTransform();
+      });
+      window.addEventListener('pointerup', () => { isDraggingMap = false; });
+
+      document.getElementById('btnPingPoi').addEventListener('click', () => {
+        playTacticalCue('threat');
+        showToast(`POI angepingt: ${document.getElementById('poiName').textContent}`);
+      });
+
+      /* ================= ARSENAL / META & APEX ATTACHMENTS ================= */
+      function renderArsenal() {
+        document.querySelectorAll('#arsenalFilterChips .m3-chip').forEach(c => {
+          c.classList.toggle('selected', c.dataset.filter === state.arsenalFilter);
+        });
+
+        const filtered = META_BUILDS.filter(w => {
+          if (state.arsenalFilter === 'all') return true;
+          if (state.arsenalFilter === 'S+') return w.tier === 'S+';
+          if (state.arsenalFilter === 'apex') return w.isApex;
+          return w.category === state.arsenalFilter;
+        });
+
+        const container = document.getElementById('weaponListContainer');
+        container.innerHTML = filtered.map(w => {
+          const tierClass = w.tier === 'S+' ? 'tier-splus' : w.tier === 'S' ? 'tier-s' : 'tier-a';
+          return `
+            <article class="weapon-card" data-weapon="${w.id}">
+              <div class="weapon-top">
+                <div>
+                  <div style="display:flex;align-items:center;gap:7px;">
+                    <span style="font-size:16px;font-weight:800;">${w.name}</span>
+                    <span class="stat-tag" style="padding:2px 7px;font-size:10px;">${w.category}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--md-text-muted);margin-top:3px;">${w.role}</div>
+                </div>
+                <span class="tier-badge ${tierClass}">${w.tier}</span>
+              </div>
+
+              <div class="apex-attachment-box">
+                <div class="apex-att-left">
+                  <span class="apex-att-kicker">${w.isApex ? '★ Apex-Aufsatz' : 'Standard / Optional'}</span>
+                  <span class="apex-att-name">${w.apexAttachment}</span>
+                </div>
+                <span class="apex-att-bonus">${w.apexDelta}</span>
+              </div>
+
+              <div class="mini-bars">
+                <div class="mini-bar-item">
+                  <span>Schaden ${w.stats.dmg}</span>
+                  <div class="mini-track"><div class="mini-fill" style="width:${w.stats.dmg}%;background:var(--md-primary);"></div></div>
+                </div>
+                <div class="mini-bar-item">
+                  <span>Kontrolle ${w.stats.ctrl}</span>
+                  <div class="mini-track"><div class="mini-fill" style="width:${w.stats.ctrl}%;background:var(--md-secondary);"></div></div>
+                </div>
+                <div class="mini-bar-item">
+                  <span>Tempo ${w.stats.mob}</span>
+                  <div class="mini-track"><div class="mini-fill" style="width:${w.stats.mob}%;background:var(--md-apex);"></div></div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.weapon-card').forEach(card => {
+          card.addEventListener('click', () => openBuildDetail(card.dataset.weapon));
+        });
+      }
+
+      function openBuildDetail(weaponId) {
+        const w = META_BUILDS.find(x => x.id === weaponId);
+        if (!w) return;
+        document.getElementById('bdTier').textContent = `${w.tier} · ${w.category}`;
+        document.getElementById('bdName').textContent = w.name;
+        document.getElementById('bdRole').textContent = w.role;
+        document.getElementById('bdApexName').textContent = w.apexAttachment;
+        document.getElementById('bdApexEffect').textContent = w.apexEffect;
+        document.getElementById('bdApexDelta').textContent = w.apexDelta;
+
+        document.getElementById('bdAttachments').innerHTML = w.attachments.map(att => `
+          <div class="att-row ${att.isApex ? 'is-apex' : ''}">
+            <span class="att-slot">${att.slot}</span>
+            <span class="att-val">${att.name}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('btnCopyBuild').onclick = () => {
+          playTacticalCue('apex');
+          showToast(`Build-Code ${w.code} kopiert (Vorschau)`);
+        };
+        playTacticalCue('apex');
+        openSheet('sheetBuild');
+      }
+
+      document.querySelectorAll('#arsenalFilterChips .m3-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.arsenalFilter = chip.dataset.filter;
+          renderArsenal();
+        });
+      });
+
+      document.getElementById('btnFilterApexOnly').addEventListener('click', () => {
+        state.arsenalFilter = state.arsenalFilter === 'apex' ? 'all' : 'apex';
+        renderArsenal();
+      });
+
+      /* ================= AUDIO CUES SHEET ================= */
+      function updateAudioUI() {
+        const btn = document.getElementById('btnMuteToggle');
+        const topBtn = document.getElementById('btnOpenAudio');
+        btn.textContent = state.audioMuted ? '🔇 Stumm' : '🔊 Aktiv';
+        topBtn.classList.toggle('muted', state.audioMuted);
+        document.getElementById('audioVolumeLabel').textContent =
+          state.audioMuted ? '0%' : Math.round(state.audioVolume * 100) + '%';
+      }
+
+      document.getElementById('btnOpenAudio').addEventListener('click', () => openSheet('sheetAudio'));
+      document.getElementById('btnMuteToggle').addEventListener('click', () => {
+        state.audioMuted = !state.audioMuted;
+        updateAudioUI();
+        if (!state.audioMuted) playTacticalCue('lock');
+      });
+
+      document.getElementById('audioVolumeSlider').addEventListener('input', (e) => {
+        state.audioVolume = Number(e.target.value) / 100;
+        if (state.audioVolume > 0 && state.audioMuted) state.audioMuted = false;
+        if (state.audioVolume === 0) state.audioMuted = true;
+        updateAudioUI();
+      });
+
+      document.querySelectorAll('.cue-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.classList.add('playing');
+          playTacticalCue(btn.dataset.cue);
+          setTimeout(() => btn.classList.remove('playing'), 260);
+        });
+      });
+
+      /* ================= PERSONAL STATS & SHARE CARD (DEMO) ================= */
+      function renderDemoStats() {
+        const p = DEMO_STATS_PROFILES[state.demoStatIdx];
+        document.getElementById('stKd').textContent = p.kd;
+        document.getElementById('stWin').textContent = p.win;
+        document.getElementById('stDmg').textContent = p.dmg;
+        document.getElementById('stWeapon').textContent = p.weapon;
+
+        document.getElementById('shareProfileTag').textContent = p.tag;
+        document.getElementById('scOperator').textContent = p.operator;
+        document.getElementById('scSubtitle').textContent = p.subtitle;
+        document.getElementById('scKd').textContent = p.kd;
+        document.getElementById('scWins').textContent = p.win;
+        document.getElementById('scDmg').textContent = p.dmgShort;
+        document.getElementById('scWeapon').textContent = p.weaponFull;
+      }
+
+      document.getElementById('btnOpenStats').addEventListener('click', () => {
+        renderDemoStats();
+        openSheet('sheetStats');
+      });
+
+      document.getElementById('btnLoadDemoStats').addEventListener('click', () => {
+        state.demoStatIdx = (state.demoStatIdx + 1) % DEMO_STATS_PROFILES.length;
+        renderDemoStats();
+        playTacticalCue('lock');
+        showToast(`Demo-Stats geladen (${DEMO_STATS_PROFILES[state.demoStatIdx].tag})`);
+      });
+
+      document.getElementById('btnGenerateShareCard').addEventListener('click', () => {
+        const card = document.getElementById('shareCardPreview');
+        card.style.boxShadow = '0 0 0 2px #4ade80, 0 18px 34px rgba(0,0,0,0.6)';
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        playTacticalCue('apex');
+        setTimeout(() => {
+          card.style.boxShadow = '0 14px 30px rgba(0, 0, 0, 0.5)';
+        }, 700);
+        showToast('Screenshot-Statistik-Karte aktualisiert (Demo)');
+      });
+
+      document.getElementById('btnShareScreenshot').addEventListener('click', () => {
+        playTacticalCue('lock');
+        showToast('Demo-Share-Card für Export vorbereitet (lokale Vorschau)');
+      });
+
+      /* ================= SHEET BACKDROP & CLOSE BUTTONS ================= */
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeSheet(btn.dataset.close));
+      });
+      document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      /* ================= INITIALIZE ================= */
+      updateScannerResultUI();
+      renderInteractiveMap();
+      renderArsenal();
+      updateAudioUI();
+      renderDemoStats();
+    })();
+  </script>
+</body>
+</html>

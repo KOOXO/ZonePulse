@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "maps": [
+    {
+      "mapId": "hajin-dmz",
+      "modeId": "DMZ",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "surface", "label": "Surface", "order": 0 },
+        { "id": "underground", "label": "Underground", "order": 1 }
+      ],
+      "vectorLayers": []
+    },
+    {
+      "mapId": "hajin-br",
+      "modeId": "BATTLE_ROYALE",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "surface", "label": "Surface", "order": 0 }
+      ],
+      "vectorLayers": []
+    },
+    {
+      "mapId": "x01-dmz",
+      "modeId": "DMZ",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "underground", "label": "Underground Facility", "order": 0 }
+      ],
+      "vectorLayers": []
+    },
+    {
+      "mapId": "verdansk-br",
+      "modeId": "BATTLE_ROYALE",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "surface", "label": "Surface", "order": 0 }
+      ],
+      "vectorLayers": []
+    },
+    {
+      "mapId": "zodiac-res",
+      "modeId": "RESURGENCE",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "surface", "label": "Surface", "order": 0 }
+      ],
+      "vectorLayers": []
+    },
+    {
+      "mapId": "rebirth-res",
+      "modeId": "RESURGENCE",
+      "provenance": {
+        "originType": "GRID_ONLY_PLACEHOLDER",
+        "licenseType": "NONE_GRID_ONLY",
+        "licenseReference": "",
+        "createdBy": "ZonePulse Engineering",
+        "reviewedBy": "",
+        "approvedAtUtc": "",
+        "releaseGateStatus": "BLOCKED_UNAPPROVED"
+      },
+      "calibration": {
+        "gridColumns": 10,
+        "gridRows": 10,
+        "aspectRatio": 1.0,
+        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+      },
+      "layers": [
+        { "id": "surface", "label": "Surface", "order": 0 }
+      ],
+      "vectorLayers": []
+    }
+  ]
+}

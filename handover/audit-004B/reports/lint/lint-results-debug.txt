@@ -1,0 +1,295 @@
+D:\ZonePuls\app\src\main\res\values-id: Warning: The locale folder "id" should be called "in" instead; see the java.util.Locale documentation [LocaleFolder]
+
+   Explanation for issues of type "LocaleFolder":
+   From the java.util.Locale documentation:
+   "Note that Java uses several deprecated two-letter codes. The Hebrew ("he")
+   language code is rewritten as "iw", Indonesian ("id") as "in", and Yiddish
+   ("yi") as "ji". This rewriting happens even if you construct your own
+   Locale object, not just for instances returned by the various lookup
+   methods.
+
+   Because of this, if you add your localized resources in for example
+   values-he they will not be used, since the system will look for values-iw
+   instead.
+
+   To work around this, place your resources in a values folder using the
+   deprecated language code instead.
+
+   https://developer.android.com/reference/java/util/Locale.html
+
+D:\ZonePuls\app\build.gradle.kts:19: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+D:\ZonePuls\app\build.gradle.kts:60: Warning: A newer version of androidx.compose:compose-bom than 2026.11.01 is available: 2026.12.00 [GradleDependency]
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:61: Warning: A newer version of androidx.activity:activity-compose than 1.12.0 is available: 1.13.0 [GradleDependency]
+    implementation("androidx.activity:activity-compose:1.12.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:62: Warning: A newer version of androidx.core:core-ktx than 1.18.0 is available: 1.19.1 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.18.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:63: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.10.0 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:64: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.10.0 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:69: Warning: A newer version of androidx.hilt:hilt-navigation-compose than 1.2.0 is available: 1.4.0 [GradleDependency]
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:92: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:core:1.6.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:93: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\build.gradle.kts:94: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:runner:1.6.2")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+D:\ZonePuls\app\build.gradle.kts:65: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+D:\ZonePuls\app\src\main\res\values-en\strings_meta.xml:86: Warning: Formatting %d followed by words ("verified"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_weapons_verified_pill">%1$d verified weapons</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:86: Warning: Formatting %d followed by words ("verified"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_weapons_verified_pill">%1$d verified weapons</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-en\strings_meta.xml:150: Warning: Formatting %d followed by words ("runs"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_build_scenario_info">Scenario: %1$s · %2$d runs · %3$s</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:150: Warning: Formatting %d followed by words ("runs"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_build_scenario_info">Scenario: %1$s · %2$d runs · %3$s</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-en\strings_meta.xml:157: Warning: Formatting %d followed by words ("weapons"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_weapons_title">Official Catalog (%1$d weapons)</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:157: Warning: Formatting %d followed by words ("weapons"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="meta_weapons_title">Official Catalog (%1$d weapons)</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+D:\ZonePuls\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+D:\ZonePuls\app\src\main\res\values\strings.xml:111: Warning: The resource R.string.map_pois_kicker appears to be unused [UnusedResources]
+    <string name="map_pois_kicker">INTERACTIVE MAP &amp; POIS</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:112: Warning: The resource R.string.map_pois_zero appears to be unused [UnusedResources]
+    <string name="map_pois_zero">0 POIs loaded</string>
+            ~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:113: Warning: The resource R.string.map_layer_hotdrops appears to be unused [UnusedResources]
+    <string name="map_layer_hotdrops">Hot Drops · 0</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:114: Warning: The resource R.string.map_layer_buys appears to be unused [UnusedResources]
+    <string name="map_layer_buys">Buy Stations · 0</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:115: Warning: The resource R.string.map_layer_bunkers appears to be unused [UnusedResources]
+    <string name="map_layer_bunkers">Bunkers / Keys · 0</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:116: Warning: The resource R.string.map_layer_exfil appears to be unused [UnusedResources]
+    <string name="map_layer_exfil">Exfil / Contracts · 0</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:117: Warning: The resource R.string.map_empty_title appears to be unused [UnusedResources]
+    <string name="map_empty_title">No verified map asset integrated yet</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:118: Warning: The resource R.string.map_empty_badge appears to be unused [UnusedResources]
+    <string name="map_empty_badge">NO FABRICATED POIS OR BUNKER CODES</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:119: Warning: The resource R.string.map_empty_desc appears to be unused [UnusedResources]
+    <string name="map_empty_desc">Official mode mapping is confirmed for %1$s (%2$s). Interactive map tiles and coordinate markers appear only once verified, licensed packs are loaded.</string>
+            ~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:140: Warning: The resource R.string.arsenal_builds_zero appears to be unused [UnusedResources]
+    <string name="arsenal_builds_zero">0 loadouts</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:141: Warning: The resource R.string.arsenal_builds_empty_title appears to be unused [UnusedResources]
+    <string name="arsenal_builds_empty_title">No verified loadouts yet</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_map.xml:12: Warning: The resource R.string.map_ext_layer_contracts appears to be unused [UnusedResources]
+    <string name="map_ext_layer_contracts">Contracts · 0</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:6: Warning: The resource R.string.meta_data_bar_local appears to be unused [UnusedResources]
+    <string name="meta_data_bar_local">Data: %1$s · Local cache</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:7: Warning: The resource R.string.meta_data_bar_fallback appears to be unused [UnusedResources]
+    <string name="meta_data_bar_fallback">Local baseline · %1$s</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:17: Warning: The resource R.string.meta_builds_empty_mode_desc appears to be unused [UnusedResources]
+    <string name="meta_builds_empty_mode_desc">There are no verified loadouts for %1$s (%2$s) yet. Once attachments, role, and measurements are verified against the current patch, up to 2 loadouts per role will appear here.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:21: Warning: The resource R.string.meta_top5_title appears to be unused [UnusedResources]
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:22: Warning: The resource R.string.meta_top5_subtitle appears to be unused [UnusedResources]
+    <string name="meta_top5_subtitle">Fast picks first. Expand the board for the other tracked weapons.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:23: Warning: The resource R.string.meta_top5_badge appears to be unused [UnusedResources]
+    <string name="meta_top5_badge">COMMUNITY PICKS</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:24: Warning: The resource R.string.meta_top5_badge_pending appears to be unused [UnusedResources]
+    <string name="meta_top5_badge_pending">DATA CHECK PENDING</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:25: Warning: The resource R.plurals.meta_top5_snapshot_line appears to be unused [UnusedResources]
+    <plurals name="meta_top5_snapshot_line">
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:35: Warning: The resource R.string.meta_top5_score_note appears to be unused [UnusedResources]
+    <string name="meta_top5_score_note">Community usage is context only. ZonePulse Meta Score uses our own tested builds; it stays — until measurements are ready.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:36: Warning: The resource R.string.meta_top5_open_source appears to be unused [UnusedResources]
+    <string name="meta_top5_open_source">Open %1$s snapshot</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings_meta.xml:41: Warning: The resource R.string.meta_top5_unavailable_description appears to be unused [UnusedResources]
+    <string name="meta_top5_unavailable_description">Community rankings are not included in this release until their use is approved. ZonePulse will never invent weapon rankings.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+D:\ZonePuls\app\src\main\res\values-ar\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">تطابق 1/2 مسح — ثبّت اليد ~1 ثانية للتأكيد</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-de\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 Scans erkannt — ca. 1 Sek. ruhig halten zum Bestätigen</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-en\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 scans matched — hold steady ~1 s to confirm</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-es\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 escaneos coincidentes — mantén firme ~1 s para confirmar</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-fr\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 scans correspondants — maintenez ~1 s pour confirmer</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-id\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 pemindaian cocok — tahan stabil ~1 dtk untuk konfirmasi</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-it\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 scansioni rilevate — tieni fermo ~1 s per confermare</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-ja\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 スキャン一致 — 約1秒キープして確定</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-ko\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 스캔 일치 — 약 1초간 고정하여 확인</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-nl\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 scans herkend — houd ~1 sec. stil om te bevestigen</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-pl\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 zgodnych skanów — przytrzymaj ~1 s, aby potwierdzić</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-pt-rBR\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 leituras iguais — segure firme ~1 s para confirmar</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-ru\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 скана совпало — удерживайте ~1 с для подтверждения</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values-zh-rCN\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">已匹配 1/2 次扫描 — 保持稳定约 1 秒以确认</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\ZonePuls\app\src\main\res\values\strings.xml:90: Warning: Use fraction character ½ (&#189;) instead of 1/2? [TypographyFractions]
+    <string name="scanner_ocr_confirming_hint">1/2 scans matched — hold steady ~1 s to confirm</string>
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "TypographyFractions":
+   You can replace certain strings, such as 1/2, and 1/4, with dedicated
+   characters for these, such as ½ (&#189;) and ¼ (&#188;). This can help make
+   the text more readable.
+
+   https://en.wikipedia.org/wiki/Number_Forms
+
+0 errors, 57 warnings

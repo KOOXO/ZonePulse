@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">Мета</string>
+    <string name="meta_header_subtitle">Лодауты, факты патчей и свои сборки</string>
+    <string name="meta_trust_btn">Источники и доверие</string>
+    <string name="meta_data_bar_local">Данные: %1$s · Локальный кэш</string>
+    <string name="meta_data_bar_fallback">Локальная база · %1$s</string>
+    <string name="meta_data_date_unknown">Дата неизвестна</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">Все</string>
+    <string name="meta_role_close">Ближний бой</string>
+    <string name="meta_role_long_range">Дальняя дистанция</string>
+    <string name="meta_role_sniper_support">Снайпер / Поддержка</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">Проверенных лодаутов для %1$s (%2$s) пока нет. Как только модули, роль и замеры будут подтверждены для текущего патча, здесь появится до 2 лодаутов на роль.</string>
+    <string name="meta_score_pill_empty">Meta Score: — · Нет данных</string>
+    <string name="meta_score_why_btn">Почему «—»?</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">Быстрые пики сверху. Раскройте список, чтобы увидеть остальное отслеживаемое оружие.</string>
+    <string name="meta_top5_badge">ВЫБОР СООБЩЕСТВА</string>
+    <string name="meta_top5_badge_pending">ОЖИДАЕТСЯ ПРОВЕРКА ДАННЫХ</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="one">%1$s · %2$,d игрок (за 24 ч) · Season 1 Reloaded</item>
+        <item quantity="few">%1$s · %2$,d игрока (за 24 ч) · Season 1 Reloaded</item>
+        <item quantity="many">%1$s · %2$,d игроков (за 24 ч) · Season 1 Reloaded</item>
+        <item quantity="other">%1$s · %2$,d игрока (за 24 ч) · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="one">Показать ещё %1$d единицу оружия</item>
+        <item quantity="few">Показать ещё %1$d единицы оружия</item>
+        <item quantity="many">Показать ещё %1$d единиц оружия</item>
+        <item quantity="other">Показать ещё %1$d единицы оружия</item>
+    </plurals>
+    <string name="meta_top5_collapse">Скрыть часть оружия</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">Популярность в сообществе приводится только как контекст. ZonePulse Meta Score основан на наших тестах и остаётся —, пока замеры не готовы.</string>
+    <string name="meta_top5_open_source">Открыть срез %1$s</string>
+    <string name="meta_top5_dmz_title">Мета DMZ отслеживается отдельно</string>
+    <string name="meta_top5_dmz_description">Актуальная выборка оружия для DMZ не подтверждена. Пики из Battle Royale и Resurgence в DMZ не переносятся.</string>
+    <string name="meta_top5_no_snapshot_badge">НЕТ СРЕЗА</string>
+    <string name="meta_top5_unavailable_title">Срез МЕТА недоступен</string>
+    <string name="meta_top5_unavailable_description">Рейтинги сообщества не включены в этот релиз, пока их использование не одобрено. ZonePulse никогда не выдумывает рейтинги оружия.</string>
+
+    <string name="meta_apex_section_desc">Официально подтверждённые модули из патчноутов — с блокировками слотов и первоисточником.</string>
+    <string name="meta_apex_filter_all">Все (%1$d)</string>
+    <string name="meta_apex_filter_locked">Блокировки слотов (%1$d)</string>
+    <string name="meta_apex_slot_free">Без блокировки слотов</string>
+    <string name="meta_apex_slot_blocked_badge">Блокирует: %1$s</string>
+    <string name="meta_apex_tap_details">Проверка слотов и источник</string>
+
+    <string name="meta_slot_optic">Оптика</string>
+    <string name="meta_slot_muzzle">Дуло</string>
+    <string name="meta_slot_barrel">Ствол</string>
+    <string name="meta_slot_underbarrel">Подствольник</string>
+    <string name="meta_slot_magazine">Магазин</string>
+    <string name="meta_slot_laser">Лазер</string>
+
+    <string name="meta_detail_kicker">ОФИЦИАЛЬНЫЙ МОДУЛЬ APEX</string>
+    <string name="meta_detail_effect_label">Официальный эффект</string>
+    <string name="meta_detail_availability_label">Открытие / доступность</string>
+    <string name="meta_detail_slots_label">Проверка слотов Gunsmith</string>
+    <string name="meta_detail_slots_hint">Заблокированные слоты считываются напрямую из структурированного каталога. Остальные стандартные слоты остаются совместимы.</string>
+    <string name="meta_detail_slot_status_free">Совместим</string>
+    <string name="meta_detail_slot_status_blocked">Заблокирован</string>
+    <string name="meta_detail_source_label">Первоисточник</string>
+    <string name="meta_detail_open_source">Открыть патчноуты</string>
+    <string name="meta_detail_share_btn">Поделиться фактами</string>
+    <string name="meta_detail_share_text">ZonePulse · Модуль Apex: %1$s (%2$s)\nЭффект: %3$s\nСтатус: %4$s\nБлокировки слотов: %5$s\nИсточник: %6$s (Обновлено %7$s)</string>
+
+    <string name="meta_trust_kicker">РАЗДЕЛЕНИЕ ДАННЫХ И ДОВЕРИЕ</string>
+    <string name="meta_trust_title">Источники, глоссарий и Meta Score v1</string>
+    <string name="meta_trust_layers_title">Три строго разделённых слоя данных</string>
+    <string name="meta_trust_layer_official">1. Официальные факты</string>
+    <string name="meta_trust_layer_official_desc">Оружие, модули Apex, блокировки слотов и история патчей напрямую с callofduty.com.</string>
+    <string name="meta_trust_layer_editorial">2. Редакционная рекомендация</string>
+    <string name="meta_trust_layer_editorial_desc">Подобранные лодауты по режимам и ролям — чётко отделены от официальных заявлений игры.</string>
+    <string name="meta_trust_layer_measured">3. Собственные замеры и достоверность (A–C / Нет данных)</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score (0–100) и пометки о ваншоте появляются только при полном протоколе тестов. Если не хватает любой метрики, ZonePulse намеренно показывает «—».</string>
+    <string name="meta_trust_glossary_title">Термины CoD простыми словами</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill): Время в миллисекундах до поражения цели при заданном профиле Armor Plates.</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights): Время, необходимое для полного прицеливания через прицел оружия.</string>
+    <string name="meta_glossary_apex">Модуль Apex: Официальный конверсионный модуль, изменяющий оружие и способный блокировать другие слоты.</string>
+    <string name="meta_glossary_dmz">DMZ: Режим эвакуации с уровнями AI Threat, заданиями и собственным вариантом карты.</string>
+    <string name="meta_trust_sources_title">Проверенные первоисточники</string>
+    <string name="meta_trust_open_url_hint">Нажмите, чтобы открыть</string>
+
+    <string name="meta_weapons_verified_pill">Проверено видов оружия: %1$d</string>
+    <string name="meta_builds_count_zero">0 комплектов</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="one">%1$d комплект</item>
+        <item quantity="few">%1$d комплекта</item>
+        <item quantity="many">%1$d комплектов</item>
+        <item quantity="other">%1$d комплекта</item>
+    </plurals>
+    <string name="meta_build_status_approved">ОДОБРЕНО</string>
+    <string name="meta_build_status_stale">СТАРЫЙ ПАТЧ</string>
+    <string name="meta_build_evidence_editorial">Редакция</string>
+    <string name="meta_build_evidence_measured">Измерено</string>
+    <string name="meta_build_evidence_official">Офиц.</string>
+    <string name="meta_build_evidence_community">Сообщество</string>
+    <string name="meta_build_tap_details">Сборка и проверка оценки</string>
+    <string name="meta_build_detail_kicker">ПРОВЕРЕННАЯ СБОРКА</string>
+    <string name="meta_build_slots_title">Установленные модули</string>
+    <string name="meta_build_no_slots">Модули для слотов ещё не указаны.</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">Надёжность: %1$s</string>
+    <string name="meta_build_trust_none">Нет данных измерений</string>
+    <string name="meta_build_share_btn">Поделиться сборкой</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\nРоль: %4$s\nMeta Score: %5$s\nМодули:\n%6$s\nПатч: %7$s</string>
+
+    <string name="meta_patch_kicker">ОФИЦИАЛЬНЫЙ БРИФИНГ ПАТЧА</string>
+    <string name="meta_patch_title">Изменения Season 1 Reloaded (%1$d)</string>
+    <string name="meta_patch_subtitle">Подтверждённые изменения оружия и режимов из официальных патчноутов — отдельно от Meta Score и выборов сообщества.</string>
+    <string name="meta_patch_filter_all">Все (%1$d)</string>
+    <string name="meta_patch_filter_weapons">Оружие (%1$d)</string>
+    <string name="meta_patch_type_buff">BUFF</string>
+    <string name="meta_patch_type_nerf">NERF</string>
+    <string name="meta_patch_type_new">НОВОЕ</string>
+    <string name="meta_patch_type_adjustment">ПРАВКА</string>
+    <string name="meta_patch_type_fix">ИСПР.</string>
+    <string name="meta_patch_global_label">Оружие MW4 и Buy Stations</string>
+    <string name="meta_patch_published">Опубликовано %1$s</string>
+    <string name="meta_patch_open_notes">Патчноут</string>
+    <string name="meta_patch_note_footer">Изменения патча — официальные факты, а не замеры TTK или Meta Score.</string>
+
+    <string name="meta_apex_hyeon_auto_effect">Переводит стрельбу отсечками в полностью автоматический огонь.</string>
+    <string name="meta_apex_hyeon_auto_avail">Событие Season 1</string>
+    <string name="meta_apex_kastov_545_effect">Переводит калибр на патроны 5,45×39 мм.</string>
+    <string name="meta_apex_kastov_545_avail">Событие Season 1</string>
+    <string name="meta_apex_jak_barrage_effect">Выстреливает липкие взрывные заряды по поверхностям и целям.</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · Пропуск события (в сезоне)</string>
+    <string name="meta_apex_m16_burst_effect">Заменяет автоматический огонь на контролируемые отсечки.</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · Пропуск события (в сезоне)</string>
+
+    <string name="meta_patch_axion_s1r">Средняя дистанция урона 1: 54,99 м → 59,99 м · Мин. урон: 30 → 32 · Отдача ствола −8 % · Покачивание прицела −10 % · Скорость пули: 880 → 900 м/с.</string>
+    <string name="meta_patch_cronen_osprey_s1r">Макс. урон: 31 → 30 · Средний: 28 → 26 · Мин.: 26 → 24 · Отдача +8 % · Скорость пули: 900 → 870 м/с · Множ. в голову: 1,23 → 1,15.</string>
+    <string name="meta_patch_jak_barrage_s1r">Конверсия Apex JAK Barrage (Пропуск события в сезоне): липкие заряды, блокирует слот Лазера.</string>
+    <string name="meta_patch_m16_burst_s1r">Конверсия Apex M16 Burst (Пропуск события в сезоне): заменяет автоматический огонь на контролируемые отсечки.</string>
+    <string name="meta_patch_mw4_global_s1r">Всё оружие MW4: снижено раскачивание при затяжной стрельбе (~30 %) и получаемый flinch (~20 %). Цена Weapon Augments на Buy Station унифицирована — $6 000.</string>
+
+    <string name="meta_compare_btn">Сравнить (%1$d/2)</string>
+    <string name="meta_compare_open_btn">Сравнить 2/2</string>
+    <string name="meta_build_create_btn">+ Лодаут</string>
+    <string name="meta_build_create_first_btn">Создать свой лодаут</string>
+    <string name="meta_build_empty_custom_title">Создавайте и сравнивайте свои лодауты</string>
+    <string name="meta_build_empty_custom_desc">Для %1$s (%2$s) пока нет сохранённых лодаутов. Создайте сборку Gunsmith офлайн — с проверкой блокировок Apex и замерами со стрельбища.</string>
+    <string name="meta_build_evidence_custom">Свой</string>
+    <string name="meta_build_compare_add">Сравнить</string>
+    <string name="meta_build_compare_selected">Выбран</string>
+    <string name="meta_build_edit_btn">Изменить</string>
+    <string name="meta_build_delete_btn">Удалить</string>
+    <string name="meta_build_subscores_title">Подоценки со стрельбища</string>
+    <string name="meta_build_scenario_info">Сценарий: %1$s · %2$d тестов · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="one">%1$d модуль</item>
+        <item quantity="few">%1$d модуля</item>
+        <item quantity="many">%1$d модулей</item>
+        <item quantity="other">%1$d модуля</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">АРСЕНАЛ ОРУЖИЯ И РАДАР ПАТЧЕЙ</string>
+    <string name="meta_weapons_title">Официальный каталог (%1$d ед.)</string>
+    <string name="meta_weapons_subtitle">Нажмите на оружие, чтобы увидеть подтверждённые изменения Season 1 Reloaded, совместимые моды Apex и создать сборку.</string>
+    <string name="meta_weapons_filter_all">Все (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">Баффы (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">Нерфы (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">СТАБИЛЬНО</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">Досье оружия</string>
+    <string name="meta_weapons_empty_filter">Нет проверенного оружия для выбранной роли и фильтра.</string>
+
+    <string name="meta_dossier_kicker">ОФИЦИАЛЬНОЕ ДОСЬЕ ОРУЖИЯ</string>
+    <string name="meta_dossier_patches_title">История патча Season 1 Reloaded</string>
+    <string name="meta_dossier_no_patches">Без отдельных числовых правок в Season 1 Reloaded. Подпадает под общие правки раскачивания и flinch для MW4.</string>
+    <string name="meta_dossier_apex_title">Совместимые конверсии Apex</string>
+    <string name="meta_dossier_build_for_weapon_btn">Создать лодаут для %1$s</string>
+
+    <string name="meta_editor_kicker_new">НОВЫЙ СВОЙ ЛОДАУТ</string>
+    <string name="meta_editor_kicker_edit">ИЗМЕНИТЬ СВОЙ ЛОДАУТ</string>
+    <string name="meta_editor_weapon_label">Оружие</string>
+    <string name="meta_editor_mode_label">Режим игры</string>
+    <string name="meta_editor_role_label">Роль</string>
+    <string name="meta_editor_name_label">Название лодаута</string>
+    <string name="meta_editor_name_placeholder">напр., Hajin Дальняя дистанция</string>
+    <string name="meta_editor_apex_label">Опциональная конверсия Apex</string>
+    <string name="meta_editor_slots_label">Слоты Gunsmith</string>
+    <string name="meta_editor_slot_hint">Необязательное название модуля</string>
+    <string name="meta_editor_slot_blocked_hint">Заблокировано: %1$s</string>
+    <string name="meta_editor_score_toggle">Добавить замеры со стрельбища</string>
+    <string name="meta_editor_score_toggle_hint">Без собственных замеров Meta Score честно остаётся на «—».</string>
+    <string name="meta_editor_scenario_label">Сценарий Armor Plates</string>
+    <string name="meta_editor_scenario_3plates">3 пластины (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">2 пластины</string>
+    <string name="meta_editor_trust_label">Уровень надёжности</string>
+    <string name="meta_editor_samples_label">Тестовые прогоны: %1$d</string>
+    <string name="meta_editor_factor_value">%1$s: %2$d / 100</string>
+    <string name="meta_editor_preview_score">Предпросмотр Meta Score: %1$s</string>
+    <string name="meta_editor_save_btn">Сохранить лодаут</string>
+    <string name="meta_editor_cancel_btn">Отмена</string>
+
+    <string name="meta_compare_kicker">СРАВНЕНИЕ РЯДОМ</string>
+    <string name="meta_compare_title">Сравнить лодауты</string>
+    <string name="meta_compare_mismatch_warning">Разные режим, патч или уровень надёжности — сравнивайте оценки осторожно.</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">Надёжность</string>
+    <string name="meta_compare_mode_row">Режим · Роль</string>
+    <string name="meta_compare_clear_btn">Сбросить выбор</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="one">Показать ещё %1$d изменение</item>
+        <item quantity="few">Показать ещё %1$d изменения</item>
+        <item quantity="many">Показать ещё %1$d изменений</item>
+        <item quantity="other">Показать ещё %1$d изменения</item>
+    </plurals>
+    <string name="meta_patch_collapse">Скрыть часть изменений</string>
+
+    <string name="meta_apex_csg_crossfire_effect">Два ПП CSG-35 в режиме акимбо; жертвует точностью ради плотного огня вблизи.</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · Боевой пропуск</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">Отдача ствола −10 % · Покачивание прицела −15 % · Контроль отдачи SO 898F 19: 10 % → 18 % · Заменяет M4 в стандартном комплекте Assault.</string>
+    <string name="meta_patch_ppsh_41_s1r">Макс. дальность урона: 10,01 м → 11 м · Средняя 1: 19,99 м → 20,98 м · Отдача ствола −8 % · Покачивание −5 % · ADS: 210 мс → 200 мс.</string>
+    <string name="meta_patch_csg_35_s1r">Макс. урон: 26 → 27 · Макс. дальность урона: 11 м → 11,48 м · Отдача ствола −5 %.</string>
+    <string name="meta_patch_astaroth_57_s1r">Ускорен ADS: 693 мс → 658 мс.</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">Ускорен ADS: 610 мс → 590 мс.</string>
+    <string name="meta_patch_iso_nightshade_s1r">Макс. урон: 34 → 32 · Макс. дальность: 14 м → 12,52 м · Средний: 30 → 29 · Средняя 1: 24 м → 21,01 м · ADS: 175 мс → 185 мс.</string>
+    <string name="meta_patch_wz_55_striga_s1r">Макс. урон: 45 → 44 · Средний урон 1: 41 → 39 · Средняя дальность 1: 22,99 м → 21,51 м.</string>
+    <string name="meta_patch_vel_46_s1r">Множ. в шею и верх груди: 1,0 → 0,95 · Заменяет ISO Nightshade в стандартном комплекте Stalker.</string>
+
+    <string name="meta_slot_rear_grip">Задняя рукоятка</string>
+    <string name="meta_slot_stock">Приклад</string>
+    <string name="meta_slot_ammunition">Боеприпасы</string>
+    <string name="meta_slot_fire_mod">Режим огня</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · ТОП-ЛИСТ</string>
+    <string name="meta_top_list_subtitle">Нажмите на оружие, чтобы увидеть его Мета-сборку, все модули и изменения патча.</string>
+    <string name="meta_top_list_badge_auto">АВТОСИНК · v%1$d</string>
+    <string name="meta_top_list_badge_offline">ОФЛАЙН-КАТАЛОГ · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">Нажмите для модулей и сборки</string>
+    <string name="meta_top_list_tap_dossier">Нажмите для досье оружия</string>
+
+    <string name="meta_dossier_loadouts_title">Мета-сборки и модули</string>
+    <string name="meta_dossier_no_loadout_title">Проверенной готовой сборки пока нет</string>
+    <string name="meta_dossier_no_loadout_desc">Для %1$s в %2$s пока нет проверенного пресета. Проверьте совместимые модули ниже или создайте свою сборку.</string>
+    <string name="meta_dossier_copy_to_custom">Настроить копию</string>
+    <string name="meta_dossier_compatible_attachments_title">Проверенные совместимые модули</string>
+    <string name="meta_dossier_rationale_label">Фокус и обоснование</string>
+    <string name="meta_tier_recommended">РЕКОМЕНДУЕТСЯ</string>
+    <string name="meta_tier_alternative">АЛЬТЕРНАТИВА</string>
+    <string name="meta_editor_quick_pick_hint">Проверенные модули (нажмите для выбора):</string>
+    <string name="meta_sync_status_auto">Автосинк</string>
+    <string name="meta_sync_status_offline">Офлайн-кэш</string>
+    <string name="meta_sync_catalog_version">Каталог v%1$d</string>
+</resources>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">Meta</string>
+    <string name="meta_header_subtitle">Loadouts, patchinfo &amp; eigen builds</string>
+    <string name="meta_trust_btn">Bronnen &amp; betrouwbaarheid</string>
+    <string name="meta_data_bar_local">Gegevens: %1$s · Lokale cache</string>
+    <string name="meta_data_bar_fallback">Lokale basis · %1$s</string>
+    <string name="meta_data_date_unknown">Datum onbekend</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">Alles</string>
+    <string name="meta_role_close">Korte afstand</string>
+    <string name="meta_role_long_range">Lange afstand</string>
+    <string name="meta_role_sniper_support">Sniper / Support</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">Er zijn nog geen geverifieerde Loadouts voor %1$s (%2$s). Zodra accessoires, rol en metingen zijn geverifieerd tegen de huidige patch, verschijnen hier maximaal 2 Loadouts per rol.</string>
+    <string name="meta_score_pill_empty">Meta Score: — · Geen gegevens</string>
+    <string name="meta_score_why_btn">Waarom «—»?</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">Snelle keuzes eerst. Klap het bord uit voor de andere gevolgde wapens.</string>
+    <string name="meta_top5_badge">COMMUNITY-KEUZES</string>
+    <string name="meta_top5_badge_pending">DATACONTROLE IN AFWACHTING</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="one">%1$s · %2$,d speler (laatste 24 u) · Season 1 Reloaded</item>
+        <item quantity="other">%1$s · %2$,d spelers (laatste 24 u) · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="one">%1$d ander wapen tonen</item>
+        <item quantity="other">%1$d andere wapens tonen</item>
+    </plurals>
+    <string name="meta_top5_collapse">Minder wapens tonen</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">Communitygebruik is alleen context. ZonePulse Meta Score gebruikt onze eigen geteste builds en blijft — totdat metingen gereed zijn.</string>
+    <string name="meta_top5_open_source">Momentopname van %1$s openen</string>
+    <string name="meta_top5_dmz_title">DMZ-meta wordt apart gevolgd</string>
+    <string name="meta_top5_dmz_description">Er is geen recente DMZ-wapensteekproef geverifieerd. Keuzes uit Battle Royale en Resurgence worden niet hergebruikt voor DMZ.</string>
+    <string name="meta_top5_no_snapshot_badge">GEEN STEEKPROEF</string>
+    <string name="meta_top5_unavailable_title">META-steekproef niet beschikbaar</string>
+    <string name="meta_top5_unavailable_description">Community-ranglijsten zijn niet opgenomen in deze release zolang het gebruik ervan niet is goedgekeurd. ZonePulse zal nooit wapenranglijsten verzinnen.</string>
+
+    <string name="meta_apex_section_desc">Officieel bevestigde accessoires uit patchnotities — met slotblokkeringen en primaire bron.</string>
+    <string name="meta_apex_filter_all">Alles (%1$d)</string>
+    <string name="meta_apex_filter_locked">Slotblokkeringen (%1$d)</string>
+    <string name="meta_apex_slot_free">Geen slotblokkering</string>
+    <string name="meta_apex_slot_blocked_badge">Blokkeert: %1$s</string>
+    <string name="meta_apex_tap_details">Slotcontrole &amp; bron</string>
+
+    <string name="meta_slot_optic">Vizier</string>
+    <string name="meta_slot_muzzle">Monding</string>
+    <string name="meta_slot_barrel">Loop</string>
+    <string name="meta_slot_underbarrel">Onderloop</string>
+    <string name="meta_slot_magazine">Magazijn</string>
+    <string name="meta_slot_laser">Laser</string>
+
+    <string name="meta_detail_kicker">OFFICIEEL APEX-ACCESSOIRE</string>
+    <string name="meta_detail_effect_label">Officieel effect</string>
+    <string name="meta_detail_availability_label">Ontgrendeling / beschikbaarheid</string>
+    <string name="meta_detail_slots_label">Gunsmith-slotcontrole</string>
+    <string name="meta_detail_slots_hint">Geblokkeerde slots worden rechtstreeks uit gestructureerde catalogusgegevens gelezen. Overige standaardslots blijven compatibel.</string>
+    <string name="meta_detail_slot_status_free">Compatibel</string>
+    <string name="meta_detail_slot_status_blocked">Geblokkeerd</string>
+    <string name="meta_detail_source_label">Primaire bron</string>
+    <string name="meta_detail_open_source">Patchnotities openen</string>
+    <string name="meta_detail_share_btn">Feiten delen</string>
+    <string name="meta_detail_share_text">ZonePulse · Apex-accessoire: %1$s (%2$s)\nEffect: %3$s\nStatus: %4$s\nSlotblokkeringen: %5$s\nBron: %6$s (Bijgewerkt %7$s)</string>
+
+    <string name="meta_trust_kicker">DATASCHEIDING &amp; BETROUWBAARHEID</string>
+    <string name="meta_trust_title">Bronnen, woordenlijst &amp; Meta Score v1</string>
+    <string name="meta_trust_layers_title">Drie strikt gescheiden datalagen</string>
+    <string name="meta_trust_layer_official">1. Officiële feiten</string>
+    <string name="meta_trust_layer_official_desc">Wapens, Apex-accessoires, slotblokkeringen en patchgeschiedenis rechtstreeks van callofduty.com.</string>
+    <string name="meta_trust_layer_editorial">2. Redactionele aanbeveling</string>
+    <string name="meta_trust_layer_editorial_desc">Geselecteerde Loadouts per modus en rol — duidelijk gescheiden van officiële speluitspraken.</string>
+    <string name="meta_trust_layer_measured">3. Eigen metingen &amp; betrouwbaarheid (A–C / Geen gegevens)</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score (0–100) en one-shot-claims verschijnen alleen bij een volledig testprotocol. Als een meting ontbreekt, toont ZonePulse bewust «—».</string>
+    <string name="meta_trust_glossary_title">CoD-termen uitgelegd</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill): Tijd in milliseconden tot een doelwit neergaat bij een vastgesteld Armor Plates-profiel.</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights): Tijd die nodig is om je wapenvizier volledig op te brengen.</string>
+    <string name="meta_glossary_apex">Apex-accessoire: Officieel conversie-accessoire dat een wapen aanpast en andere slots kan blokkeren.</string>
+    <string name="meta_glossary_dmz">DMZ: Extractiemodus met AI Threat-niveaus, missies en een eigen kaartvariant.</string>
+    <string name="meta_trust_sources_title">Geverifieerde primaire bronnen</string>
+    <string name="meta_trust_open_url_hint">Tik om te openen</string>
+
+    <string name="meta_weapons_verified_pill">%1$d geverifieerde wapens</string>
+    <string name="meta_builds_count_zero">0 loadouts</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="one">%1$d loadout</item>
+        <item quantity="other">%1$d loadouts</item>
+    </plurals>
+    <string name="meta_build_status_approved">GOEDGEKEURD</string>
+    <string name="meta_build_status_stale">VORIGE PATCH</string>
+    <string name="meta_build_evidence_editorial">Redactioneel</string>
+    <string name="meta_build_evidence_measured">Gemeten</string>
+    <string name="meta_build_evidence_official">Officieel</string>
+    <string name="meta_build_evidence_community">Community</string>
+    <string name="meta_build_tap_details">Loadout &amp; scorecheck</string>
+    <string name="meta_build_detail_kicker">GEVERIFIEERDE LOADOUT</string>
+    <string name="meta_build_slots_title">Uitgeruste accessoires</string>
+    <string name="meta_build_no_slots">Nog geen slot-accessoires vastgelegd.</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">Betrouwbaarheid: %1$s</string>
+    <string name="meta_build_trust_none">Geen meetgegevens</string>
+    <string name="meta_build_share_btn">Loadout delen</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\nRol: %4$s\nMeta Score: %5$s\nAccessoires:\n%6$s\nPatch: %7$s</string>
+
+    <string name="meta_patch_kicker">OFFICIËLE PATCH-BRIEFING</string>
+    <string name="meta_patch_title">Wijzigingen Season 1 Reloaded (%1$d)</string>
+    <string name="meta_patch_subtitle">Bevestigde wapen- en moduswijzigingen uit officiële patchnotes — los van Meta Score en community-picks.</string>
+    <string name="meta_patch_filter_all">Alle (%1$d)</string>
+    <string name="meta_patch_filter_weapons">Wapens (%1$d)</string>
+    <string name="meta_patch_type_buff">BUFF</string>
+    <string name="meta_patch_type_nerf">NERF</string>
+    <string name="meta_patch_type_new">NIEUW</string>
+    <string name="meta_patch_type_adjustment">AANPASSING</string>
+    <string name="meta_patch_type_fix">FIX</string>
+    <string name="meta_patch_global_label">MW4-wapens &amp; Buy Stations</string>
+    <string name="meta_patch_published">Gepubliceerd %1$s</string>
+    <string name="meta_patch_open_notes">Patchnotes</string>
+    <string name="meta_patch_note_footer">Patchwijzigingen zijn officiële feiten, geen TTK-metingen of een Meta Score.</string>
+
+    <string name="meta_apex_hyeon_auto_effect">Zet salvo-vuur om in volledig automatisch vuur.</string>
+    <string name="meta_apex_hyeon_auto_avail">Season 1-evenement</string>
+    <string name="meta_apex_kastov_545_effect">Zet kaliber om naar 5,45×39 mm-munitie.</string>
+    <string name="meta_apex_kastov_545_avail">Season 1-evenement</string>
+    <string name="meta_apex_jak_barrage_effect">Vuurt klevende explosieve ladingen op oppervlakken en doelen.</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · Evenementpas (In-Season)</string>
+    <string name="meta_apex_m16_burst_effect">Vervangt volautomatisch vuur door gecontroleerde salvo\'s.</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · Evenementpas (In-Season)</string>
+
+    <string name="meta_patch_axion_s1r">Middellange schadeafstand 1: 54,99 m → 59,99 m · Min. schade: 30 → 32 · Gun Kick −8 % · View Kick −10 % · Kogelsnelheid: 880 → 900 m/s.</string>
+    <string name="meta_patch_cronen_osprey_s1r">Max. schade: 31 → 30 · Midden: 28 → 26 · Min.: 26 → 24 · Terugslag +8 % · Kogelsnelheid: 900 → 870 m/s · Headshot-mult.: 1,23 → 1,15.</string>
+    <string name="meta_patch_jak_barrage_s1r">JAK Barrage Apex-conversie (In-Season Event Pass): klevende explosieve ladingen, blokkeert Laser-slot.</string>
+    <string name="meta_patch_m16_burst_s1r">M16 Burst Apex-conversie (In-Season Event Pass): vervangt volautomatisch vuur door gecontroleerde salvo\'s.</string>
+    <string name="meta_patch_mw4_global_s1r">Alle MW4-wapens: minder wapenbeweging bij langdurig vuren (~30 %) en minder flinch (~20 %). Weapon Augments bij Buy Stations gestandaardiseerd op $6.000.</string>
+
+    <string name="meta_compare_btn">Vergelijk (%1$d/2)</string>
+    <string name="meta_compare_open_btn">Vergelijk 2/2</string>
+    <string name="meta_build_create_btn">+ Loadout</string>
+    <string name="meta_build_create_first_btn">Eigen loadout maken</string>
+    <string name="meta_build_empty_custom_title">Bouw &amp; bewaar je eigen loadouts</string>
+    <string name="meta_build_empty_custom_desc">Nog geen loadouts opgeslagen voor %1$s (%2$s). Maak offline een Gunsmith-loadout — met Apex-slotcontrole en optionele schietbaanmetingen.</string>
+    <string name="meta_build_evidence_custom">Eigen</string>
+    <string name="meta_build_compare_add">Vergelijk</string>
+    <string name="meta_build_compare_selected">Gekozen</string>
+    <string name="meta_build_edit_btn">Bewerken</string>
+    <string name="meta_build_delete_btn">Verwijderen</string>
+    <string name="meta_build_subscores_title">Schietbaan-deelscores</string>
+    <string name="meta_build_scenario_info">Scenario: %1$s · %2$d runs · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="one">%1$d accessoire</item>
+        <item quantity="other">%1$d accessoires</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">WAPENARSENAAL &amp; PATCHRADAR</string>
+    <string name="meta_weapons_title">Officiële catalogus (%1$d wapens)</string>
+    <string name="meta_weapons_subtitle">Tik op een wapen voor geverifieerde Season 1 Reloaded-wijzigingen, compatibele Apex-mods en directe loadout-opbouw.</string>
+    <string name="meta_weapons_filter_all">Alle (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">Buffs (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">Nerfs (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">STABIEL</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">Wapendossier</string>
+    <string name="meta_weapons_empty_filter">Geen geverifieerde wapens voor dit rol- en trendfilter.</string>
+
+    <string name="meta_dossier_kicker">OFFICIEEL WAPENDOSSIER</string>
+    <string name="meta_dossier_patches_title">Patchgeschiedenis Season 1 Reloaded</string>
+    <string name="meta_dossier_no_patches">Geen afzonderlijke balanswijziging in Season 1 Reloaded. Valt onder globale MW4-aanpassingen voor sway en flinch.</string>
+    <string name="meta_dossier_apex_title">Compatibele Apex-conversies</string>
+    <string name="meta_dossier_build_for_weapon_btn">Loadout maken voor %1$s</string>
+
+    <string name="meta_editor_kicker_new">NIEUWE EIGEN LOADOUT</string>
+    <string name="meta_editor_kicker_edit">EIGEN LOADOUT BEWERKEN</string>
+    <string name="meta_editor_weapon_label">Wapen</string>
+    <string name="meta_editor_mode_label">Spelmodus</string>
+    <string name="meta_editor_role_label">Rol</string>
+    <string name="meta_editor_name_label">Loadout-naam</string>
+    <string name="meta_editor_name_placeholder">bijv. Hajin Long Range</string>
+    <string name="meta_editor_apex_label">Optionele Apex-conversie</string>
+    <string name="meta_editor_slots_label">Gunsmith-slots</string>
+    <string name="meta_editor_slot_hint">Optionele naam accessoire</string>
+    <string name="meta_editor_slot_blocked_hint">Geblokkeerd door %1$s</string>
+    <string name="meta_editor_score_toggle">Schietbaanmetingen toevoegen</string>
+    <string name="meta_editor_score_toggle_hint">Zonder eigen metingen blijft de Meta Score eerlijk op «—».</string>
+    <string name="meta_editor_scenario_label">Armor Plate-scenario</string>
+    <string name="meta_editor_scenario_3plates">3 platen (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">2 platen</string>
+    <string name="meta_editor_trust_label">Betrouwbaarheidsniveau</string>
+    <string name="meta_editor_samples_label">Testruns: %1$d</string>
+    <string name="meta_editor_factor_value">%1$s: %2$d / 100</string>
+    <string name="meta_editor_preview_score">Live Meta Score-voorbeeld: %1$s</string>
+    <string name="meta_editor_save_btn">Loadout opslaan</string>
+    <string name="meta_editor_cancel_btn">Annuleren</string>
+
+    <string name="meta_compare_kicker">VERGELIJKING NAAST ELKAAR</string>
+    <string name="meta_compare_title">Loadouts vergelijken</string>
+    <string name="meta_compare_mismatch_warning">Afwijkende modus, patch of betrouwbaarheid — vergelijk scores voorzichtig.</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">Betrouwbaarheid</string>
+    <string name="meta_compare_mode_row">Modus · Rol</string>
+    <string name="meta_compare_clear_btn">Selectie wissen</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="one">%1$d extra wijziging tonen</item>
+        <item quantity="other">%1$d extra wijzigingen tonen</item>
+    </plurals>
+    <string name="meta_patch_collapse">Minder wijzigingen tonen</string>
+
+    <string name="meta_apex_csg_crossfire_effect">Akimbo-conversie met dubbele CSG-35-SMG\'s; ruilt precisie in voor vuurvolume op korte afstand.</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · Battle Pass</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">Gun Kick −10 % · View Kick −15 % · SO 898F 19 terugslagcontrole: 10 % → 18 % · Vervangt M4 in Assault-standaardloadout.</string>
+    <string name="meta_patch_ppsh_41_s1r">Max. schadeafstand: 10,01 m → 11 m · Mid Range 1: 19,99 m → 20,98 m · Gun Kick −8 % · View Kick −5 % · ADS: 210 ms → 200 ms.</string>
+    <string name="meta_patch_csg_35_s1r">Max. schade: 26 → 27 · Max. schadeafstand: 11 m → 11,48 m · Gun Kick −5 %.</string>
+    <string name="meta_patch_astaroth_57_s1r">ADS-snelheid verbeterd: 693 ms → 658 ms.</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">ADS-snelheid verbeterd: 610 ms → 590 ms.</string>
+    <string name="meta_patch_iso_nightshade_s1r">Max. schade: 34 → 32 · Max. afstand: 14 m → 12,52 m · Mid: 30 → 29 · Mid Range 1: 24 m → 21,01 m · ADS: 175 ms → 185 ms.</string>
+    <string name="meta_patch_wz_55_striga_s1r">Max. schade: 45 → 44 · Mid-schade 1: 41 → 39 · Mid-afstand 1: 22,99 m → 21,51 m.</string>
+    <string name="meta_patch_vel_46_s1r">Nek- &amp; bovenlichaam-mult.: 1,0 → 0,95 · Vervangt ISO Nightshade in Stalker-standaardloadout.</string>
+
+    <string name="meta_slot_rear_grip">Achtergreep</string>
+    <string name="meta_slot_stock">Kolf</string>
+    <string name="meta_slot_ammunition">Munitie</string>
+    <string name="meta_slot_fire_mod">Vuurmodus</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · TOPLIJST</string>
+    <string name="meta_top_list_subtitle">Tik op een wapen om direct de Meta-loadout, alle opzetstukken &amp; patchwijzigingen te bekijken.</string>
+    <string name="meta_top_list_badge_auto">AUTO-SYNC · v%1$d</string>
+    <string name="meta_top_list_badge_offline">OFFLINE CATALOGUS · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">Tik voor opzetstukken &amp; setup</string>
+    <string name="meta_top_list_tap_dossier">Tik voor wapendossier</string>
+
+    <string name="meta_dossier_loadouts_title">Meta-loadouts &amp; opzetstukken</string>
+    <string name="meta_dossier_no_loadout_title">Nog geen geverifieerde preset-loadout</string>
+    <string name="meta_dossier_no_loadout_desc">Er is nog geen geverifieerde preset-build voor %1$s in %2$s. Bekijk hieronder compatibele opzetstukken of maak je eigen loadout.</string>
+    <string name="meta_dossier_copy_to_custom">Kopie aanpassen</string>
+    <string name="meta_dossier_compatible_attachments_title">Geverifieerde compatibele opzetstukken</string>
+    <string name="meta_dossier_rationale_label">Setup-focus &amp; motivatie</string>
+    <string name="meta_tier_recommended">AANBEVOLEN</string>
+    <string name="meta_tier_alternative">ALTERNATIEF</string>
+    <string name="meta_editor_quick_pick_hint">Geverifieerde opzetstukken (tik om in te vullen):</string>
+    <string name="meta_sync_status_auto">Auto-Sync</string>
+    <string name="meta_sync_status_offline">Offline cache</string>
+    <string name="meta_sync_catalog_version">Catalogus v%1$d</string>
+</resources>

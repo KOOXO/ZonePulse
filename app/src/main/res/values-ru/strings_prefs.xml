@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">АКЦЕНТ HUD</string>
+    <string name="prefs_accent_title">Тактический акцентный цвет</string>
+    <string name="prefs_accent_desc">Проверенные по контрастности пресеты для тёмных сетапов. Цвета живой камеры, Apex и предупреждений остаются фиксированными.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">ПРИЦЕЛ СКАНЕРА</string>
+    <string name="prefs_reticle_title">Сетка видоискателя</string>
+    <string name="prefs_reticle_desc">Выберите способ отображения оптического ориентира в видоискателе сканера.</string>
+    <string name="prefs_reticle_corners">Углы</string>
+    <string name="prefs_reticle_cross">Крест</string>
+    <string name="prefs_reticle_dot">Точка</string>
+    <string name="prefs_reticle_off">Выкл.</string>
+    <string name="prefs_reticle_preview">Предпросмотр</string>
+    <string name="prefs_reticle_color_label">Цвет прицела</string>
+    <string name="prefs_reticle_color_hud">Акцент HUD</string>
+    <string name="prefs_reticle_color_signal">Сигнальный зелёный</string>
+    <string name="prefs_reticle_color_white">Тактический белый</string>
+    <string name="prefs_reticle_color_red">Прицельный красный</string>
+
+    <string name="prefs_platform_kicker">ИГРОВАЯ ПЛАТФОРМА</string>
+    <string name="prefs_local_saved_hint">Сохранено локально на этом устройстве без аккаунта.</string>
+</resources>

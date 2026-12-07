@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">메타</string>
+    <string name="meta_header_subtitle">로드아웃, 패치 사실 &amp; 커스텀 빌드</string>
+    <string name="meta_trust_btn">출처 &amp; 신뢰성</string>
+    <string name="meta_data_bar_local">데이터: %1$s · 로컬 캐시</string>
+    <string name="meta_data_bar_fallback">로컬 기준 데이터 · %1$s</string>
+    <string name="meta_data_date_unknown">날짜 알 수 없음</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">전체</string>
+    <string name="meta_role_close">근거리</string>
+    <string name="meta_role_long_range">원거리</string>
+    <string name="meta_role_sniper_support">스나이퍼 / 지원</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">%1$s (%2$s)에 대해 아직 검증된 로드아웃이 없습니다. 부착물, 역할 및 측정값이 현재 패치 기준으로 검증되면 역할별 최대 2개의 로드아웃이 여기에 표시됩니다.</string>
+    <string name="meta_score_pill_empty">Meta Score: — · 데이터 없음</string>
+    <string name="meta_score_why_btn">왜 «—»인가요?</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">주요 픽을 먼저 표시합니다. 보드를 펼쳐 추적 중인 다른 무기를 확인하세요.</string>
+    <string name="meta_top5_badge">커뮤니티 픽</string>
+    <string name="meta_top5_badge_pending">데이터 확인 대기 중</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="other">%1$s · %2$,d명 플레이어 (최근 24시간) · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="other">다른 무기 %1$d개 더 보기</item>
+    </plurals>
+    <string name="meta_top5_collapse">무기 적게 보기</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">커뮤니티 사용량은 참고용 맥락일 뿐입니다. ZonePulse Meta Score는 자체 테스트 빌드를 사용하며 측정이 완료될 때까지 — 로 유지됩니다.</string>
+    <string name="meta_top5_open_source">%1$s 스냅샷 열기</string>
+    <string name="meta_top5_dmz_title">DMZ 메타는 별도로 추적됩니다</string>
+    <string name="meta_top5_dmz_description">검증된 최신 DMZ 무기 샘플이 없습니다. Battle Royale 및 Resurgence 픽은 DMZ에 재사용하지 않습니다.</string>
+    <string name="meta_top5_no_snapshot_badge">스냅샷 없음</string>
+    <string name="meta_top5_unavailable_title">META 스냅샷을 사용할 수 없음</string>
+    <string name="meta_top5_unavailable_description">사용이 승인될 때까지 이 릴리스에는 커뮤니티 순위가 포함되지 않습니다. ZonePulse는 무기 순위를 절대 지어내지 않습니다.</string>
+
+    <string name="meta_apex_section_desc">패치 노트에서 공식 확인된 부착물 — 슬롯 제한 및 1차 출처 포함.</string>
+    <string name="meta_apex_filter_all">전체 (%1$d)</string>
+    <string name="meta_apex_filter_locked">슬롯 제한 (%1$d)</string>
+    <string name="meta_apex_slot_free">슬롯 제한 없음</string>
+    <string name="meta_apex_slot_blocked_badge">제한됨: %1$s</string>
+    <string name="meta_apex_tap_details">슬롯 확인 &amp; 출처</string>
+
+    <string name="meta_slot_optic">조준경</string>
+    <string name="meta_slot_muzzle">총구</string>
+    <string name="meta_slot_barrel">총열</string>
+    <string name="meta_slot_underbarrel">하부 총열</string>
+    <string name="meta_slot_magazine">탄창</string>
+    <string name="meta_slot_laser">레이저</string>
+
+    <string name="meta_detail_kicker">공식 APEX 부착물</string>
+    <string name="meta_detail_effect_label">공식 효과</string>
+    <string name="meta_detail_availability_label">잠금 해제 / 획득 가능 여부</string>
+    <string name="meta_detail_slots_label">Gunsmith 슬롯 확인</string>
+    <string name="meta_detail_slots_hint">제한된 슬롯은 구조화된 카탈로그 데이터에서 직접 읽어옵니다. 나머지 표준 슬롯은 호환 상태를 유지합니다.</string>
+    <string name="meta_detail_slot_status_free">호환 가능</string>
+    <string name="meta_detail_slot_status_blocked">제한됨</string>
+    <string name="meta_detail_source_label">1차 출처</string>
+    <string name="meta_detail_open_source">패치 노트 열기</string>
+    <string name="meta_detail_share_btn">사실 공유</string>
+    <string name="meta_detail_share_text">ZonePulse · Apex 부착물: %1$s (%2$s)\n효과: %3$s\n상태: %4$s\n슬롯 제한: %5$s\n출처: %6$s (업데이트 %7$s)</string>
+
+    <string name="meta_trust_kicker">데이터 분리 &amp; 신뢰성</string>
+    <string name="meta_trust_title">출처, 용어집 &amp; Meta Score v1</string>
+    <string name="meta_trust_layers_title">엄격하게 분리된 3개 데이터 계층</string>
+    <string name="meta_trust_layer_official">1. 공식 사실</string>
+    <string name="meta_trust_layer_official_desc">무기, Apex 부착물, 슬롯 제한 및 패치 기록을 callofduty.com에서 직접 가져옵니다.</string>
+    <string name="meta_trust_layer_editorial">2. 에디터 추천</string>
+    <string name="meta_trust_layer_editorial_desc">모드 및 역할별로 엄선된 로드아웃 — 공식 게임 발표와 명확히 분리됩니다.</string>
+    <string name="meta_trust_layer_measured">3. 자체 측정 &amp; 신뢰도 (A–C / 데이터 없음)</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score(0–100)와 원샷 표기는 완전한 테스트 프로토콜이 있을 때만 표시됩니다. 지표가 하나라도 빠지면 ZonePulse는 의도적으로 «—»를 표시합니다.</string>
+    <string name="meta_trust_glossary_title">CoD 용어 설명</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill): 지정된 Armor Plates 조건에서 표적을 처치하는 데 걸리는 시간(밀리초).</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights): 무기 조준경을 완전히 조준하는 데 걸리는 시간.</string>
+    <string name="meta_glossary_apex">Apex 부착물: 무기를 변경하고 다른 슬롯을 제한할 수 있는 공식 개조 부착물.</string>
+    <string name="meta_glossary_dmz">DMZ: AI Threat 수준, 임무 및 전용 맵 변형이 포함된 탈출 모드.</string>
+    <string name="meta_trust_sources_title">검증된 1차 출처</string>
+    <string name="meta_trust_open_url_hint">탭하여 열기</string>
+
+    <string name="meta_weapons_verified_pill">검증된 무기 %1$d종</string>
+    <string name="meta_builds_count_zero">0 로드아웃</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="other">%1$d 로드아웃</item>
+    </plurals>
+    <string name="meta_build_status_approved">승인됨</string>
+    <string name="meta_build_status_stale">이전 패치</string>
+    <string name="meta_build_evidence_editorial">에디터 추천</string>
+    <string name="meta_build_evidence_measured">실측</string>
+    <string name="meta_build_evidence_official">공식</string>
+    <string name="meta_build_evidence_community">커뮤니티</string>
+    <string name="meta_build_tap_details">로드아웃 및 점수 확인</string>
+    <string name="meta_build_detail_kicker">검증된 로드아웃</string>
+    <string name="meta_build_slots_title">장착 부착물</string>
+    <string name="meta_build_no_slots">아직 등록된 슬롯 부착물이 없습니다.</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">신뢰도: %1$s</string>
+    <string name="meta_build_trust_none">측정 데이터 없음</string>
+    <string name="meta_build_share_btn">로드아웃 공유</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\n역할: %4$s\nMeta Score: %5$s\n부착물:\n%6$s\n패치: %7$s</string>
+
+    <string name="meta_patch_kicker">공식 패치 브리핑</string>
+    <string name="meta_patch_title">Season 1 Reloaded 변경 사항 (%1$d)</string>
+    <string name="meta_patch_subtitle">공식 패치 노트에서 확인된 무기 및 모드 변경점 — Meta Score 및 커뮤니티 픽과 분리됩니다.</string>
+    <string name="meta_patch_filter_all">전체 (%1$d)</string>
+    <string name="meta_patch_filter_weapons">무기 (%1$d)</string>
+    <string name="meta_patch_type_buff">BUFF</string>
+    <string name="meta_patch_type_nerf">NERF</string>
+    <string name="meta_patch_type_new">신규</string>
+    <string name="meta_patch_type_adjustment">조정</string>
+    <string name="meta_patch_type_fix">수정</string>
+    <string name="meta_patch_global_label">MW4 무기 &amp; Buy Station</string>
+    <string name="meta_patch_published">게시일 %1$s</string>
+    <string name="meta_patch_open_notes">패치 노트</string>
+    <string name="meta_patch_note_footer">패치 변경점은 공식 사실이며 TTK 실측치나 Meta Score가 아닙니다.</string>
+
+    <string name="meta_apex_hyeon_auto_effect">점사 사격을 완전 자동 사격으로 변환합니다.</string>
+    <string name="meta_apex_hyeon_auto_avail">Season 1 이벤트</string>
+    <string name="meta_apex_kastov_545_effect">구경을 5.45×39 mm 탄약으로 변환합니다.</string>
+    <string name="meta_apex_kastov_545_avail">Season 1 이벤트</string>
+    <string name="meta_apex_jak_barrage_effect">표면과 표적에 부착되는 폭발 탄약을 발사합니다.</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · 이벤트 패스 (시즌 중)</string>
+    <string name="meta_apex_m16_burst_effect">완전 자동 사격을 제어된 점사로 전환합니다.</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · 이벤트 패스 (시즌 중)</string>
+
+    <string name="meta_patch_axion_s1r">중거리 피해 사거리 1: 54.99 m → 59.99 m · 최소 피해: 30 → 32 · 총기 반동 −8 % · 시야 흔들림 −10 % · 탄속: 880 → 900 m/s.</string>
+    <string name="meta_patch_cronen_osprey_s1r">최대 피해: 31 → 30 · 중거리: 28 → 26 · 최소: 26 → 24 · 반동 +8 % · 탄속: 900 → 870 m/s · 헤드샷 배수: 1.23 → 1.15.</string>
+    <string name="meta_patch_jak_barrage_s1r">JAK Barrage Apex 개조 (시즌 중 이벤트 패스): 부착형 폭발 탄약, 레이저 슬롯 제한.</string>
+    <string name="meta_patch_m16_burst_s1r">M16 Burst Apex 개조 (시즌 중 이벤트 패스): 완전 자동 사격을 제어 점사로 전환.</string>
+    <string name="meta_patch_mw4_global_s1r">모든 MW4 무기: 지속 사격 시 무기 흔들림(~30 %) 및 피격 플린치(~20 %) 감소. Buy Station의 Weapon Augments 가격 $6,000으로 통일.</string>
+
+    <string name="meta_compare_btn">비교 (%1$d/2)</string>
+    <string name="meta_compare_open_btn">비교 2/2</string>
+    <string name="meta_build_create_btn">+ 로드아웃</string>
+    <string name="meta_build_create_first_btn">커스텀 로드아웃 만들기</string>
+    <string name="meta_build_empty_custom_title">나만의 로드아웃 제작 및 비교</string>
+    <string name="meta_build_empty_custom_desc">%1$s (%2$s)용으로 저장된 로드아웃이 아직 없습니다. Apex 슬롯 제한 확인 및 선택형 사격장 측정을 포함해 오프라인 Gunsmith 로드아웃을 만들어 보세요.</string>
+    <string name="meta_build_evidence_custom">커스텀</string>
+    <string name="meta_build_compare_add">비교</string>
+    <string name="meta_build_compare_selected">선택됨</string>
+    <string name="meta_build_edit_btn">편집</string>
+    <string name="meta_build_delete_btn">삭제</string>
+    <string name="meta_build_subscores_title">사격장 세부 점수</string>
+    <string name="meta_build_scenario_info">시나리오: %1$s · %2$d회 · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="other">%1$d개 부착물</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">무기 아스널 &amp; 패치 레이더</string>
+    <string name="meta_weapons_title">공식 카탈로그 (%1$d종)</string>
+    <string name="meta_weapons_subtitle">무기를 탭해 검증된 Season 1 Reloaded 변경점, 호환 Apex 개조 및 로드아웃 바로 만들기를 확인하세요.</string>
+    <string name="meta_weapons_filter_all">전체 (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">버프 (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">너프 (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">유지</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">무기 도시에</string>
+    <string name="meta_weapons_empty_filter">이 역할 및 트렌드 필터와 일치하는 검증된 무기가 없습니다.</string>
+
+    <string name="meta_dossier_kicker">공식 무기 도시에</string>
+    <string name="meta_dossier_patches_title">Season 1 Reloaded 패치 기록</string>
+    <string name="meta_dossier_no_patches">Season 1 Reloaded에서 별도 수치 밸런스 변경이 없습니다. MW4 공통 흔들림 및 플린치 조정이 적용됩니다.</string>
+    <string name="meta_dossier_apex_title">호환 Apex 개조</string>
+    <string name="meta_dossier_build_for_weapon_btn">%1$s 로드아웃 만들기</string>
+
+    <string name="meta_editor_kicker_new">새 커스텀 로드아웃</string>
+    <string name="meta_editor_kicker_edit">커스텀 로드아웃 편집</string>
+    <string name="meta_editor_weapon_label">무기</string>
+    <string name="meta_editor_mode_label">게임 모드</string>
+    <string name="meta_editor_role_label">역할</string>
+    <string name="meta_editor_name_label">로드아웃 이름</string>
+    <string name="meta_editor_name_placeholder">예: Hajin 장거리</string>
+    <string name="meta_editor_apex_label">선택형 Apex 개조</string>
+    <string name="meta_editor_slots_label">Gunsmith 슬롯</string>
+    <string name="meta_editor_slot_hint">선택형 부착물 이름</string>
+    <string name="meta_editor_slot_blocked_hint">%1$s에 의해 제한됨</string>
+    <string name="meta_editor_score_toggle">사격장 측정치 추가</string>
+    <string name="meta_editor_score_toggle_hint">직접 입력한 측정치가 없으면 Meta Score는 솔직하게 «—»로 유지됩니다.</string>
+    <string name="meta_editor_scenario_label">Armor Plates 시나리오</string>
+    <string name="meta_editor_scenario_3plates">방탄판 3장 (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">방탄판 2장</string>
+    <string name="meta_editor_trust_label">신뢰도 수준</string>
+    <string name="meta_editor_samples_label">테스트 횟수: %1$d</string>
+    <string name="meta_editor_factor_value">%1$s: %2$d / 100</string>
+    <string name="meta_editor_preview_score">Meta Score 미리보기: %1$s</string>
+    <string name="meta_editor_save_btn">로드아웃 저장</string>
+    <string name="meta_editor_cancel_btn">취소</string>
+
+    <string name="meta_compare_kicker">나란히 비교</string>
+    <string name="meta_compare_title">로드아웃 비교</string>
+    <string name="meta_compare_mismatch_warning">모드, 패치 또는 신뢰도가 다릅니다 — 점수를 주의해서 비교하세요.</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">신뢰도</string>
+    <string name="meta_compare_mode_row">모드 · 역할</string>
+    <string name="meta_compare_clear_btn">선택 지우기</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="other">변경 사항 %1$d개 더 보기</item>
+    </plurals>
+    <string name="meta_patch_collapse">변경 사항 접기</string>
+
+    <string name="meta_apex_csg_crossfire_effect">CSG-35 기관단총 양손 아킴보 개조 — 명중률 대신 근거리 화력 밀도를 높입니다.</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · 배틀 패스</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">총기 반동 −10 % · 시야 흔들림 −15 % · SO 898F 19 반동 제어: 10 % → 18 % · Assault 기본 로드아웃에서 M4 대체.</string>
+    <string name="meta_patch_ppsh_41_s1r">최대 피해 사거리: 10.01 m → 11 m · 중거리 1: 19.99 m → 20.98 m · 총기 반동 −8 % · 시야 흔들림 −5 % · ADS: 210 ms → 200 ms.</string>
+    <string name="meta_patch_csg_35_s1r">최대 피해: 26 → 27 · 최대 피해 사거리: 11 m → 11.48 m · 총기 반동 −5 %.</string>
+    <string name="meta_patch_astaroth_57_s1r">ADS 속도 개선: 693 ms → 658 ms.</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">ADS 속도 개선: 610 ms → 590 ms.</string>
+    <string name="meta_patch_iso_nightshade_s1r">최대 피해: 34 → 32 · 최대 사거리: 14 m → 12.52 m · 중거리: 30 → 29 · 중거리 1: 24 m → 21.01 m · ADS: 175 ms → 185 ms.</string>
+    <string name="meta_patch_wz_55_striga_s1r">최대 피해: 45 → 44 · 중거리 피해 1: 41 → 39 · 중거리 사거리 1: 22.99 m → 21.51 m.</string>
+    <string name="meta_patch_vel_46_s1r">목·상체 배수: 1.0 → 0.95 · Stalker 기본 로드아웃에서 ISO Nightshade 대체.</string>
+
+    <string name="meta_slot_rear_grip">후방 손잡이</string>
+    <string name="meta_slot_stock">개머리판</string>
+    <string name="meta_slot_ammunition">탄약</string>
+    <string name="meta_slot_fire_mod">사격 개조</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · TOP 리스트</string>
+    <string name="meta_top_list_subtitle">무기를 탭하여 메타 로드아웃, 장착 부착물 및 패치 변경 사항을 바로 확인하세요.</string>
+    <string name="meta_top_list_badge_auto">자동 동기화 · v%1$d</string>
+    <string name="meta_top_list_badge_offline">오프라인 카탈로그 · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">부착물 및 세팅 보기</string>
+    <string name="meta_top_list_tap_dossier">무기 정보 보기</string>
+
+    <string name="meta_dossier_loadouts_title">메타 로드아웃 &amp; 부착물</string>
+    <string name="meta_dossier_no_loadout_title">검증된 기본 로드아웃 없음</string>
+    <string name="meta_dossier_no_loadout_desc">%2$s 모드 %1$s의 검증된 프리셋이 아직 없습니다. 아래 호환 부착물을 확인하거나 직접 로드아웃을 만드세요.</string>
+    <string name="meta_dossier_copy_to_custom">복사해서 수정</string>
+    <string name="meta_dossier_compatible_attachments_title">검증된 호환 부착물</string>
+    <string name="meta_dossier_rationale_label">세팅 포인트</string>
+    <string name="meta_tier_recommended">추천</string>
+    <string name="meta_tier_alternative">대안</string>
+    <string name="meta_editor_quick_pick_hint">검증된 부착물 (탭하여 입력):</string>
+    <string name="meta_sync_status_auto">자동 동기화</string>
+    <string name="meta_sync_status_offline">오프라인 캐시</string>
+    <string name="meta_sync_catalog_version">카탈로그 v%1$d</string>
+</resources>

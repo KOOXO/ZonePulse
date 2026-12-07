@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.scanner.CameraAnalyzerFilterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.637Z" hostname="HOME" time="0.011">
+  <properties/>
+  <testcase name="focusFilterExcludesEdgeClutterWhileFullFrameKeepsAll" classname="com.zonepulse.app.scanner.CameraAnalyzerFilterTest" time="0.007"/>
+  <testcase name="cleansPunctuationAndStraySingleCharNoiseWithoutAlteringRealTokens" classname="com.zonepulse.app.scanner.CameraAnalyzerFilterTest" time="0.003"/>
+  <testcase name="sortsSameRowBlocksDeterministicallyLeftToRight" classname="com.zonepulse.app.scanner.CameraAnalyzerFilterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

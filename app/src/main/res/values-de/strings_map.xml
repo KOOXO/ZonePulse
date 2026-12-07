@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">Datenstand: %1$s · Lokal im Cache</string>
+    <string name="map_ext_date_unknown">Stand unbekannt</string>
+    <string name="map_ext_briefing_btn">Regeln &amp; Quelle</string>
+
+    <string name="map_ext_rule_label">MODUS-REGELN</string>
+    <string name="map_ext_rule_br">Gulag aktiv · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">Autom. Redeploy · Kein Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">KI-Threat-Stufen (keine Operator-Anzeige) · Missionen &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">Aufträge · 0</string>
+    <string name="map_ext_tap_source_hint">Quelle antippen zum Öffnen</string>
+
+    <string name="map_briefing_kicker">VERIFIZIERTES KARTEN-BRIEFING</string>
+    <string name="map_briefing_mode_rules_title">Belegter Modus-Kontext</string>
+    <string name="map_briefing_mode_desc_br">Battle Royale nutzt den Gulag für die Rückkehr nach dem ersten Ausscheiden neben Buy Stations (Vorratsstationen), Aufträgen und Armor Plates (Panzerplatten).</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgence nutzt automatische Wiedereinstiege (Redeploy) über den Squad. In diesem Modus gibt es keinen Gulag.</string>
+    <string name="map_briefing_mode_desc_dmz">DMZ-Threat beschreibt die erwartete KI-Gegnerreaktion in einem Gebiet — keine Bewertung menschlicher Operator. Exfil und Missionen bestimmen den Einsatz.</string>
+    <string name="map_briefing_gaps_title">Offener Karten-Datenstand</string>
+    <string name="map_briefing_gaps_body">Offizielle Modus-Rotation und Primärquellen sind belegt. Lizenzierte Kartenkacheln, POI-Koordinaten und Bunker-/Schlüsselmarker bleiben bewusst leer (0 POIs), bis geprüfte Pakete vorliegen.</string>
+    <string name="map_briefing_source_title">Primärquelle</string>
+    <string name="map_briefing_open_source">Offizielle Quelle öffnen</string>
+
+    <string name="map_pack_kicker">KARTENPAKET &amp; BRIEFING</string>
+    <string name="map_pack_unavailable_pill">Kein Kartenpaket</string>
+    <string name="map_pack_empty_title">Kein geprüftes Kartenpaket / keine POIs verfügbar</string>
+    <string name="map_pack_empty_badge">ROTATION &amp; QUELLEN BELEGT · NOCH KEINE KARTENBASIS</string>
+    <string name="map_pack_empty_desc">Für %1$s (%2$s) sind offizielle Modus-Rotation und Quellen belegt. Kartenbasis, POI-Koordinaten und Bunker-Marker sind für diese Karte aktuell nicht verfügbar.</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Rückkehr in Season 1</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Rückkehr in Season 1</string>
+    <string name="map_desc_hajin_dmz">DMZ-Einsätze in Hajin</string>
+    <string name="map_desc_x01_dmz">Unterirdische Anlage unter Hajin</string>
+</resources>

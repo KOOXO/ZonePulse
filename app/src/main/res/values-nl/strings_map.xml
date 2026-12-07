@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">Gegevens: %1$s · Lokale cache</string>
+    <string name="map_ext_date_unknown">Datum onbekend</string>
+    <string name="map_ext_briefing_btn">Regels &amp; bron</string>
+
+    <string name="map_ext_rule_label">MODUSREGELS</string>
+    <string name="map_ext_rule_br">Gulag actief · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">Automatische redeploy · Geen Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">AI Threat-niveaus (geen spelersdreiging) · Missies &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">Contracten · 0</string>
+    <string name="map_ext_tap_source_hint">Tik op bron om te openen</string>
+
+    <string name="map_briefing_kicker">GEVERIFIEERDE KAARTBRIEFING</string>
+    <string name="map_briefing_mode_rules_title">Geverifieerde moduscontext</string>
+    <string name="map_briefing_mode_desc_br">Battle Royale gebruikt The Gulag voor redeploys na de eerste uitschakeling, samen met Buy Stations, Contracten en Armor Plates.</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgence gebruikt automatische squad-redeploys. Er is geen Gulag in deze modus.</string>
+    <string name="map_briefing_mode_desc_dmz">DMZ Threat beschrijft de verwachte reactie van AI-strijders in een zone — niet het gevaar van menselijke operators. Exfil en missies bepalen de extractie.</string>
+    <string name="map_briefing_gaps_title">Open kaartdatastatus</string>
+    <string name="map_briefing_gaps_body">De officiële modusrotatie en primaire bronnen zijn geverifieerd. Gelicentieerde kaarttegels, POI-coördinaten en bunker-/sleutelmarkers blijven leeg (0 POIs) totdat geverifieerde assets zijn geladen.</string>
+    <string name="map_briefing_source_title">Primaire bron</string>
+    <string name="map_briefing_open_source">Officiële bron openen</string>
+
+    <string name="map_pack_kicker">KAARTPAKKET &amp; BRIEFING</string>
+    <string name="map_pack_unavailable_pill">Geen kaartpakket</string>
+    <string name="map_pack_empty_title">Geen geverifieerd kaartpakket of POIs beschikbaar</string>
+    <string name="map_pack_empty_badge">ROTATIE &amp; BRONNEN BEVESTIGD · NOG GEEN KAARTBASIS</string>
+    <string name="map_pack_empty_desc">Voor %1$s (%2$s) zijn de officiële modusrotatie en bronnen geverifieerd. Kaarttegels, POI-coördinaten en bunkermarkers zijn nog niet beschikbaar.</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Terugkeer in Season 1</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Terugkeer in Season 1</string>
+    <string name="map_desc_hajin_dmz">DMZ-operaties in Hajin</string>
+    <string name="map_desc_x01_dmz">Ondergrondse faciliteit onder Hajin</string>
+</resources>

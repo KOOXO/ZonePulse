@@ -1,0 +1,92 @@
+name: Watch Official CoD Patch Notes
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-official-patchnotes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check callofduty.com/patchnotes against bundled catalog sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.request
+
+          with open("app/src/main/assets/catalog-seed.json", "r", encoding="utf-8") as fh:
+              catalog = json.load(fh)
+
+          known_urls = {src["url"].rstrip("/") for src in catalog.get("sources", [])}
+          req = urllib.request.Request(
+              "https://www.callofduty.com/patchnotes",
+              headers={"User-Agent": "ZonePulse-PatchWatcher/1.0 (+https://github.com)"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  html = resp.read().decode("utf-8", errors="ignore")
+          except Exception as exc:
+              print(f"Skipping check due to fetch error: {exc}")
+              raise SystemExit(0)
+
+          matches = sorted(
+              set(
+                  re.findall(
+                      r"https://www\.callofduty\.com(?:/[a-z]{2})?/patchnotes/\d{4}/\d{2}/[a-z0-9\-]+",
+                      html,
+                      flags=re.IGNORECASE,
+                  )
+              )
+          )
+          warzone_links = [
+              u for u in matches
+              if "warzone" in u.lower() or "mw4" in u.lower() or "modern-warfare" in u.lower()
+          ]
+          new_links = [u for u in warzone_links if u.rstrip("/") not in known_urls]
+
+          print(f"Found {len(warzone_links)} Warzone/MW4 patch links, {len(new_links)} untracked.")
+          if not new_links:
+              raise SystemExit(0)
+
+          existing = subprocess.check_output(
+              ["gh", "issue", "list", "--state", "open", "--label", "patch-watch", "--json", "title,body"],
+              text=True,
+          )
+          already_reported = existing
+          unreported = [u for u in new_links if u not in already_reported]
+          if not unreported:
+              print("All newly detected patch note URLs already have an open tracking issue.")
+              raise SystemExit(0)
+
+          body_lines = [
+              "Neue offizielle Patchnote-URLs auf `callofduty.com/patchnotes` erkannt, die noch nicht in `app/src/main/assets/catalog-seed.json` verzeichnet sind:",
+              "",
+              *[f"- {url}" for url in unreported],
+              "",
+              "### Checkliste vor Veröffentlichung eines Katalog-Updates",
+              "- [ ] Nur verifizierte Fakten (Waffen, Aufsätze, gesperrte Slots, Patch-Deltas) eintragen",
+              "- [ ] `catalogVersion` monoton erhöhen & `patchId` / `patchLabel` aktualisieren",
+              "- [ ] `DMZ` strikt von `BATTLE_ROYALE` und `RESURGENCE` getrennt halten",
+              "- [ ] `:app:testDebugUnitTest` ausführen (validiert Schema & `USER_CUSTOM`-Schutz)",
+              "- [ ] Paket via `publish-catalog.yml` mit `CatalogSigner.java` signieren & ausrollen",
+          ]
+          subprocess.check_call([
+              "gh", "issue", "create",
+              "--title", f"Patch Watch: {len(unreported)} neue offizielle Patchnote-Quelle(n)",
+              "--label", "patch-watch",
+              "--body", "\n".join(body_lines),
+          ])
+          PY

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">البيانات: %1$s · ذاكرة محلية</string>
+    <string name="map_ext_date_unknown">التاريخ غير معروف</string>
+    <string name="map_ext_briefing_btn">القواعد والمصدر</string>
+
+    <string name="map_ext_rule_label">قواعد الطور</string>
+    <string name="map_ext_rule_br">Gulag نشط · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">إعادة انتشار تلقائية · بدون Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">مستويات AI Threat (ليست خطر اللاعبين) · المهام و Exfil</string>
+
+    <string name="map_ext_layer_contracts">العقود · 0</string>
+    <string name="map_ext_tap_source_hint">اضغط على المصدر للفتح</string>
+
+    <string name="map_briefing_kicker">إحاطة الخريطة المُوثّقة</string>
+    <string name="map_briefing_mode_rules_title">سياق الطور المُوثّق</string>
+    <string name="map_briefing_mode_desc_br">يستخدم Battle Royale طور The Gulag لإعادة الانتشار بعد الإقصاء الأول إلى جانب Buy Stations والعقود و Armor Plates.</string>
+    <string name="map_briefing_mode_desc_resurgence">يستخدم Resurgence إعادة انتشار تلقائية تعتمد على الفريق. لا يوجد Gulag في هذا الطور.</string>
+    <string name="map_briefing_mode_desc_dmz">يصف DMZ Threat رد فعل مقاتلي الذكاء الاصطناعي المتوقع في المنطقة — وليس خطر اللاعبين البشريين. يحدد Exfil والمهام عملية الإجلاء.</string>
+    <string name="map_briefing_gaps_title">حالة بيانات الخريطة المفتوحة</string>
+    <string name="map_briefing_gaps_body">تم التحقق من تناوب الأطوار الرسمي والمصادر الأولية. تبقى مربعات الخريطة المرخصة وإحداثيات POIs وعلامات المخابئ/المفاتيح فارغة (0 POI) حتى تحميل أصول مُوثّقة.</string>
+    <string name="map_briefing_source_title">المصدر الأولي</string>
+    <string name="map_briefing_open_source">فتح المصدر الرسمي</string>
+
+    <string name="map_pack_kicker">حزمة الخريطة والإحاطة</string>
+    <string name="map_pack_unavailable_pill">لا توجد حزمة خريطة</string>
+    <string name="map_pack_empty_title">لا تتوفر حزمة خريطة أو POIs مُوثّقة</string>
+    <string name="map_pack_empty_badge">التناوب والمصادر مُوثّقة · لا توجد قاعدة خريطة بعد</string>
+    <string name="map_pack_empty_desc">بالنسبة إلى %1$s (%2$s)، تم التحقق من تناوب الأطوار الرسمي والمصادر. مربعات الخريطة وإحداثيات POIs وعلامات المخابئ غير متاحة حاليًا.</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">العودة في Season 1</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">العودة في Season 1</string>
+    <string name="map_desc_hajin_dmz">عمليات DMZ في Hajin</string>
+    <string name="map_desc_x01_dmz">منشأة تحت الأرض أسفل Hajin</string>
+</resources>

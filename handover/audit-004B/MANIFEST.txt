@@ -1,0 +1,552 @@
+ZONEPULSE - AUDIT 004B HANDOVER MANIFEST
+Generated: 2026-12-05T17:11:20+01:00
+Project Root: D:\ZonePuls
+Total Packaged Files (excluding MANIFEST.txt): 78
+====================================================================================================
+
+File: apk/app-debug.apk
+  OriginalPath : app/build/outputs/apk/debug/app-debug.apk
+  SizeBytes    : 71869297
+  SHA256       : 23B830D4373FC99647FEC275A4E49152EF2B2F6BBD9B24186B621B357182EA5B
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:31+01:00
+
+File: apk/app-debug.apk.sha256
+  OriginalPath : GENERATED (SHA-256 of app/build/outputs/apk/debug/app-debug.apk)
+  SizeBytes    : 81
+  SHA256       : 10A6C6CBFA729F07393704D8A7F226A06A79C59CD415B705998253D4A4E3331F
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:11:20+01:00
+
+File: apk/debug-output-metadata.json
+  OriginalPath : app/build/outputs/apk/debug/output-metadata.json
+  SizeBytes    : 401
+  SHA256       : 298858A3BB87704B5D5126BBE8E18A7A262F34CD2F20E1B73FD72CFD0B527E73
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:31+01:00
+
+File: apk/release-output-metadata.json
+  OriginalPath : app/build/outputs/apk/release/output-metadata.json
+  SizeBytes    : 734
+  SHA256       : B106D255E21B185FE2CA3485FD4ACB08AEE2E8951E0CD3104063591D565BB861
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:03:34+01:00
+
+File: database/6.json
+  OriginalPath : app/schemas/com.zonepulse.app.data.ZonePulseDatabase/6.json
+  SizeBytes    : 48511
+  SHA256       : 7E8983BDCA851900D327E5DC04343CB604A7D5BDB23D3542B91AF76662B10C27
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T12:55:09+01:00
+
+File: database/7.json
+  OriginalPath : app/schemas/com.zonepulse.app.data.ZonePulseDatabase/7.json
+  SizeBytes    : 56404
+  SHA256       : 5B5D7228D3633912149A9AA895F9AC37FB24CB2B31B335549C144BCD5BADD747
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:57:56+01:00
+
+File: database/ZonePulseDatabase_AutoMigration_6_7_Impl.kt
+  OriginalPath : app/build/generated/ksp/debug/kotlin/com/zonepulse/app/data/ZonePulseDatabase_AutoMigration_6_7_Impl.kt
+  SizeBytes    : 4796
+  SHA256       : F043DF86351CD7DAC60A1E1719511491CE39CF06B87EDADFD04AA43CFB982AE6
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:58:59+01:00
+
+File: database/ZonePulseDatabaseMigrationTest.kt
+  OriginalPath : app/src/androidTest/java/com/zonepulse/app/data/ZonePulseDatabaseMigrationTest.kt
+  SizeBytes    : 21221
+  SHA256       : 62D529F18F10403FD9B5D8E4CA3BE0239F3056D590E0282E9FE05519F9DF13E5
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:57:11+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.data.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.data.html
+  SizeBytes    : 2177
+  SHA256       : 692E1DF8E95D29E6320AF54CF14D3569A61814EB2765108F1133D1E00D4B3A5E
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.data.knowledge.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.data.knowledge.html
+  SizeBytes    : 2015
+  SHA256       : B3A7AEDC96EDBC75573DB9359C1963AB55ED966D4808CD4D180089E47A4C73EE
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.data.knowledge.KnowledgeEngineInstrumentationTest.html
+  SizeBytes    : 3453
+  SHA256       : 22F9F710F6A3594B9F224F383757F4D36F71A3E1CE22774A94D04156B87FF257
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.data.WeaponCatalogDaoTest.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.data.WeaponCatalogDaoTest.html
+  SizeBytes    : 2740
+  SHA256       : BCAB8BA42162208BE62C3059DC8C3E073D0632AE98F4C74FCE5425AE5C648BBE
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.data.ZonePulseDatabaseMigrationTest.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.data.ZonePulseDatabaseMigrationTest.html
+  SizeBytes    : 2470
+  SHA256       : 8C2EB1F925E6B717DF1CC0534F5F27BDF7F185ED87161909897291C880E546E1
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.scanner.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.scanner.html
+  SizeBytes    : 2005
+  SHA256       : 22D1609CFE2F2667DD9886423663B23AB3032CCE0086F68EBFB5662DB788089E
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/com.zonepulse.app.scanner.ScannerIntelligenceEngineInstrumentationTest.html
+  SizeBytes    : 2977
+  SHA256       : 45739E04E025F66728876B414CF0F83DDC52D8E3D7C235299E56FA86F27856EB
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/css/base-style.css
+  OriginalPath : app/build/reports/androidTests/connected/debug/css/base-style.css
+  SizeBytes    : 2428
+  SHA256       : 2851D0B2F14F4FF1B75F0D01438887911EB474E235BE93E561709227CEFB18DB
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/css/style.css
+  OriginalPath : app/build/reports/androidTests/connected/debug/css/style.css
+  SizeBytes    : 1798
+  SHA256       : F1B366319836F8726D0939654D0EEDDFC5B20F67D9E5954B9A1632C60F2F31BF
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/index.html
+  OriginalPath : app/build/reports/androidTests/connected/debug/index.html
+  SizeBytes    : 3546
+  SHA256       : F8E76847566138193EDCAF5EBADA1E627112EFB2E5624ACED83667A8F5845891
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-html/js/report.js
+  OriginalPath : app/build/reports/androidTests/connected/debug/js/report.js
+  SizeBytes    : 2933
+  SHA256       : 0AA306F94805890682C639B2D5C06108801D64B859A171A3C6EEA66C8BAB4C6A
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/instrumentation-xml/TEST-Medium_Phone_API_37.0(AVD) - 17.xml
+  OriginalPath : app/build/outputs/androidTest-results/connected/debug/TEST-Medium_Phone_API_37.0(AVD) - 17.xml
+  SizeBytes    : 7328
+  SHA256       : 76C33685DD2C6159C4356418B3BC6EFF65982AD4B30F6795AA42C77ABFC20A24
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:01:31+01:00
+
+File: reports/lint/lint-results-debug.txt
+  OriginalPath : app/build/reports/lint-results-debug.txt
+  SizeBytes    : 23024
+  SHA256       : 88954C8E05A0A56086E25563EED4FA3BA56254B7ABE82C7745FF4CC6F3C024A0
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:04:33+01:00
+
+File: reports/lint/lint-results-debug.xml
+  OriginalPath : app/build/reports/lint-results-debug.xml
+  SizeBytes    : 64904
+  SHA256       : 618D69A42585E8E0A0A54FB0C63A28F7D3D43DFDB4799096C7D82BFF3B69E776
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T17:04:33+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest/index.html
+  SizeBytes    : 2737
+  SHA256       : 8AA259BA7D4CC22462EC7B3441C4036CEFA916C99E41E69D0A21E76661E4F34F
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.arsenal.MetaWeaponCatalogTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.arsenal.MetaWeaponCatalogTest/index.html
+  SizeBytes    : 3864
+  SHA256       : 5BEE85B77742A772BF80751B3BA2AC837A4597DE3D71A8E1E9EABC50E3B0416E
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.knowledge.GeometryValidatorTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.knowledge.GeometryValidatorTest/index.html
+  SizeBytes    : 3981
+  SHA256       : BE644D1806A782939F6419420274F99D64A208E7336CED09715B5692A5CD85A0
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest/index.html
+  SizeBytes    : 3606
+  SHA256       : 12F72A314785C7817D942F48520F0A34212CA568EC762ED4F9E77D375B5731EC
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.map.MapGeometryJsonParserTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.map.MapGeometryJsonParserTest/index.html
+  SizeBytes    : 3368
+  SHA256       : 091B0EBFBDAC06F6AA4FE244809C196528C35B76BC31A2E138094946BB2FDA60
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.sync.CatalogPayloadParserTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.sync.CatalogPayloadParserTest/index.html
+  SizeBytes    : 3672
+  SHA256       : 70F293552D7A1064DA24364F31D9C15FDCE8EC1C1916C702E1549D090FAD617C
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.sync.CatalogSignatureVerifierTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.sync.CatalogSignatureVerifierTest/index.html
+  SizeBytes    : 3001
+  SHA256       : 548A1721A9192E9D5B6BC2E63D2FD6A28C2D13B6ADD1BC5FB3F76312A4A8F895
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest/index.html
+  SizeBytes    : 3393
+  SHA256       : 184D7F05AD3EDFB9517EF4DCE653ECCA0AAB8D840F7EEF9C5B16B0A902D1197C
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.scanner.CameraAnalyzerFilterTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.scanner.CameraAnalyzerFilterTest/index.html
+  SizeBytes    : 3333
+  SHA256       : 9CA5934A682428FAEE2137DD5435EF38427ECC64A487BBAF3F003CAA02E013FD
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.scanner.ScannerOcrNormalizerTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.scanner.ScannerOcrNormalizerTest/index.html
+  SizeBytes    : 4538
+  SHA256       : EB1DB4EA268E288CE272472A66E8F5D9A8D629C2AE4A01DF8726842FD97EA406
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.ui.arsenal.MetaCatalogStateTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.ui.arsenal.MetaCatalogStateTest/index.html
+  SizeBytes    : 3648
+  SHA256       : 6BF90683377C9CC69E8EF13DE16650C9B617108A0BB1F710AD2BC295179D98BC
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.ui.state.CompanionUiStateTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.ui.state.CompanionUiStateTest/index.html
+  SizeBytes    : 4173
+  SHA256       : 6C767F41395E63FEF2C506F08354674AB4670CB4DC9DFEBD314816B66C932373
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.ui.state.OcrContextMatcherTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.ui.state.OcrContextMatcherTest/index.html
+  SizeBytes    : 3572
+  SHA256       : 9EF49BECAFD88780DCBC8600546CBEE92F5B7F8D298846105B14D8833A312718
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.ui.state.OcrReadoutLatchTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.ui.state.OcrReadoutLatchTest/index.html
+  SizeBytes    : 3250
+  SHA256       : D6F0057945833C163BE460AD19B81020F771CA4EBDF5F14F777BCF25E9E6FE8A
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/com.zonepulse.app.ui.state.OcrTextStabilizerTest/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/com.zonepulse.app.ui.state.OcrTextStabilizerTest/index.html
+  SizeBytes    : 3250
+  SHA256       : A7463CD0B3D92CB5008782C8BCCB3AEED4F984E4F441DD27DA391D4A90E8A919
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/css/base-style.css
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/css/base-style.css
+  SizeBytes    : 2819
+  SHA256       : 57E77ADEC7C2CAA9FEA27FE15EB69F426EDB930CC59EC48158457D7D07DBE4B5
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T01:30:23+01:00
+
+File: reports/unit-tests-html/css/style.css
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/css/style.css
+  SizeBytes    : 2266
+  SHA256       : 90C81F5432087E33935B51D6D0EA31E2684B32DFBC9D5E80B90FFDE83E948D5D
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T01:30:23+01:00
+
+File: reports/unit-tests-html/index.html
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/index.html
+  SizeBytes    : 7442
+  SHA256       : E5759A7E5BE9D9701C40D1267654FE3382324EAC5B3B333AFEED2FC8546DB0EA
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-html/js/report.js
+  OriginalPath : app/build/reports/tests/testDebugUnitTest/js/report.js
+  SizeBytes    : 9362
+  SHA256       : 1BBAF1762DCDD4F5B1F8F7AD9B398D24E53FDF12F9DDCD4C4C785458ECF4BADD
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T01:30:23+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest.xml
+  SizeBytes    : 501
+  SHA256       : 664BF5AFE02298FE8B22285C01BF51701640FA992FF00AD91532DE446A208A68
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.arsenal.MetaWeaponCatalogTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.arsenal.MetaWeaponCatalogTest.xml
+  SizeBytes    : 1043
+  SHA256       : F37AFEB95691932FF66CA8DDCB99F4C37AD0CFFFCC4A8D37BC0980364B7061BA
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.knowledge.GeometryValidatorTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.knowledge.GeometryValidatorTest.xml
+  SizeBytes    : 1137
+  SHA256       : 1F5D7A6D6674807687D5DE96AF51885107DC6E7197429ADAA816023F2FDCB7C0
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest.xml
+  SizeBytes    : 967
+  SHA256       : 09247F64E7FDA1B1D75CEB97E9158F8F4084E4F74C8E31013870A046B0DA4CE1
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.map.MapGeometryJsonParserTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.map.MapGeometryJsonParserTest.xml
+  SizeBytes    : 817
+  SHA256       : B025BD745A6D808359737A68F733C7AB689BA4A3C8B5095BF274ADEEFBC5134F
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.sync.CatalogPayloadParserTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.sync.CatalogPayloadParserTest.xml
+  SizeBytes    : 970
+  SHA256       : ED68D338BFB96A70872A26407643BF4232CEAD8E858FD22DA2F8D520D3FA4E20
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.sync.CatalogSignatureVerifierTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.sync.CatalogSignatureVerifierTest.xml
+  SizeBytes    : 636
+  SHA256       : F413AFD41D51353CB387CEE17895E1BB541D52B4D50925BD04D134819B91C97B
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.data.sync.KnowledgeCatalogPayloadParserTest.xml
+  SizeBytes    : 851
+  SHA256       : 8C44BD3123A29A3C42D71C652B583FC08DE6EF3CB99D6478FB40F80B8190F102
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.scanner.CameraAnalyzerFilterTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.scanner.CameraAnalyzerFilterTest.xml
+  SizeBytes    : 794
+  SHA256       : B54D45B17552097EDA2EECED08FDF3DDA5C5572489890930AD72B34DB637CCC1
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.scanner.ScannerOcrNormalizerTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.scanner.ScannerOcrNormalizerTest.xml
+  SizeBytes    : 1392
+  SHA256       : 147F5B8D19DE920304D62991BF85A23B595D6C579FE04C5C571FFBBBE6AA9E2B
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.ui.arsenal.MetaCatalogStateTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.ui.arsenal.MetaCatalogStateTest.xml
+  SizeBytes    : 948
+  SHA256       : 5E141A2FAFC8E2C1BF6917E142664BBC95C1963EAC75E7C88C0BFE107CC5F6E1
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.ui.state.CompanionUiStateTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.ui.state.CompanionUiStateTest.xml
+  SizeBytes    : 1194
+  SHA256       : 5535195ACCB74BAC6A49997996F44E99EA8D1F7131D06B3232002C4A14B23194
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.ui.state.OcrContextMatcherTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.ui.state.OcrContextMatcherTest.xml
+  SizeBytes    : 905
+  SHA256       : FFB64B3458EE4F01D1D37A135769CEAC26A77D7C4C01DCBE1265CF8D71FD7D48
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.ui.state.OcrReadoutLatchTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.ui.state.OcrReadoutLatchTest.xml
+  SizeBytes    : 743
+  SHA256       : 1172D4C5682F8F3F64329FF3E7B9BD0EBDFD853CCD8135B21CAD3F9D515EC17C
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: reports/unit-tests-xml/TEST-com.zonepulse.app.ui.state.OcrTextStabilizerTest.xml
+  OriginalPath : app/build/test-results/testDebugUnitTest/TEST-com.zonepulse.app.ui.state.OcrTextStabilizerTest.xml
+  SizeBytes    : 748
+  SHA256       : 577BC9BB4CC6D9E4F68C3DCF6BF2683D238B75B1DE6A1DF2785BCB7F0F1F4064
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:59:20+01:00
+
+File: source/AssetMapGeometryRepository.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/map/AssetMapGeometryRepository.kt
+  SizeBytes    : 1799
+  SHA256       : CD22844DA655EE9BBF7C1E7CEFDF39EEFD5D9584FBB12332CE1ED9681653A7CD
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:50:20+01:00
+
+File: source/CatalogPayloadParser.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/sync/CatalogPayloadParser.kt
+  SizeBytes    : 39135
+  SHA256       : BEEEC9D9582C3B4CE5FAA419DBD96A613A1A776B7ED1E80EE3B3DECA14FBCB67
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:55:44+01:00
+
+File: source/CatalogSyncModels.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/sync/CatalogSyncModels.kt
+  SizeBytes    : 3192
+  SHA256       : C895BFBE1DCC988C7E0C5B8F2ED6F7D0BF7EB586CC71787D051A11408476E5A6
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:54:58+01:00
+
+File: source/CatalogSyncRepository.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/sync/CatalogSyncRepository.kt
+  SizeBytes    : 22031
+  SHA256       : 9226739ECE114B7FB215C4632A7DD81B24F3EBD71BFC79829106B0BF5FCCEB58
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:58:50+01:00
+
+File: source/Entities.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/Entities.kt
+  SizeBytes    : 14298
+  SHA256       : 16394E0DD988A400414D0238439B2B7151146F7E956BB179F9928E9DD22F32A8
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:50:53+01:00
+
+File: source/GeometryValidator.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/knowledge/GeometryValidator.kt
+  SizeBytes    : 16717
+  SHA256       : 7BC65464C0C010F638B2E225B147227BA94DC3198B88E9F2D43400973CF095D1
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:49:55+01:00
+
+File: source/KnowledgeDao.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/knowledge/KnowledgeDao.kt
+  SizeBytes    : 15850
+  SHA256       : 520D2082E8D637C393442F0B91B3F3B4E7AF0D460917EDE8588E5A8203CF7706
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:54:30+01:00
+
+File: source/KnowledgeModels.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/knowledge/KnowledgeModels.kt
+  SizeBytes    : 9268
+  SHA256       : FB58DD5B9C0DAD23629B8C1CF7ACE0109A45FD55861710FCEF03944787858F50
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:51:30+01:00
+
+File: source/KnowledgeRepository.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/knowledge/KnowledgeRepository.kt
+  SizeBytes    : 3914
+  SHA256       : AE18B8F02437FD10645EA1C8656DE25ABEC8C456DFF91FD3913E4EEC4642C63F
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:52:01+01:00
+
+File: source/MapGeometryJsonParser.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/map/MapGeometryJsonParser.kt
+  SizeBytes    : 8989
+  SHA256       : 3EC8C5ED21E7C67863582A726E15D746440DDCAEA96F57F2D838C0352513A81C
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:50:15+01:00
+
+File: source/MapGeometryModels.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/map/MapGeometryModels.kt
+  SizeBytes    : 4648
+  SHA256       : BE8DE5DC586D7C2F3FAD17FD76615E95B32D84AF71B96779C2BFC93E489A83D1
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:50:13+01:00
+
+File: source/MapGeometryRepository.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/map/MapGeometryRepository.kt
+  SizeBytes    : 311
+  SHA256       : B8C9DFECF94F93DFDB9B911C0C5906A4B6E956550A4FA621F5C03DFCF67E81A6
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:50:16+01:00
+
+File: source/RoomKnowledgeRepository.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/knowledge/RoomKnowledgeRepository.kt
+  SizeBytes    : 42584
+  SHA256       : 8811DD69B25D1C9CBFBCD44DFF6619F8370A0248FA87AE6D466A75AEF4151C1B
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:58:44+01:00
+
+File: source/ScannerIntelligenceEngine.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/scanner/ScannerIntelligenceEngine.kt
+  SizeBytes    : 33086
+  SHA256       : A7FA6DA1993C4DBF5E6536A137CA84C90DC0940E22290F5658F7D821DBA78DD2
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:53:51+01:00
+
+File: source/ScannerIntelModels.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/scanner/ScannerIntelModels.kt
+  SizeBytes    : 2924
+  SHA256       : EF012565E3997023A5FA74189A5D40640089EC0C2BF51FC56EBC6048B718C36B
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:53:25+01:00
+
+File: source/ZonePulseDatabase.kt
+  OriginalPath : app/src/main/java/com/zonepulse/app/data/ZonePulseDatabase.kt
+  SizeBytes    : 14873
+  SHA256       : 0CBD69F828411B294CFCB9FF1858141C2FCAAAF779B94D0129006419533B8BF9
+  CreatedAt    : 2026-12-05T17:11:19+01:00
+  ModifiedAt   : 2026-12-05T16:51:06+01:00
+
+File: tests/GeometryValidatorTest.kt
+  OriginalPath : app/src/test/java/com/zonepulse/app/data/knowledge/GeometryValidatorTest.kt
+  SizeBytes    : 10196
+  SHA256       : 9366493AA0A372A26A9506AC0184E74390098D3945263E7644C853CF273FBD13
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:56:10+01:00
+
+File: tests/KnowledgeCatalogPayloadParserTest.kt
+  OriginalPath : app/src/test/java/com/zonepulse/app/data/sync/KnowledgeCatalogPayloadParserTest.kt
+  SizeBytes    : 16635
+  SHA256       : 5BF159AE1831A040203480C5EB4015C9C76653F1E815462ED5D6C51F0C9FBE32
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:56:43+01:00
+
+File: tests/KnowledgeEngineInstrumentationTest.kt
+  OriginalPath : app/src/androidTest/java/com/zonepulse/app/data/knowledge/KnowledgeEngineInstrumentationTest.kt
+  SizeBytes    : 64054
+  SHA256       : 25BFA639A2E3D2C3F37CF5F28F9DCA1A90C2C4C2CA274F48BE5C124C8E62EB6C
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:57:42+01:00
+
+File: tests/KnowledgeModelsAndLogicTest.kt
+  OriginalPath : app/src/test/java/com/zonepulse/app/data/knowledge/KnowledgeModelsAndLogicTest.kt
+  SizeBytes    : 13311
+  SHA256       : 214DF9DC4C4E8C55AE6D007920DBA878A1C98D466DD15C4ED58E6A28BA5B392E
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:56:42+01:00
+
+File: tests/MapGeometryJsonParserTest.kt
+  OriginalPath : app/src/test/java/com/zonepulse/app/data/map/MapGeometryJsonParserTest.kt
+  SizeBytes    : 5588
+  SHA256       : C96DAFBF4575AF463D7A3B7607284E1E5EB590982F1D75A6F4C7A2AA3ED9754B
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:56:23+01:00
+
+File: tests/ScannerIntelligenceEngineInstrumentationTest.kt
+  OriginalPath : app/src/androidTest/java/com/zonepulse/app/scanner/ScannerIntelligenceEngineInstrumentationTest.kt
+  SizeBytes    : 40368
+  SHA256       : 739B2C5766CD6EF43C9BAEB57B7817C7ADD3E81EEA0BD3A611A39339D6A93B4B
+  CreatedAt    : 2026-12-05T17:11:20+01:00
+  ModifiedAt   : 2026-12-05T16:57:40+01:00
+

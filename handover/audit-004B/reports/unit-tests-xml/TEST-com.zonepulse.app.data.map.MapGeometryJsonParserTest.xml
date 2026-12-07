@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.data.map.MapGeometryJsonParserTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.271Z" hostname="HOME" time="0.007">
+  <properties/>
+  <testcase name="bundledAssetMapsDefaultToApprovedGridOnlyPlaceholdersWithEmptyVectorLayers" classname="com.zonepulse.app.data.map.MapGeometryJsonParserTest" time="0.004"/>
+  <testcase name="invalidVectorFeatureGeometryInMapAssetIsRejected" classname="com.zonepulse.app.data.map.MapGeometryJsonParserTest" time="0.002"/>
+  <testcase name="unapprovedVectorLayersFailStrictCheckAndStripAtRuntime" classname="com.zonepulse.app.data.map.MapGeometryJsonParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

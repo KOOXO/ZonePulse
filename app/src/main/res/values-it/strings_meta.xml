@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">Meta</string>
+    <string name="meta_header_subtitle">Loadout, dati patch &amp; build personali</string>
+    <string name="meta_trust_btn">Fonti &amp; affidabilità</string>
+    <string name="meta_data_bar_local">Dati: %1$s · Cache locale</string>
+    <string name="meta_data_bar_fallback">Base locale · %1$s</string>
+    <string name="meta_data_date_unknown">Data sconosciuta</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">Tutte</string>
+    <string name="meta_role_close">Corto raggio</string>
+    <string name="meta_role_long_range">Lungo raggio</string>
+    <string name="meta_role_sniper_support">Cecchino / Supporto</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">Non ci sono ancora Loadout verificati per %1$s (%2$s). Non appena accessori, ruolo e misurazioni saranno verificati rispetto alla patch attuale, appariranno qui fino a 2 Loadout per ruolo.</string>
+    <string name="meta_score_pill_empty">Meta Score: — · Nessun dato</string>
+    <string name="meta_score_why_btn">Perché «—»?</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">Le scelte rapide per prime. Espandi la lista per le altre armi monitorate.</string>
+    <string name="meta_top5_badge">SCELTE COMMUNITY</string>
+    <string name="meta_top5_badge_pending">VERIFICA DATI IN ATTESA</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="one">%1$s · %2$,d giocatore (ultime 24 h) · Season 1 Reloaded</item>
+        <item quantity="many">%1$s · %2$,d di giocatori (ultime 24 h) · Season 1 Reloaded</item>
+        <item quantity="other">%1$s · %2$,d giocatori (ultime 24 h) · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="one">Mostra %1$d altra arma</item>
+        <item quantity="many">Mostra %1$d di altre armi</item>
+        <item quantity="other">Mostra %1$d altre armi</item>
+    </plurals>
+    <string name="meta_top5_collapse">Mostra meno armi</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">L\'uso della community è solo contesto. ZonePulse Meta Score utilizza i nostri build testati e resta su — finché le misurazioni non sono pronte.</string>
+    <string name="meta_top5_open_source">Apri campione %1$s</string>
+    <string name="meta_top5_dmz_title">Il meta DMZ è monitorato separatamente</string>
+    <string name="meta_top5_dmz_description">Nessun campione armi DMZ recente è verificato. Le scelte di Battle Royale e Resurgence non vengono riutilizzate per DMZ.</string>
+    <string name="meta_top5_no_snapshot_badge">NESSUN CAMPIONE</string>
+    <string name="meta_top5_unavailable_title">Campione META non disponibile</string>
+    <string name="meta_top5_unavailable_description">Le classifiche della community non sono incluse in questa versione finché il loro utilizzo non sarà approvato. ZonePulse non inventerà mai classifiche delle armi.</string>
+
+    <string name="meta_apex_section_desc">Accessori confermati ufficialmente nelle note della patch — con blocchi slot e fonte primaria.</string>
+    <string name="meta_apex_filter_all">Tutti (%1$d)</string>
+    <string name="meta_apex_filter_locked">Blocchi slot (%1$d)</string>
+    <string name="meta_apex_slot_free">Nessun blocco slot</string>
+    <string name="meta_apex_slot_blocked_badge">Blocca: %1$s</string>
+    <string name="meta_apex_tap_details">Verifica slot &amp; fonte</string>
+
+    <string name="meta_slot_optic">Ottica</string>
+    <string name="meta_slot_muzzle">Volata</string>
+    <string name="meta_slot_barrel">Canna</string>
+    <string name="meta_slot_underbarrel">Sottocanna</string>
+    <string name="meta_slot_magazine">Caricatore</string>
+    <string name="meta_slot_laser">Laser</string>
+
+    <string name="meta_detail_kicker">ACCESSORIO APEX UFFICIALE</string>
+    <string name="meta_detail_effect_label">Effetto ufficiale</string>
+    <string name="meta_detail_availability_label">Sblocco / disponibilità</string>
+    <string name="meta_detail_slots_label">Verifica slot Gunsmith</string>
+    <string name="meta_detail_slots_hint">Gli slot bloccati provengono direttamente dai dati strutturati del catalogo. Gli altri slot standard restano compatibili.</string>
+    <string name="meta_detail_slot_status_free">Compatibile</string>
+    <string name="meta_detail_slot_status_blocked">Bloccato</string>
+    <string name="meta_detail_source_label">Fonte primaria</string>
+    <string name="meta_detail_open_source">Apri note della patch</string>
+    <string name="meta_detail_share_btn">Condividi dati</string>
+    <string name="meta_detail_share_text">ZonePulse · Accessorio Apex: %1$s (%2$s)\nEffetto: %3$s\nStato: %4$s\nBlocchi slot: %5$s\nFonte: %6$s (Aggiornato %7$s)</string>
+
+    <string name="meta_trust_kicker">SEPARAZIONE DATI E AFFIDABILITÀ</string>
+    <string name="meta_trust_title">Fonti, glossario &amp; Meta Score v1</string>
+    <string name="meta_trust_layers_title">Tre livelli di dati rigorosamente separati</string>
+    <string name="meta_trust_layer_official">1. Fatti ufficiali</string>
+    <string name="meta_trust_layer_official_desc">Armi, accessori Apex, blocchi slot e storico patch direttamente da callofduty.com.</string>
+    <string name="meta_trust_layer_editorial">2. Raccomandazione editoriale</string>
+    <string name="meta_trust_layer_editorial_desc">Loadout selezionati per modalità e ruolo — chiaramente separati dalle dichiarazioni ufficiali del gioco.</string>
+    <string name="meta_trust_layer_measured">3. Misurazioni proprie &amp; affidabilità (A–C / Nessun dato)</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score (0–100) e indicazioni one-shot compaiono solo con un protocollo di test completo. Se manca una metrica, ZonePulse mostra intenzionalmente «—».</string>
+    <string name="meta_trust_glossary_title">Termini CoD spiegati</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill): Tempo in millisecondi per abbattere un bersaglio con un profilo definito di Armor Plates.</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights): Tempo necessario per allineare completamente i mirini dell\'arma.</string>
+    <string name="meta_glossary_apex">Accessorio Apex: Accessorio ufficiale di conversione che modifica l\'arma e può bloccare altri slot.</string>
+    <string name="meta_glossary_dmz">DMZ: Modalità estrazione con livelli Threat IA, missioni e variante mappa dedicata.</string>
+    <string name="meta_trust_sources_title">Fonti primarie verificate</string>
+    <string name="meta_trust_open_url_hint">Tocca per aprire</string>
+
+    <string name="meta_weapons_verified_pill">%1$d armi verificate</string>
+    <string name="meta_builds_count_zero">0 loadout</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="one">%1$d loadout</item>
+        <item quantity="many">%1$d loadout</item>
+        <item quantity="other">%1$d loadout</item>
+    </plurals>
+    <string name="meta_build_status_approved">APPROVATO</string>
+    <string name="meta_build_status_stale">PATCH PREC.</string>
+    <string name="meta_build_evidence_editorial">Editoriale</string>
+    <string name="meta_build_evidence_measured">Misurato</string>
+    <string name="meta_build_evidence_official">Ufficiale</string>
+    <string name="meta_build_evidence_community">Community</string>
+    <string name="meta_build_tap_details">Verifica loadout e punteggio</string>
+    <string name="meta_build_detail_kicker">LOADOUT VERIFICATO</string>
+    <string name="meta_build_slots_title">Accessori equipaggiati</string>
+    <string name="meta_build_no_slots">Nessun accessorio di slot ancora registrato.</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">Affidabilità: %1$s</string>
+    <string name="meta_build_trust_none">Nessun dato misurato</string>
+    <string name="meta_build_share_btn">Condividi loadout</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\nRuolo: %4$s\nMeta Score: %5$s\nAccessori:\n%6$s\nPatch: %7$s</string>
+
+    <string name="meta_patch_kicker">BRIEFING PATCH UFFICIALE</string>
+    <string name="meta_patch_title">Modifiche Season 1 Reloaded (%1$d)</string>
+    <string name="meta_patch_subtitle">Variazioni confermate per armi e modalità dalle note ufficiali — separate da Meta Score e scelte della community.</string>
+    <string name="meta_patch_filter_all">Tutte (%1$d)</string>
+    <string name="meta_patch_filter_weapons">Armi (%1$d)</string>
+    <string name="meta_patch_type_buff">BUFF</string>
+    <string name="meta_patch_type_nerf">NERF</string>
+    <string name="meta_patch_type_new">NUOVO</string>
+    <string name="meta_patch_type_adjustment">BILANCIAMENTO</string>
+    <string name="meta_patch_type_fix">FIX</string>
+    <string name="meta_patch_global_label">Armi MW4 e Buy Station</string>
+    <string name="meta_patch_published">Pubblicato il %1$s</string>
+    <string name="meta_patch_open_notes">Note della patch</string>
+    <string name="meta_patch_note_footer">Le variazioni di patch sono fatti ufficiali, non misurazioni TTK né un Meta Score.</string>
+
+    <string name="meta_apex_hyeon_auto_effect">Converte il fuoco a raffica in fuoco automatico.</string>
+    <string name="meta_apex_hyeon_auto_avail">Evento Season 1</string>
+    <string name="meta_apex_kastov_545_effect">Converte il calibro a munizioni 5,45×39 mm.</string>
+    <string name="meta_apex_kastov_545_avail">Evento Season 1</string>
+    <string name="meta_apex_jak_barrage_effect">Spara cariche esplosive adesive su superfici e bersagli.</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · Pass evento (In-Season)</string>
+    <string name="meta_apex_m16_burst_effect">Sostituisce il fuoco automatico con raffiche controllate.</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · Pass evento (In-Season)</string>
+
+    <string name="meta_patch_axion_s1r">Portata danno medio 1: 54,99 m → 59,99 m · Danno min.: 30 → 32 · Rinculo arma −8 % · Rinculo visivo −10 % · Velocità proiettile: 880 → 900 m/s.</string>
+    <string name="meta_patch_cronen_osprey_s1r">Danno max.: 31 → 30 · Medio: 28 → 26 · Min.: 26 → 24 · Rinculo +8 % · Velocità proiettile: 900 → 870 m/s · Molt. testa: 1,23 → 1,15.</string>
+    <string name="meta_patch_jak_barrage_s1r">Conversione Apex JAK Barrage (Pass evento In-Season): cariche esplosive adesive, blocca lo slot Laser.</string>
+    <string name="meta_patch_m16_burst_s1r">Conversione Apex M16 Burst (Pass evento In-Season): sostituisce il fuoco automatico con raffiche controllate.</string>
+    <string name="meta_patch_mw4_global_s1r">Tutte le armi MW4: oscillazione in fuoco continuo (~30 %) e flinch (~20 %) ridotti. Weapon Augment nelle Buy Station standardizzati a $6.000.</string>
+
+    <string name="meta_compare_btn">Confronta (%1$d/2)</string>
+    <string name="meta_compare_open_btn">Confronta 2/2</string>
+    <string name="meta_build_create_btn">+ Loadout</string>
+    <string name="meta_build_create_first_btn">Crea loadout personale</string>
+    <string name="meta_build_empty_custom_title">Crea e confronta i tuoi loadout</string>
+    <string name="meta_build_empty_custom_desc">Nessun loadout salvato per %1$s (%2$s). Crea un loadout Gunsmith offline — con verifica slot Apex e misurazioni opzionali.</string>
+    <string name="meta_build_evidence_custom">Personale</string>
+    <string name="meta_build_compare_add">Confronta</string>
+    <string name="meta_build_compare_selected">Scelto</string>
+    <string name="meta_build_edit_btn">Modifica</string>
+    <string name="meta_build_delete_btn">Elimina</string>
+    <string name="meta_build_subscores_title">Sottopunteggi poligono</string>
+    <string name="meta_build_scenario_info">Scenario: %1$s · %2$d prove · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="one">%1$d accessorio</item>
+        <item quantity="many">%1$d accessori</item>
+        <item quantity="other">%1$d accessori</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">ARSENALE ARMI &amp; RADAR PATCH</string>
+    <string name="meta_weapons_title">Catalogo ufficiale (%1$d armi)</string>
+    <string name="meta_weapons_subtitle">Tocca un\'arma per vedere le modifiche verificate di Season 1 Reloaded, le mod Apex compatibili e creare un loadout.</string>
+    <string name="meta_weapons_filter_all">Tutte (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">Buff (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">Nerf (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">STABILE</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">Dossier arma</string>
+    <string name="meta_weapons_empty_filter">Nessun\'arma verificata corrisponde a questo filtro di ruolo e tendenza.</string>
+
+    <string name="meta_dossier_kicker">DOSSIER ARMA UFFICIALE</string>
+    <string name="meta_dossier_patches_title">Cronologia patch Season 1 Reloaded</string>
+    <string name="meta_dossier_no_patches">Nessun bilanciamento numerico separato in Season 1 Reloaded. Soggetta alle regolazioni globali MW4 di oscillazione e flinch.</string>
+    <string name="meta_dossier_apex_title">Conversioni Apex compatibili</string>
+    <string name="meta_dossier_build_for_weapon_btn">Crea loadout per %1$s</string>
+
+    <string name="meta_editor_kicker_new">NUOVO LOADOUT PERSONALE</string>
+    <string name="meta_editor_kicker_edit">MODIFICA LOADOUT PERSONALE</string>
+    <string name="meta_editor_weapon_label">Arma</string>
+    <string name="meta_editor_mode_label">Modalità di gioco</string>
+    <string name="meta_editor_role_label">Ruolo</string>
+    <string name="meta_editor_name_label">Nome loadout</string>
+    <string name="meta_editor_name_placeholder">es. Hajin Lungo Raggio</string>
+    <string name="meta_editor_apex_label">Conversione Apex opzionale</string>
+    <string name="meta_editor_slots_label">Slot Gunsmith</string>
+    <string name="meta_editor_slot_hint">Nome accessorio opzionale</string>
+    <string name="meta_editor_slot_blocked_hint">Bloccato da %1$s</string>
+    <string name="meta_editor_score_toggle">Aggiungi misurazioni al poligono</string>
+    <string name="meta_editor_score_toggle_hint">Senza tue misurazioni, il Meta Score resta in modo trasparente su «—».</string>
+    <string name="meta_editor_scenario_label">Scenario Armor Plates</string>
+    <string name="meta_editor_scenario_3plates">3 piastre (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">2 piastre</string>
+    <string name="meta_editor_trust_label">Livello di affidabilità</string>
+    <string name="meta_editor_samples_label">Prove: %1$d</string>
+    <string name="meta_editor_factor_value">%1$s: %2$d / 100</string>
+    <string name="meta_editor_preview_score">Anteprima Meta Score: %1$s</string>
+    <string name="meta_editor_save_btn">Salva loadout</string>
+    <string name="meta_editor_cancel_btn">Annulla</string>
+
+    <string name="meta_compare_kicker">CONFRONTO DIRETTO</string>
+    <string name="meta_compare_title">Confronta loadout</string>
+    <string name="meta_compare_mismatch_warning">Modalità, patch o affidabilità diversi — confronta i punteggi con cautela.</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">Affidabilità</string>
+    <string name="meta_compare_mode_row">Modalità · Ruolo</string>
+    <string name="meta_compare_clear_btn">Cancella selezione</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="one">Mostra %1$d altra modifica</item>
+        <item quantity="many">Mostra %1$d di altre modifiche</item>
+        <item quantity="other">Mostra %1$d altre modifiche</item>
+    </plurals>
+    <string name="meta_patch_collapse">Mostra meno modifiche</string>
+
+    <string name="meta_apex_csg_crossfire_effect">Doppia CSG-35 akimbo; sacrifica precisione per volume di fuoco a corto raggio.</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · Battle Pass</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">Rinculo arma −10 % · Rinculo visivo −15 % · Controllo rinculo SO 898F 19: 10 % → 18 % · Sostituisce M4 nel loadout predefinito Assault.</string>
+    <string name="meta_patch_ppsh_41_s1r">Portata danno max.: 10,01 m → 11 m · Medio 1: 19,99 m → 20,98 m · Rinculo arma −8 % · Rinculo visivo −5 % · ADS: 210 ms → 200 ms.</string>
+    <string name="meta_patch_csg_35_s1r">Danno max.: 26 → 27 · Portata danno max.: 11 m → 11,48 m · Rinculo arma −5 %.</string>
+    <string name="meta_patch_astaroth_57_s1r">Velocità ADS migliorata: 693 ms → 658 ms.</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">Velocità ADS migliorata: 610 ms → 590 ms.</string>
+    <string name="meta_patch_iso_nightshade_s1r">Danno max.: 34 → 32 · Portata max.: 14 m → 12,52 m · Medio: 30 → 29 · Medio 1: 24 m → 21,01 m · ADS: 175 ms → 185 ms.</string>
+    <string name="meta_patch_wz_55_striga_s1r">Danno max.: 45 → 44 · Danno medio 1: 41 → 39 · Portata media 1: 22,99 m → 21,51 m.</string>
+    <string name="meta_patch_vel_46_s1r">Molt. collo e torso sup.: 1,0 → 0,95 · Sostituisce ISO Nightshade nel loadout predefinito Stalker.</string>
+
+    <string name="meta_slot_rear_grip">Impugnatura post.</string>
+    <string name="meta_slot_stock">Calcio</string>
+    <string name="meta_slot_ammunition">Munizioni</string>
+    <string name="meta_slot_fire_mod">Mod. di fuoco</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · TOP LISTA</string>
+    <string name="meta_top_list_subtitle">Tocca un\'arma per vedere il suo loadout Meta, tutti gli accessori e le modifiche della patch.</string>
+    <string name="meta_top_list_badge_auto">AUTO-SYNC · v%1$d</string>
+    <string name="meta_top_list_badge_offline">CATALOGO OFFLINE · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">Tocca per accessori e setup</string>
+    <string name="meta_top_list_tap_dossier">Tocca per scheda arma</string>
+
+    <string name="meta_dossier_loadouts_title">Loadout Meta e accessori</string>
+    <string name="meta_dossier_no_loadout_title">Nessun loadout predefinito verificato</string>
+    <string name="meta_dossier_no_loadout_desc">Nessun setup completo verificato per %1$s in %2$s. Controlla gli accessori compatibili sotto o crea il tuo loadout.</string>
+    <string name="meta_dossier_copy_to_custom">Personalizza copia</string>
+    <string name="meta_dossier_compatible_attachments_title">Accessori compatibili verificati</string>
+    <string name="meta_dossier_rationale_label">Focus e motivazione</string>
+    <string name="meta_tier_recommended">CONSIGLIATO</string>
+    <string name="meta_tier_alternative">ALTERNATIVO</string>
+    <string name="meta_editor_quick_pick_hint">Accessori verificati (tocca per compilare):</string>
+    <string name="meta_sync_status_auto">Auto-Sync</string>
+    <string name="meta_sync_status_offline">Cache offline</string>
+    <string name="meta_sync_catalog_version">Catalogo v%1$d</string>
+</resources>

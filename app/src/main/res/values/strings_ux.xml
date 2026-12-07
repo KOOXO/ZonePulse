@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- 4th Tab & Dashboard Navigation -->
+    <string name="tab_intel">Intel</string>
+    <string name="nav_home_dashboard">Dashboard</string>
+    <string name="cd_home_dashboard">Back to Dashboard</string>
+    <string name="topbar_dashboard_pill">HOME</string>
+
+    <!-- Immutable Trust & DataOrigin Badges -->
+    <string name="trust_status_verified">VERIFIED</string>
+    <string name="trust_status_stale">STALE PATCH</string>
+    <string name="trust_status_user_observed">OBSERVED</string>
+    <string name="trust_status_ai_unverified">AI UNVERIFIED</string>
+    <string name="trust_status_unverified">UNVERIFIED</string>
+    <string name="trust_status_revoked">REVOKED</string>
+    <string name="trust_status_conflict">CONFLICT</string>
+
+    <string name="trust_freshness_current">CURRENT PATCH</string>
+    <string name="trust_freshness_stale_patch">PATCH MISMATCH</string>
+    <string name="trust_freshness_dynamic">DYNAMIC PER MATCH</string>
+
+    <string name="trust_origin_official">OFFICIAL</string>
+    <string name="trust_origin_community">COMMUNITY</string>
+    <string name="trust_origin_user_observation">USER PIN</string>
+    <string name="trust_origin_ai_unverified">AI CANDIDATE</string>
+
+    <!-- Personal Decorative Accent & Reticle Independence -->
+    <string name="prefs_personal_accent_kicker">DECORATIVE UI ACCENT</string>
+    <string name="prefs_personal_accent_title">Card frame &amp; decorative accent</string>
+    <string name="prefs_personal_accent_desc">Applies ONLY to decorative UI frames and accent lines. Brand Signal Cyan/Orange, Trust colors, and Scanner Reticle stay completely independent.</string>
+    <string name="prefs_reticle_independent_note">Reticle style and color are completely independent from the decorative UI accent.</string>
+    <string name="prefs_reticle_color_cyan">Signal Cyan (Fixed)</string>
+
+    <!-- Shared Game Context & Patch Picker -->
+    <string name="context_patch_label">Patch: %1$s</string>
+    <string name="context_patch_unknown">Patch unknown</string>
+    <string name="context_patch_current_tag">Current Catalog</string>
+    <string name="context_patch_override_warning">Inspecting %1$s (Catalog is %2$s). Trust freshness always checks against the active catalog patch.</string>
+    <string name="sheet_patch_section_kicker">ACTIVE PATCH CONTEXT</string>
+    <string name="sheet_patch_auto_option">Active catalog patch (%1$s)</string>
+    <string name="sheet_patch_auto_unknown">Active catalog patch (not yet synced)</string>
+
+    <!-- Dashboard (M2 Live Operational Start Screen) -->
+    <string name="dashboard_kicker">TACTICAL COMMAND</string>
+    <string name="dashboard_title">ZonePulse Command</string>
+    <string name="dashboard_subtitle">Active match context, live Knowledge Engine status, favorites, and instant Scanner access.</string>
+    <string name="dashboard_context_kicker">ACTIVE GAME CONTEXT</string>
+    <string name="dashboard_context_switch">Change Mode / Map / Patch</string>
+    <string name="dashboard_scanner_cta_kicker">PRIMARY ACTION</string>
+    <string name="dashboard_scanner_cta_title">Open Minimap &amp; Bunker Scanner</string>
+    <string name="dashboard_scanner_cta_desc">Camera activates ONLY on the Scanner screen after your explicit start tap. Never runs on Dashboard or other tabs.</string>
+    <string name="dashboard_scanner_cta_btn">Launch Scanner</string>
+    <string name="dashboard_scanner_status_label">Camera status: %1$s</string>
+    <string name="dashboard_telemetry_kicker">LIVE KNOWLEDGE &amp; USER DATA</string>
+    <string name="dashboard_metric_map_pois">Map POIs</string>
+    <string name="dashboard_metric_bunkers">Bunkers / Codes</string>
+    <string name="dashboard_metric_saved_scans">Saved Scans</string>
+    <string name="dashboard_metric_favorites">Favorites</string>
+    <string name="dashboard_metric_sub_verified">%1$d official</string>
+    <string name="dashboard_metric_sub_local">%1$d user pins</string>
+    <string name="dashboard_metric_sub_scans_mismatch">%1$d patch mismatch</string>
+    <string name="dashboard_metric_sub_scans_ok">All current</string>
+    <string name="dashboard_metric_sub_favs">%1$d POIs · %2$d Builds</string>
+    <string name="dashboard_recent_scans_kicker">RECENT SAVED SCANS</string>
+    <string name="dashboard_view_all">View all</string>
+    <string name="dashboard_recent_scans_empty">No saved scanner hits yet. Confirmed scans from the Scanner HUD appear here with historical status and live re-evaluation.</string>
+    <string name="dashboard_favorites_kicker">FAVORITE POIS &amp; BUILDS</string>
+    <string name="dashboard_favorites_empty">No favorites pinned yet. Star POIs in Intel Hub or builds in Meta &amp; Loadouts for quick access.</string>
+    <string name="dashboard_recent_activity_kicker">RECENT MAPS &amp; WEAPONS</string>
+    <string name="dashboard_recent_maps_label">Recent Maps</string>
+    <string name="dashboard_recent_weapons_label">Recent Weapons</string>
+    <string name="dashboard_areas_kicker">COMPANION AREAS</string>
+    <string name="dashboard_tile_map_title">Tactical Map</string>
+    <string name="dashboard_tile_map_desc">Verified map rotation, POIs &amp; layer overview for %1$s</string>
+    <string name="dashboard_tile_meta_title">Meta &amp; Loadouts</string>
+    <string name="dashboard_tile_meta_desc">Weapon rankings, Apex attachments &amp; patch deltas for %1$s</string>
+    <string name="dashboard_tile_intel_title">Bunker &amp; Intel Hub</string>
+    <string name="dashboard_tile_intel_desc">Knowledge Engine search, bunker codes, user pins &amp; saved scans</string>
+
+    <!-- Intel Hub (M2 Full Knowledge & Saved Scan History) -->
+    <string name="intel_shell_kicker">KNOWLEDGE ENGINE HUB</string>
+    <string name="intel_shell_title">Bunker &amp; Tactical Intel</string>
+    <string name="intel_shell_desc">Searchable POI and bunker intel, personal observations, and live re-evaluation of saved scanner hits.</string>
+    <string name="intel_legend_kicker">TRUST &amp; ORIGIN SEPARATION</string>
+    <string name="intel_legend_desc">Trust status and data origin stay strictly separate and never change with your decorative UI accent.</string>
+    <string name="intel_open_scanner_btn">Open Scanner</string>
+
+    <string name="intel_tab_knowledge">Knowledge (%1$d)</string>
+    <string name="intel_tab_saved_scans">Saved Scans (%1$d)</string>
+    <string name="intel_search_placeholder">Search POIs, sectors, codes, or zones…</string>
+    <string name="intel_clear_search">Clear search</string>
+    <string name="intel_scope_active_map">Active Map (%1$s)</string>
+    <string name="intel_scope_all_maps">All Maps</string>
+
+    <string name="intel_cat_all">All</string>
+    <string name="intel_cat_bunkers">Bunkers &amp; Codes</string>
+    <string name="intel_cat_landmarks">POIs &amp; Sectors</string>
+    <string name="intel_cat_zones">Map Zones</string>
+
+    <string name="intel_origin_all">All Origins</string>
+    <string name="intel_add_pin_btn">+ Add Personal Pin</string>
+    <string name="intel_empty_title">No matching Knowledge entries</string>
+    <string name="intel_empty_body">No verified catalog POIs or personal observations exist for this filter yet. You can add a personal USER_OBSERVATION pin or check another map.</string>
+    <string name="intel_empty_scans_title">No saved scanner hits</string>
+    <string name="intel_empty_scans_body">Saved scans from the Scanner HUD will be archived here with their historical status and re-evaluated live against the Knowledge Engine.</string>
+    <string name="intel_clear_scans_btn">Clear scan history</string>
+    <string name="intel_clear_scans_confirm_title">Clear saved scan history?</string>
+    <string name="intel_clear_scans_confirm_body">All saved scanner snapshots in local history will be deleted. Verified Room knowledge entries remain untouched.</string>
+
+    <string name="intel_poi_sector_label">Sector %1$s</string>
+    <string name="intel_poi_unplaced">Sector only (no map coordinates)</string>
+    <string name="intel_poi_coords">Grid (%.2f, %.2f) · %3$s</string>
+    <string name="intel_poi_intel_count">%1$d intel entries</string>
+    <string name="intel_poi_no_intel">No bunker or access code records stored for this POI yet.</string>
+    <string name="intel_poi_open_map_btn">Show on Map</string>
+    <string name="intel_poi_add_note_btn">Add Personal Code / Note</string>
+    <string name="intel_poi_delete_btn">Delete Personal Pin</string>
+    <string name="intel_poi_favorite_add">Add to favorites</string>
+    <string name="intel_poi_favorite_remove">Remove from favorites</string>
+    <string name="intel_permanent_badge">PERMANENT STATIC FACT</string>
+    <string name="intel_in_match_verify_note">Requires in-match verification (not a permanent static fact).</string>
+
+    <string name="intel_delete_pin_confirm_title">Delete personal pin?</string>
+    <string name="intel_delete_pin_confirm_body">This permanently deletes your USER_OBSERVATION pin \"%1$s\" and any own USER_OBSERVATION notes attached to it. Official and Community entries are never affected.</string>
+    <string name="intel_delete_note_confirm_title">Delete personal note?</string>
+    <string name="intel_delete_note_confirm_body">Delete this USER_OBSERVATION access note? Official and Community records cannot be deleted.</string>
+    <string name="intel_delete_confirm_action">Delete</string>
+    <string name="intel_delete_cancel_action">Cancel</string>
+    <string name="intel_delete_success">Personal observation deleted.</string>
+    <string name="intel_delete_forbidden">Only personal USER_OBSERVATION entries can be deleted.</string>
+    <string name="intel_delete_blocked">Deletion aborted: protected Official or Community records depend on this entry.</string>
+
+    <string name="intel_create_pin_title">New Personal Map Pin</string>
+    <string name="intel_create_pin_subtitle">Saved strictly as USER_OBSERVATION for %1$s (%2$s). Never promoted to Official.</string>
+    <string name="intel_create_pin_name_label">Pin / Location Name</string>
+    <string name="intel_create_pin_sector_label">Sector (e.g. D4)</string>
+    <string name="intel_create_pin_category_label">Category</string>
+    <string name="intel_create_pin_notes_label">Tactical Notes (optional)</string>
+    <string name="intel_create_pin_save">Save Personal Pin</string>
+
+    <string name="intel_create_note_title">New Personal Code / Note</string>
+    <string name="intel_create_note_subtitle">Saved strictly as USER_OBSERVATION on \"%1$s\". Never marked Official or Permanent.</string>
+    <string name="intel_create_note_type_label">Access Type</string>
+    <string name="intel_create_note_code_label">Observed Code / Key (optional)</string>
+    <string name="intel_create_note_instructions_label">Instructions / Observation</string>
+    <string name="intel_create_note_validity_label">Validity Scope</string>
+    <string name="intel_create_note_save">Save Observation</string>
+
+    <string name="intel_scan_patch_mismatch">Patch mismatch — re-verification required</string>
+    <string name="intel_scan_historical_kicker">HISTORICAL SCAN SNAPSHOT (IMMUTABLE)</string>
+    <string name="intel_scan_at_time">Status at scan time: %1$s</string>
+    <string name="intel_scan_patch_at_time">Patch at scan time: %1$s</string>
+    <string name="intel_scan_patch_none">Not recorded</string>
+    <string name="intel_scan_raw_ocr">Captured OCR text</string>
+    <string name="intel_scan_live_kicker">LIVE KNOWLEDGE ENGINE RE-EVALUATION</string>
+    <string name="intel_scan_live_patch">Current catalog patch: %1$s</string>
+    <string name="intel_scan_live_never_auto_promote">Saved scans never become OFFICIAL or VERIFIED on their own. Live matching runs freshly against the Knowledge Engine.</string>
+    <string name="intel_scan_live_checking">Running live Knowledge Engine check…</string>
+    <string name="intel_scan_live_no_match">No current Knowledge Engine entry matches this historical scan.</string>
+    <string name="intel_scan_delete_btn">Delete Saved Scan</string>
+    <string name="intel_close">Close</string>
+
+    <!-- M3 Scanner HUD Save & Cross-Links -->
+    <string name="scanner_save_scan_action">Save Scan</string>
+    <string name="scanner_save_scan_saved">Saved</string>
+    <string name="scanner_save_scan_snackbar">Scan snapshot saved to Intel Hub.</string>
+    <string name="scanner_open_saved_scans">Saved Scans</string>
+    <string name="scanner_hit_open_map">Map</string>
+    <string name="scanner_hit_open_intel">Intel Hub</string>
+
+    <!-- M3 Interactive Tactical Map -->
+    <string name="map_grid_kicker">INTERACTIVE TACTICAL GRID</string>
+    <string name="map_grid_provenance_badge">GRID ONLY · NO LICENSED MAP BASE</string>
+    <string name="map_grid_provenance_approved">APPROVED GEOMETRY</string>
+    <string name="map_grid_layers_kicker">MAP LAYER</string>
+    <string name="map_grid_pin_mode_on">Tap Grid to Place Pin</string>
+    <string name="map_grid_pin_mode_off">+ Place Pin</string>
+    <string name="map_grid_pin_hint">Tap anywhere on the grid (or long-press anytime) to place a personal USER_OBSERVATION pin. Pinch or use controls to zoom.</string>
+    <string name="map_grid_zoom_in">Zoom in</string>
+    <string name="map_grid_zoom_out">Zoom out</string>
+    <string name="map_grid_zoom_reset">Reset view</string>
+    <string name="map_grid_counts">%1$d POIs · %2$d Zones</string>
+    <string name="map_unplaced_kicker">UNPLACED / SECTOR-ONLY POIS (%1$d)</string>
+    <string name="map_unplaced_desc">These POIs do not carry verified map coordinates yet and are intentionally listed without guessed positions.</string>
+    <string name="map_unplaced_empty">No sector-only POIs on %1$s (%2$s).</string>
+    <string name="map_poi_open_intel_btn">Open in Intel</string>
+    <string name="map_poi_open_scanner_btn">Check in Scanner</string>
+    <string name="map_rotation_section_kicker">VERIFIED MODE ROTATION &amp; SOURCES</string>
+    <string name="map_grid_measure_mode_on">Tap 2 Points to Measure</string>
+    <string name="map_grid_measure_mode_off">Measure Distance</string>
+    <string name="map_grid_measure_hud">DIST: %1$dm · %2$d° BEARING</string>
+    <string name="map_grid_sector_selected">Sector %1$s selected</string>
+    <string name="map_poi_copy_coords">Coordinates copied: %1$s</string>
+    <string name="map_poi_delete_pin">Delete Pin</string>
+</resources>

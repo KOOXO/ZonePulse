@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_intel">Intel</string>
+    <string name="nav_home_dashboard">Dashboard</string>
+    <string name="cd_home_dashboard">Zurück zum Dashboard</string>
+    <string name="topbar_dashboard_pill">START</string>
+
+    <string name="trust_status_verified">VERIFIZIERT</string>
+    <string name="trust_status_stale">VERALTETER PATCH</string>
+    <string name="trust_status_user_observed">BEOBACHTUNG</string>
+    <string name="trust_status_ai_unverified">KI UNGEPRÜFT</string>
+    <string name="trust_status_unverified">UNGEPRÜFT</string>
+    <string name="trust_status_revoked">WIDERRUFEN</string>
+    <string name="trust_status_conflict">KONFLIKT</string>
+
+    <string name="trust_freshness_current">AKTUELLER PATCH</string>
+    <string name="trust_freshness_stale_patch">PATCH ABWEICHEND</string>
+    <string name="trust_freshness_dynamic">DYNAMISCH PRO MATCH</string>
+
+    <string name="trust_origin_official">OFFIZIELL</string>
+    <string name="trust_origin_community">COMMUNITY</string>
+    <string name="trust_origin_user_observation">EIGENER PIN</string>
+    <string name="trust_origin_ai_unverified">KI-KANDIDAT</string>
+
+    <string name="prefs_personal_accent_kicker">DEKORATIVER UI-AKZENT</string>
+    <string name="prefs_personal_accent_title">Kartenrahmen &amp; Deko-Akzent</string>
+    <string name="prefs_personal_accent_desc">Wirkt NUR auf dekorative UI-Rahmen und Akzentlinien. Signal-Cyan/Orange, Trust-Farben und das Scanner-Fadenkreuz bleiben vollständig unabhängig.</string>
+    <string name="prefs_reticle_independent_note">Fadenkreuz-Stil und -Farbe sind vollständig unabhängig vom dekorativen UI-Akzent.</string>
+    <string name="prefs_reticle_color_cyan">Signal-Cyan (Fest)</string>
+
+    <string name="context_patch_label">Patch: %1$s</string>
+    <string name="context_patch_unknown">Patch unbekannt</string>
+    <string name="context_patch_current_tag">Aktueller Katalog</string>
+    <string name="context_patch_override_warning">Ansicht für %1$s (Katalog ist %2$s). Die Trust-Aktualität prüft immer gegen den aktiven Katalog-Patch.</string>
+    <string name="sheet_patch_section_kicker">AKTIVER PATCH-KONTEXT</string>
+    <string name="sheet_patch_auto_option">Aktiver Katalog-Patch (%1$s)</string>
+    <string name="sheet_patch_auto_unknown">Aktiver Katalog-Patch (noch nicht synchronisiert)</string>
+
+    <string name="dashboard_kicker">TAKTISCHE KOMMANDOZENTRALE</string>
+    <string name="dashboard_title">ZonePulse Kommando</string>
+    <string name="dashboard_subtitle">Aktiver Spielkontext, Live-Wissensbasis, Favoriten und direkter Scanner-Einstieg.</string>
+    <string name="dashboard_context_kicker">AKTIVER SPIELKONTEXT</string>
+    <string name="dashboard_context_switch">Modus / Karte / Patch ändern</string>
+    <string name="dashboard_scanner_cta_kicker">HAUPTAKTION</string>
+    <string name="dashboard_scanner_cta_title">Minimap- &amp; Bunker-Scanner öffnen</string>
+    <string name="dashboard_scanner_cta_desc">Die Kamera startet erst auf dem Scanner-Bildschirm nach deinem bewussten Start-Tippen. Niemals im Hintergrund oder auf dem Dashboard.</string>
+    <string name="dashboard_scanner_cta_btn">Scanner öffnen</string>
+    <string name="dashboard_scanner_status_label">Kamerastatus: %1$s</string>
+    <string name="dashboard_telemetry_kicker">LIVE-WISSEN &amp; NUTZERDATEN</string>
+    <string name="dashboard_metric_map_pois">Karten-POIs</string>
+    <string name="dashboard_metric_bunkers">Bunker / Codes</string>
+    <string name="dashboard_metric_saved_scans">Gespeicherte Scans</string>
+    <string name="dashboard_metric_favorites">Favoriten</string>
+    <string name="dashboard_metric_sub_verified">%1$d offiziell</string>
+    <string name="dashboard_metric_sub_local">%1$d eigene Pins</string>
+    <string name="dashboard_metric_sub_scans_mismatch">%1$d Patch abweichend</string>
+    <string name="dashboard_metric_sub_scans_ok">Alle aktuell</string>
+    <string name="dashboard_metric_sub_favs">%1$d POIs · %2$d Builds</string>
+    <string name="dashboard_recent_scans_kicker">LETZTE GESPEICHERTE SCANS</string>
+    <string name="dashboard_view_all">Alle ansehen</string>
+    <string name="dashboard_recent_scans_empty">Noch keine Scanner-Treffer gespeichert. Bestätigte Scans aus dem Scanner-HUD erscheinen hier mit historischem Status und Live-Neubewertung.</string>
+    <string name="dashboard_favorites_kicker">FAVORISIERTE POIS &amp; BUILDS</string>
+    <string name="dashboard_favorites_empty">Noch keine Favoriten markiert. Markiere POIs im Intel-Hub oder Builds in Meta &amp; Loadouts für den Schnellzugriff.</string>
+    <string name="dashboard_recent_activity_kicker">ZULETZT GENUTZTE KARTEN &amp; WAFFEN</string>
+    <string name="dashboard_recent_maps_label">Letzte Karten</string>
+    <string name="dashboard_recent_weapons_label">Letzte Waffen</string>
+    <string name="dashboard_areas_kicker">HAUPTBEREICHE</string>
+    <string name="dashboard_tile_map_title">Taktische Karte</string>
+    <string name="dashboard_tile_map_desc">Verifizierte Karten-Rotation, POIs &amp; Layer für %1$s</string>
+    <string name="dashboard_tile_meta_title">Meta &amp; Loadouts</string>
+    <string name="dashboard_tile_meta_desc">Waffen-Rankings, Apex-Aufsätze &amp; Patch-Änderungen für %1$s</string>
+    <string name="dashboard_tile_intel_title">Bunker- &amp; Intel-Hub</string>
+    <string name="dashboard_tile_intel_desc">Knowledge-Engine-Suche, Bunker-Codes, eigene Pins &amp; gespeicherte Scans</string>
+
+    <string name="intel_shell_kicker">KNOWLEDGE-ENGINE-HUB</string>
+    <string name="intel_shell_title">Bunker &amp; Taktisches Intel</string>
+    <string name="intel_shell_desc">Durchsuchbare POI- und Bunker-Datenbank, eigene Beobachtungen sowie Live-Neubewertung gespeicherter Scanner-Treffer.</string>
+    <string name="intel_legend_kicker">TRUST- &amp; HERKUNFTSTRENNUNG</string>
+    <string name="intel_legend_desc">Trust-Status und Datenherkunft bleiben strikt getrennt und ändern sich niemals durch deinen dekorativen UI-Akzent.</string>
+    <string name="intel_open_scanner_btn">Scanner öffnen</string>
+
+    <string name="intel_tab_knowledge">Wissensbasis (%1$d)</string>
+    <string name="intel_tab_saved_scans">Gespeicherte Scans (%1$d)</string>
+    <string name="intel_search_placeholder">POIs, Sektoren, Codes oder Zonen suchen…</string>
+    <string name="intel_clear_search">Suche leeren</string>
+    <string name="intel_scope_active_map">Aktive Karte (%1$s)</string>
+    <string name="intel_scope_all_maps">Alle Karten</string>
+
+    <string name="intel_cat_all">Alle</string>
+    <string name="intel_cat_bunkers">Bunker &amp; Codes</string>
+    <string name="intel_cat_landmarks">POIs &amp; Sektoren</string>
+    <string name="intel_cat_zones">Karten-Zonen</string>
+
+    <string name="intel_origin_all">Alle Herkünfte</string>
+    <string name="intel_add_pin_btn">+ Eigener Pin</string>
+    <string name="intel_empty_title">Keine passenden Intel-Einträge</string>
+    <string name="intel_empty_body">Für diesen Filter liegen aktuell keine verifizierten Katalog-POIs oder eigenen Beobachtungen vor. Du kannst einen eigenen USER_OBSERVATION-Pin anlegen oder eine andere Karte wählen.</string>
+    <string name="intel_empty_scans_title">Keine gespeicherten Scans</string>
+    <string name="intel_empty_scans_body">Gespeicherte Treffer aus dem Scanner-HUD werden hier mit ihrem historischen Scan-Status archiviert und beim Öffnen live neu geprüft.</string>
+    <string name="intel_clear_scans_btn">Scan-Verlauf leeren</string>
+    <string name="intel_clear_scans_confirm_title">Scan-Verlauf leeren?</string>
+    <string name="intel_clear_scans_confirm_body">Alle gespeicherten Scanner-Schnappschüsse im lokalen Verlauf werden gelöscht. Verifizierte Room-Wissensdaten bleiben unberührt.</string>
+
+    <string name="intel_poi_sector_label">Sektor %1$s</string>
+    <string name="intel_poi_unplaced">Nur Sektor (keine Kartenkoordinaten)</string>
+    <string name="intel_poi_coords">Raster (%.2f, %.2f) · %3$s</string>
+    <string name="intel_poi_intel_count">%1$d Intel-Einträge</string>
+    <string name="intel_poi_no_intel">Für diesen POI sind noch keine Bunker- oder Zugangscodes hinterlegt.</string>
+    <string name="intel_poi_open_map_btn">Auf Karte zeigen</string>
+    <string name="intel_poi_add_note_btn">Eigenen Code / Notiz ergänzen</string>
+    <string name="intel_poi_delete_btn">Eigenen Pin löschen</string>
+    <string name="intel_poi_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="intel_poi_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="intel_permanent_badge">DAUERHAFT STATISCHER FAKT</string>
+    <string name="intel_in_match_verify_note">Prüfung im Match erforderlich (kein dauerhaft statischer Fakt).</string>
+
+    <string name="intel_delete_pin_confirm_title">Eigenen Pin löschen?</string>
+    <string name="intel_delete_pin_confirm_body">Dein persönlicher USER_OBSERVATION-Pin „%1$s“ sowie eigene USER_OBSERVATION-Notizen daran werden endgültig gelöscht. Offizielle und Community-Einträge bleiben immer geschützt.</string>
+    <string name="intel_delete_note_confirm_title">Eigene Notiz löschen?</string>
+    <string name="intel_delete_note_confirm_body">Diese persönliche USER_OBSERVATION-Notiz löschen? Offizielle und Community-Datensätze können nicht gelöscht werden.</string>
+    <string name="intel_delete_confirm_action">Löschen</string>
+    <string name="intel_delete_cancel_action">Abbrechen</string>
+    <string name="intel_delete_success">Eigene Beobachtung gelöscht.</string>
+    <string name="intel_delete_forbidden">Nur eigene USER_OBSERVATION-Einträge dürfen gelöscht werden.</string>
+    <string name="intel_delete_blocked">Löschung abgebrochen: Geschützte offizielle oder Community-Datensätze hängen von diesem Eintrag ab.</string>
+
+    <string name="intel_create_pin_title">Neuer eigener Map-Pin</string>
+    <string name="intel_create_pin_subtitle">Wird strikt als USER_OBSERVATION für %1$s (%2$s) gespeichert. Wird niemals automatisch offiziell.</string>
+    <string name="intel_create_pin_name_label">Pin- / Ortsname</string>
+    <string name="intel_create_pin_sector_label">Sektor (z. B. D4)</string>
+    <string name="intel_create_pin_category_label">Kategorie</string>
+    <string name="intel_create_pin_notes_label">Taktische Notizen (optional)</string>
+    <string name="intel_create_pin_save">Eigenen Pin speichern</string>
+
+    <string name="intel_create_note_title">Eigener Code / eigene Notiz</string>
+    <string name="intel_create_note_subtitle">Wird strikt als USER_OBSERVATION an „%1$s“ gespeichert. Niemals als offiziell oder dauerhaft markiert.</string>
+    <string name="intel_create_note_type_label">Zugangsart</string>
+    <string name="intel_create_note_code_label">Beobachteter Code / Schlüssel (optional)</string>
+    <string name="intel_create_note_instructions_label">Hinweise / Beobachtung</string>
+    <string name="intel_create_note_validity_label">Gültigkeitsbereich</string>
+    <string name="intel_create_note_save">Beobachtung speichern</string>
+
+    <string name="intel_scan_patch_mismatch">Patch abweichend – erneute Prüfung erforderlich</string>
+    <string name="intel_scan_historical_kicker">HISTORISCHER SCAN-SCHNAPPSCHUSS (UNVERÄNDERLICH)</string>
+    <string name="intel_scan_at_time">Status zum Scan-Zeitpunkt: %1$s</string>
+    <string name="intel_scan_patch_at_time">Patch zum Scan-Zeitpunkt: %1$s</string>
+    <string name="intel_scan_patch_none">Nicht erfasst</string>
+    <string name="intel_scan_raw_ocr">Erfasster OCR-Text</string>
+    <string name="intel_scan_live_kicker">AKTUELLE KNOWLEDGE-ENGINE-NEUBEWERTUNG</string>
+    <string name="intel_scan_live_patch">Aktueller Katalog-Patch: %1$s</string>
+    <string name="intel_scan_live_never_auto_promote">Gespeicherte Scans werden niemals eigenständig OFFICIAL oder VERIFIED. Die Live-Prüfung erfolgt immer frisch gegen die Knowledge Engine.</string>
+    <string name="intel_scan_live_checking">Aktuelle Knowledge-Engine-Prüfung läuft…</string>
+    <string name="intel_scan_live_no_match">Kein aktueller Knowledge-Engine-Eintrag passt zu diesem historischen Scan.</string>
+    <string name="intel_scan_delete_btn">Gespeicherten Scan löschen</string>
+    <string name="intel_close">Schließen</string>
+
+    <!-- M3 Scanner HUD Save & Cross-Links -->
+    <string name="scanner_save_scan_action">Scan speichern</string>
+    <string name="scanner_save_scan_saved">Gespeichert</string>
+    <string name="scanner_save_scan_snackbar">Scan-Schnappschuss im Intel-Hub gespeichert.</string>
+    <string name="scanner_open_saved_scans">Gespeicherte Scans</string>
+    <string name="scanner_hit_open_map">Karte</string>
+    <string name="scanner_hit_open_intel">Intel-Hub</string>
+
+    <!-- M3 Interactive Tactical Map -->
+    <string name="map_grid_kicker">INTERAKTIVES TAKTIK-RASTER</string>
+    <string name="map_grid_provenance_badge">NUR RASTER · KEINE LIZENZIERTE KARTENBASIS</string>
+    <string name="map_grid_provenance_approved">FREIGEGEBENE GEOMETRIE</string>
+    <string name="map_grid_layers_kicker">KARTEN-EBENE</string>
+    <string name="map_grid_pin_mode_on">Raster antippen für Pin</string>
+    <string name="map_grid_pin_mode_off">+ Pin setzen</string>
+    <string name="map_grid_pin_hint">Auf das Raster tippen (oder jederzeit gedrückt halten), um einen persönlichen USER_OBSERVATION-Pin zu setzen. Zoom über Geste oder Buttons.</string>
+    <string name="map_grid_zoom_in">Vergrößern</string>
+    <string name="map_grid_zoom_out">Verkleinern</string>
+    <string name="map_grid_zoom_reset">Ansicht zurücksetzen</string>
+    <string name="map_grid_counts">%1$d POIs · %2$d Zonen</string>
+    <string name="map_unplaced_kicker">UNPLATZIERTE / REINE SEKTOR-POIS (%1$d)</string>
+    <string name="map_unplaced_desc">Diese POIs besitzen noch keine verifizierten Koordinaten und werden bewusst ohne geschätzte Kartenposition gelistet.</string>
+    <string name="map_unplaced_empty">Keine reinen Sektor-POIs für %1$s (%2$s).</string>
+    <string name="map_poi_open_intel_btn">Im Intel öffnen</string>
+    <string name="map_poi_open_scanner_btn">Im Scanner prüfen</string>
+    <string name="map_rotation_section_kicker">VERIFIZIERTE MODUS-ROTATION &amp; QUELLEN</string>
+    <string name="map_grid_measure_mode_on">2 Punkte zum Messen tippen</string>
+    <string name="map_grid_measure_mode_off">Distanz messen</string>
+    <string name="map_grid_measure_hud">DISTANZ: %1$dm · %2$d° PEILUNG</string>
+    <string name="map_grid_sector_selected">Sektor %1$s ausgewählt</string>
+    <string name="map_poi_copy_coords">Koordinaten kopiert: %1$s</string>
+    <string name="map_poi_delete_pin">Pin löschen</string>
+</resources>

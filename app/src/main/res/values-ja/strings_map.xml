@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">データ: %1$s · ローカルキャッシュ</string>
+    <string name="map_ext_date_unknown">日付不明</string>
+    <string name="map_ext_briefing_btn">ルール &amp; 出典</string>
+
+    <string name="map_ext_rule_label">モードルール</string>
+    <string name="map_ext_rule_br">Gulag有効 · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">自動リデプロイ · Gulagなし · Buy Stations</string>
+    <string name="map_ext_rule_dmz">AI Threatレベル（プレイヤー脅威ではない） · ミッション &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">契約 · 0</string>
+    <string name="map_ext_tap_source_hint">出典をタップして開く</string>
+
+    <string name="map_briefing_kicker">確認済みマップブリーフィング</string>
+    <string name="map_briefing_mode_rules_title">確認済みモードコンテキスト</string>
+    <string name="map_briefing_mode_desc_br">Battle Royaleでは初回キル後の復帰にThe Gulagが使われ、Buy Stations、契約、Armor Platesと連動します。</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgenceでは分隊ベースの自動リデプロイが行われます。このモードにGulagはありません。</string>
+    <string name="map_briefing_mode_desc_dmz">DMZ Threatはエリア内のAI戦闘員の想定反応を示すものであり、他プレイヤーの危険度ではありません。Exfilとミッションが脱出条件となります。</string>
+    <string name="map_briefing_gaps_title">未収録マップデータ状況</string>
+    <string name="map_briefing_gaps_body">公式モードローテーションと一次情報源は確認済みです。ライセンス済みマップタイル、POI座標、バンカー/キーマーカーは検証済みアセットを読み込むまで空（0 POI）のままです。</string>
+    <string name="map_briefing_source_title">一次情報源</string>
+    <string name="map_briefing_open_source">公式ソースを開く</string>
+
+    <string name="map_pack_kicker">マップパック &amp; ブリーフィング</string>
+    <string name="map_pack_unavailable_pill">マップパックなし</string>
+    <string name="map_pack_empty_title">確認済みマップパック・POIはありません</string>
+    <string name="map_pack_empty_badge">ローテーションと出典を確認済み · マップ基盤未収録</string>
+    <string name="map_pack_empty_desc">%1$s（%2$s）の公式モードローテーションと出典は確認済みです。マップタイル、POI座標、バンカーマーカーは現在利用できません。</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Season 1 で復活</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Season 1 で復活</string>
+    <string name="map_desc_hajin_dmz">Hajin での DMZ 作戦</string>
+    <string name="map_desc_x01_dmz">Hajin 地下の地下施設</string>
+</resources>

@@ -1,0 +1,252 @@
+package com.zonepulse.app.data.prefs
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.ui.state.GamingPlatform
+import com.zonepulse.app.ui.state.OcrScanFilter
+import com.zonepulse.app.ui.state.ScannerReticleColor
+import com.zonepulse.app.ui.state.ScannerReticleStyle
+import com.zonepulse.app.ui.state.TtsUiConfig
+import com.zonepulse.app.ui.theme.TacticalAccentPreset
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Keys matching legacy SharedPreferences (`zonepulse_companion_prefs`) where applicable so
+ * `SharedPreferencesMigration` transfers existing user choices losslessly.
+ */
+object UserPreferenceKeys {
+    val ACCENT_PRESET = stringPreferencesKey("accent_preset")
+    val RETICLE_STYLE = stringPreferencesKey("reticle_style")
+    val RETICLE_COLOR = stringPreferencesKey("reticle_color")
+    val GAMING_PLATFORM = stringPreferencesKey("gaming_platform")
+    val OCR_FILTER = stringPreferencesKey("ocr_filter")
+
+    val CONTEXT_MODE_ID = stringPreferencesKey("context_mode_id")
+    val CONTEXT_MAP_ID = stringPreferencesKey("context_map_id")
+    val CONTEXT_PATCH_ID = stringPreferencesKey("context_patch_id")
+
+    val TTS_ENABLED = booleanPreferencesKey("tts_enabled")
+    val TTS_RADIO_STYLE = booleanPreferencesKey("tts_radio_style")
+    val TTS_SOUND_CUES = booleanPreferencesKey("tts_sound_cues")
+    val TTS_VOLUME = floatPreferencesKey("tts_volume")
+    val TTS_LANGUAGE_TAG = stringPreferencesKey("tts_language_tag")
+
+    val FAVORITE_POI_IDS = stringPreferencesKey("favorite_poi_ids")
+    val FAVORITE_BUILD_IDS = stringPreferencesKey("favorite_build_ids")
+    val RECENT_MAP_IDS = stringPreferencesKey("recent_map_ids")
+    val RECENT_WEAPON_IDS = stringPreferencesKey("recent_weapon_ids")
+    val SCAN_HISTORY_JSON = stringPreferencesKey("scan_history_json")
+}
+
+interface UserStateRepository {
+    val userState: Flow<PersistedUserState>
+
+    suspend fun saveGameContext(mode: GameMode, mapId: String, patchId: String?)
+    suspend fun savePlatform(platform: GamingPlatform)
+    suspend fun savePersonalAccentPreset(preset: TacticalAccentPreset)
+    suspend fun saveReticleStyle(style: ScannerReticleStyle)
+    suspend fun saveReticleColor(color: ScannerReticleColor)
+    suspend fun saveOcrFilter(filter: OcrScanFilter)
+    suspend fun saveTtsConfig(config: TtsUiConfig)
+    suspend fun toggleFavoritePoi(poiId: String)
+    suspend fun toggleFavoriteBuild(buildId: String)
+    suspend fun recordRecentMap(mapId: String)
+    suspend fun recordRecentWeapon(weaponId: String)
+    suspend fun appendScanSnapshot(snapshot: HistoricalScanSnapshot)
+    suspend fun deleteScanSnapshot(scanId: String)
+    suspend fun clearScanHistory()
+}
+
+@Singleton
+class DataStoreUserStateRepository @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+) : UserStateRepository {
+
+    override val userState: Flow<PersistedUserState> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { prefs -> mapPreferencesToState(prefs) }
+
+    override suspend fun saveGameContext(mode: GameMode, mapId: String, patchId: String?) {
+        val validated = PersistedGameContext.validated(
+            modeName = mode.name,
+            mapId = mapId,
+            patchId = patchId,
+        )
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.CONTEXT_MODE_ID] = validated.selectedMode.name
+            prefs[UserPreferenceKeys.CONTEXT_MAP_ID] = validated.selectedMapId
+            if (validated.selectedPatchId != null) {
+                prefs[UserPreferenceKeys.CONTEXT_PATCH_ID] = validated.selectedPatchId
+            } else {
+                prefs.remove(UserPreferenceKeys.CONTEXT_PATCH_ID)
+            }
+        }
+    }
+
+    override suspend fun savePlatform(platform: GamingPlatform) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.GAMING_PLATFORM] = platform.name
+        }
+    }
+
+    /**
+     * Updates ONLY the decorative personal UI accent preset.
+     * Never mutates reticle style, reticle color, brand colors, or semantic trust colors.
+     */
+    override suspend fun savePersonalAccentPreset(preset: TacticalAccentPreset) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.ACCENT_PRESET] = preset.id
+        }
+    }
+
+    override suspend fun saveReticleStyle(style: ScannerReticleStyle) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.RETICLE_STYLE] = style.id
+        }
+    }
+
+    override suspend fun saveReticleColor(color: ScannerReticleColor) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.RETICLE_COLOR] = color.id
+        }
+    }
+
+    override suspend fun saveOcrFilter(filter: OcrScanFilter) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.OCR_FILTER] = filter.name
+        }
+    }
+
+    override suspend fun saveTtsConfig(config: TtsUiConfig) {
+        dataStore.edit { prefs ->
+            prefs[UserPreferenceKeys.TTS_ENABLED] = config.enabled
+            prefs[UserPreferenceKeys.TTS_RADIO_STYLE] = config.radioStyle
+            prefs[UserPreferenceKeys.TTS_SOUND_CUES] = config.soundCues
+            prefs[UserPreferenceKeys.TTS_VOLUME] = config.volume.coerceIn(0f, 1f)
+            val cleanTag = config.selectedLanguageTag?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanTag != null) {
+                prefs[UserPreferenceKeys.TTS_LANGUAGE_TAG] = cleanTag
+            } else {
+                prefs.remove(UserPreferenceKeys.TTS_LANGUAGE_TAG)
+            }
+        }
+    }
+
+    override suspend fun toggleFavoritePoi(poiId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_POI_IDS])
+            val updated = UserStateCodec.toggleFavorite(current, poiId)
+            prefs[UserPreferenceKeys.FAVORITE_POI_IDS] = UserStateCodec.encodeIdSet(updated)
+        }
+    }
+
+    override suspend fun toggleFavoriteBuild(buildId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_BUILD_IDS])
+            val updated = UserStateCodec.toggleFavorite(current, buildId)
+            prefs[UserPreferenceKeys.FAVORITE_BUILD_IDS] = UserStateCodec.encodeIdSet(updated)
+        }
+    }
+
+    override suspend fun recordRecentMap(mapId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_MAP_IDS])
+            val updated = UserStateCodec.appendRecent(current, mapId)
+            prefs[UserPreferenceKeys.RECENT_MAP_IDS] = UserStateCodec.encodeRecentList(updated)
+        }
+    }
+
+    override suspend fun recordRecentWeapon(weaponId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_WEAPON_IDS])
+            val updated = UserStateCodec.appendRecent(current, weaponId)
+            prefs[UserPreferenceKeys.RECENT_WEAPON_IDS] = UserStateCodec.encodeRecentList(updated)
+        }
+    }
+
+    override suspend fun appendScanSnapshot(snapshot: HistoricalScanSnapshot) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeScanHistory(prefs[UserPreferenceKeys.SCAN_HISTORY_JSON])
+            val updated = UserStateCodec.appendScanSnapshot(current, snapshot)
+            prefs[UserPreferenceKeys.SCAN_HISTORY_JSON] = UserStateCodec.encodeScanHistory(updated)
+        }
+    }
+
+    override suspend fun deleteScanSnapshot(scanId: String) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodeScanHistory(prefs[UserPreferenceKeys.SCAN_HISTORY_JSON])
+            val updated = current.filterNot { it.scanId == scanId }
+            prefs[UserPreferenceKeys.SCAN_HISTORY_JSON] = UserStateCodec.encodeScanHistory(updated)
+        }
+    }
+
+    override suspend fun clearScanHistory() {
+        dataStore.edit { prefs ->
+            prefs.remove(UserPreferenceKeys.SCAN_HISTORY_JSON)
+        }
+    }
+
+    companion object {
+        internal fun mapPreferencesToState(prefs: Preferences): PersistedUserState {
+            val context = PersistedGameContext.validated(
+                modeName = prefs[UserPreferenceKeys.CONTEXT_MODE_ID],
+                mapId = prefs[UserPreferenceKeys.CONTEXT_MAP_ID],
+                patchId = prefs[UserPreferenceKeys.CONTEXT_PATCH_ID],
+            )
+            val platform = GamingPlatform.entries.firstOrNull {
+                it.name == prefs[UserPreferenceKeys.GAMING_PLATFORM]
+            } ?: GamingPlatform.UNSET
+            val accent = TacticalAccentPreset.fromId(prefs[UserPreferenceKeys.ACCENT_PRESET])
+            val reticleStyle = ScannerReticleStyle.fromId(prefs[UserPreferenceKeys.RETICLE_STYLE])
+            val reticleColor = ScannerReticleColor.fromId(prefs[UserPreferenceKeys.RETICLE_COLOR])
+            val ocrFilter = OcrScanFilter.fromId(prefs[UserPreferenceKeys.OCR_FILTER])
+            val tts = TtsUiConfig(
+                enabled = prefs[UserPreferenceKeys.TTS_ENABLED] ?: false,
+                radioStyle = prefs[UserPreferenceKeys.TTS_RADIO_STYLE] ?: true,
+                soundCues = prefs[UserPreferenceKeys.TTS_SOUND_CUES] ?: true,
+                volume = (prefs[UserPreferenceKeys.TTS_VOLUME] ?: 0.80f).coerceIn(0f, 1f),
+                selectedLanguageTag = prefs[UserPreferenceKeys.TTS_LANGUAGE_TAG],
+            )
+            val favorites = PersistedFavorites(
+                favoritePoiIds = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_POI_IDS]),
+                favoriteBuildIds = UserStateCodec.decodeIdSet(prefs[UserPreferenceKeys.FAVORITE_BUILD_IDS]),
+            )
+            val recentMaps = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_MAP_IDS])
+            val recentWeapons = UserStateCodec.decodeRecentList(prefs[UserPreferenceKeys.RECENT_WEAPON_IDS])
+            val scanHistory = UserStateCodec.decodeScanHistory(prefs[UserPreferenceKeys.SCAN_HISTORY_JSON])
+
+            return PersistedUserState(
+                context = context,
+                settings = PersistedSettings(
+                    platform = platform,
+                    personalAccentPreset = accent,
+                    reticleStyle = reticleStyle,
+                    reticleColor = reticleColor,
+                    ocrFilter = ocrFilter,
+                    tts = tts,
+                ),
+                favorites = favorites,
+                recentMapIds = recentMaps,
+                recentWeaponIds = recentWeapons,
+                scanHistory = scanHistory,
+            )
+        }
+    }
+}

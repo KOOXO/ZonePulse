@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUD 强调色</string>
+    <string name="prefs_accent_title">战术强调色</string>
+    <string name="prefs_accent_desc">针对暗色桌面环境经过对比度测试的预设。实时相机、Apex 和警告颜色保持固定。</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">扫描仪准星</string>
+    <string name="prefs_reticle_title">取景框准星</string>
+    <string name="prefs_reticle_desc">选择扫描仪取景框中光学引导线的显示样式。</string>
+    <string name="prefs_reticle_corners">边角</string>
+    <string name="prefs_reticle_cross">十字</string>
+    <string name="prefs_reticle_dot">圆点</string>
+    <string name="prefs_reticle_off">关闭</string>
+    <string name="prefs_reticle_preview">预览</string>
+    <string name="prefs_reticle_color_label">准星颜色</string>
+    <string name="prefs_reticle_color_hud">HUD 强调色</string>
+    <string name="prefs_reticle_color_signal">信号绿</string>
+    <string name="prefs_reticle_color_white">战术白</string>
+    <string name="prefs_reticle_color_red">目标红</string>
+
+    <string name="prefs_platform_kicker">游戏平台</string>
+    <string name="prefs_local_saved_hint">无需账号，本地保存于此设备。</string>
+</resources>

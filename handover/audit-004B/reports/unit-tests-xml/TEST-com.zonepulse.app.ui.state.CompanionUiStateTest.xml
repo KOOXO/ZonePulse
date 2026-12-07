@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.ui.state.CompanionUiStateTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.764Z" hostname="HOME" time="0.103">
+  <properties/>
+  <testcase name="reticleColorResolvesHudAccentAndFixedOpticColors" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.049"/>
+  <testcase name="cameraUnavailableOverridesRunningWhileScannerRequested" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.047"/>
+  <testcase name="deniedStatusCoversBothRetryableAndPermanentDenial" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.0"/>
+  <testcase name="preferenceEnumIdsRoundTripAndFallbackSafely" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.003"/>
+  <testcase name="idleBeforeStartEvenWhenPermissionAlreadyGranted" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.001"/>
+  <testcase name="runningOnlyOnScannerTabWhenRequestedAndPermitted" classname="com.zonepulse.app.ui.state.CompanionUiStateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

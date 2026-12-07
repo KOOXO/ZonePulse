@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.238Z" hostname="HOME" time="0.029">
+  <properties/>
+  <testcase name="computeFreshnessHandlesPatchChangesAndOriginsCorrectly" classname="com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest" time="0.012"/>
+  <testcase name="enumStorageConversionsFallbackSafely" classname="com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest" time="0.002"/>
+  <testcase name="aliasParsingAndWordBoundaryMatchingWorkAccurately" classname="com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest" time="0.015"/>
+  <testcase name="dynamicAndUnverifiedCodesAreNeverMarkedPermanent" classname="com.zonepulse.app.data.knowledge.KnowledgeModelsAndLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

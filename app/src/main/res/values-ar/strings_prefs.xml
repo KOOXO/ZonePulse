@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">تمييز واجهة HUD</string>
+    <string name="prefs_accent_title">لون التمييز التكتيكي</string>
+    <string name="prefs_accent_desc">إعدادات مسبقة مختبرة التباين للشاشات الداكنة. تبقى ألوان الكاميرا المباشرة و Apex والتحذيرات ثابتة.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">شبكة الماسح</string>
+    <string name="prefs_reticle_title">شبكة محدد المنظر</string>
+    <string name="prefs_reticle_desc">اختر طريقة ظهور الدليل البصري داخل محدد منظر الماسح.</string>
+    <string name="prefs_reticle_corners">الزوايا</string>
+    <string name="prefs_reticle_cross">متقاطع</string>
+    <string name="prefs_reticle_dot">نقطة</string>
+    <string name="prefs_reticle_off">إيقاف</string>
+    <string name="prefs_reticle_preview">معاينة</string>
+    <string name="prefs_reticle_color_label">لون الشبكة</string>
+    <string name="prefs_reticle_color_hud">تمييز HUD</string>
+    <string name="prefs_reticle_color_signal">أخضر إشاري</string>
+    <string name="prefs_reticle_color_white">أبيض تكتيكي</string>
+    <string name="prefs_reticle_color_red">أحمر الهدف</string>
+
+    <string name="prefs_platform_kicker">منصة اللعب</string>
+    <string name="prefs_local_saved_hint">يُحفظ محليًا على هذا الجهاز دون حساب.</string>
+</resources>

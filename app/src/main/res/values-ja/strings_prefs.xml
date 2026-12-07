@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUDアクセント</string>
+    <string name="prefs_accent_title">タクティカルアクセントカラー</string>
+    <string name="prefs_accent_desc">ダーク環境向けにコントラスト検証済みのプリセットです。ライブカメラ、Apex、警告カラーは固定されます。</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">スキャナーレティクル</string>
+    <string name="prefs_reticle_title">ファインダーレティクル</string>
+    <string name="prefs_reticle_desc">スキャナーファインダーに表示する光学ガイドの形式を選択します。</string>
+    <string name="prefs_reticle_corners">コーナー</string>
+    <string name="prefs_reticle_cross">クロス</string>
+    <string name="prefs_reticle_dot">ドット</string>
+    <string name="prefs_reticle_off">オフ</string>
+    <string name="prefs_reticle_preview">プレビュー</string>
+    <string name="prefs_reticle_color_label">レティクルカラー</string>
+    <string name="prefs_reticle_color_hud">HUDアクセント</string>
+    <string name="prefs_reticle_color_signal">シグナルグリーン</string>
+    <string name="prefs_reticle_color_white">タクティカルホワイト</string>
+    <string name="prefs_reticle_color_red">ターゲットレッド</string>
+
+    <string name="prefs_platform_kicker">ゲームプラットフォーム</string>
+    <string name="prefs_local_saved_hint">アカウント不要でこの端末にローカル保存されます。</string>
+</resources>

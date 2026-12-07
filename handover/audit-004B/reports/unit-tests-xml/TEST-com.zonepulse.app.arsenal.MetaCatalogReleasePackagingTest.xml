@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T15:59:19.113Z" hostname="HOME" time="0.017">
+  <properties/>
+  <testcase name="sharedCatalogClassDoesNotEmbedThirdPartySnapshotData" classname="com.zonepulse.app.arsenal.MetaCatalogReleasePackagingTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

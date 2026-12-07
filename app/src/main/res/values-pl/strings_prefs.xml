@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">AKCENT HUD</string>
+    <string name="prefs_accent_title">Taktyczny kolor akcentu</string>
+    <string name="prefs_accent_desc">Presety sprawdzone pod kątem kontrastu dla ciemnych stanowisk. Kolory kamery na żywo, Apex i ostrzeżeń pozostają stałe.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">CELOWNIK SKANERA</string>
+    <string name="prefs_reticle_title">Siatka wizjera</string>
+    <string name="prefs_reticle_desc">Wybierz sposób wyświetlania optycznego prowadnika w wizjerze skanera.</string>
+    <string name="prefs_reticle_corners">Narożniki</string>
+    <string name="prefs_reticle_cross">Krzyż</string>
+    <string name="prefs_reticle_dot">Kropka</string>
+    <string name="prefs_reticle_off">Wyłączone</string>
+    <string name="prefs_reticle_preview">Podgląd</string>
+    <string name="prefs_reticle_color_label">Kolor celownika</string>
+    <string name="prefs_reticle_color_hud">Akcent HUD</string>
+    <string name="prefs_reticle_color_signal">Zieleń sygnałowa</string>
+    <string name="prefs_reticle_color_white">Taktyczna biel</string>
+    <string name="prefs_reticle_color_red">Czerwień celu</string>
+
+    <string name="prefs_platform_kicker">PLATFORMA DO GRY</string>
+    <string name="prefs_local_saved_hint">Zapisano lokalnie na tym urządzeniu bez konta.</string>
+</resources>

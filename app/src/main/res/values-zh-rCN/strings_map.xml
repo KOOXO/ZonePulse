@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">数据：%1$s · 本地缓存</string>
+    <string name="map_ext_date_unknown">日期未知</string>
+    <string name="map_ext_briefing_btn">规则 &amp; 来源</string>
+
+    <string name="map_ext_rule_label">模式规则</string>
+    <string name="map_ext_rule_br">Gulag 启用 · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">自动重新部署 · 无 Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">AI Threat 等级（非玩家威胁） · 任务 &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">合约 · 0</string>
+    <string name="map_ext_tap_source_hint">点击来源以打开</string>
+
+    <string name="map_briefing_kicker">已验证的地图简报</string>
+    <string name="map_briefing_mode_rules_title">已验证的模式说明</string>
+    <string name="map_briefing_mode_desc_br">Battle Royale 使用 The Gulag 进行首次阵亡后的重新部署，同时包含 Buy Stations、合约和 Armor Plates。</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgence 采用小队自动重新部署。该模式中没有 Gulag。</string>
+    <string name="map_briefing_mode_desc_dmz">DMZ Threat 描述区域内 AI 战斗人员的预期反应，而非真人干员的威胁。Exfil 与任务决定撤离。</string>
+    <string name="map_briefing_gaps_title">地图数据开放状态</string>
+    <string name="map_briefing_gaps_body">官方模式轮换与原始来源均已验证。在加载经验证的资源前，已授权地图图块、POI 坐标及地堡/钥匙标记保持为空（0 个 POI）。</string>
+    <string name="map_briefing_source_title">原始来源</string>
+    <string name="map_briefing_open_source">打开官方来源</string>
+
+    <string name="map_pack_kicker">地图包 &amp; 简报</string>
+    <string name="map_pack_unavailable_pill">暂无地图包</string>
+    <string name="map_pack_empty_title">暂无经验证的地图包或 POI</string>
+    <string name="map_pack_empty_badge">轮换与来源已确认 · 尚无地图底图</string>
+    <string name="map_pack_empty_desc">已确认 %1$s（%2$s）的官方模式轮换与来源。地图图块、POI 坐标及地堡标记目前暂不可用。</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Season 1 回归</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Season 1 回归</string>
+    <string name="map_desc_hajin_dmz">Hajin DMZ 行动</string>
+    <string name="map_desc_x01_dmz">Hajin 下方地下设施</string>
+</resources>

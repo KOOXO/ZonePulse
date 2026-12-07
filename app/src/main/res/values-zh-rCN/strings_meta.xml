@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">Meta</string>
+    <string name="meta_header_subtitle">配装、补丁事实与自定义配置</string>
+    <string name="meta_trust_btn">来源 &amp; 可信度</string>
+    <string name="meta_data_bar_local">数据：%1$s · 本地缓存</string>
+    <string name="meta_data_bar_fallback">本地基线 · %1$s</string>
+    <string name="meta_data_date_unknown">日期未知</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">全部</string>
+    <string name="meta_role_close">近距离</string>
+    <string name="meta_role_long_range">远距离</string>
+    <string name="meta_role_sniper_support">狙击 / 支援</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">目前尚无针对 %1$s（%2$s）的已验证配装。当配件、定位与测量数据均按当前补丁验证后，每种定位最多会在此显示 2 套配装。</string>
+    <string name="meta_score_pill_empty">Meta Score：— · 无数据</string>
+    <string name="meta_score_why_btn">为什么是“—”？</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">优先展示热门选择。展开面板可查看其他追踪武器。</string>
+    <string name="meta_top5_badge">社区热门选择</string>
+    <string name="meta_top5_badge_pending">等待数据核验</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="other">%1$s · %2$,d 名玩家（近 24 小时） · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="other">显示其余 %1$d 把武器</item>
+    </plurals>
+    <string name="meta_top5_collapse">收起部分武器</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">社区使用率仅供参考。ZonePulse Meta Score 采用自有实测配装，在测量完成前将保持为 —。</string>
+    <string name="meta_top5_open_source">打开 %1$s 快照</string>
+    <string name="meta_top5_dmz_title">DMZ Meta 单独追踪</string>
+    <string name="meta_top5_dmz_description">暂无已验证的近期 DMZ 武器样本。Battle Royale 与 Resurgence 的选择不会复用到 DMZ。</string>
+    <string name="meta_top5_no_snapshot_badge">无快照</string>
+    <string name="meta_top5_unavailable_title">META 快照不可用</string>
+    <string name="meta_top5_unavailable_description">在获得使用授权前，本版本暂不包含社区排行榜。ZonePulse 绝不会虚构武器排名。</string>
+
+    <string name="meta_apex_section_desc">补丁说明中官方确认的配件 — 包含槽位锁定与原始来源。</string>
+    <string name="meta_apex_filter_all">全部（%1$d）</string>
+    <string name="meta_apex_filter_locked">槽位锁定（%1$d）</string>
+    <string name="meta_apex_slot_free">无槽位锁定</string>
+    <string name="meta_apex_slot_blocked_badge">锁定：%1$s</string>
+    <string name="meta_apex_tap_details">槽位检查 &amp; 来源</string>
+
+    <string name="meta_slot_optic">瞄准镜</string>
+    <string name="meta_slot_muzzle">枪口</string>
+    <string name="meta_slot_barrel">枪管</string>
+    <string name="meta_slot_underbarrel">下挂</string>
+    <string name="meta_slot_magazine">弹匣</string>
+    <string name="meta_slot_laser">激光</string>
+
+    <string name="meta_detail_kicker">官方 APEX 配件</string>
+    <string name="meta_detail_effect_label">官方效果</string>
+    <string name="meta_detail_availability_label">解锁 / 获取方式</string>
+    <string name="meta_detail_slots_label">Gunsmith 槽位检查</string>
+    <string name="meta_detail_slots_hint">锁定槽位直接读取自结构化目录数据。其余标准槽位保持兼容。</string>
+    <string name="meta_detail_slot_status_free">兼容</string>
+    <string name="meta_detail_slot_status_blocked">已锁定</string>
+    <string name="meta_detail_source_label">原始来源</string>
+    <string name="meta_detail_open_source">打开补丁说明</string>
+    <string name="meta_detail_share_btn">分享事实</string>
+    <string name="meta_detail_share_text">ZonePulse · Apex 配件：%1$s（%2$s）\n效果：%3$s\n状态：%4$s\n槽位锁定：%5$s\n来源：%6$s（更新于 %7$s）</string>
+
+    <string name="meta_trust_kicker">数据分层 &amp; 可信度</string>
+    <string name="meta_trust_title">来源、术语表 &amp; Meta Score v1</string>
+    <string name="meta_trust_layers_title">三个严格分离的数据层级</string>
+    <string name="meta_trust_layer_official">1. 官方事实</string>
+    <string name="meta_trust_layer_official_desc">直接来自 callofduty.com 的武器、Apex 配件、槽位锁定与补丁历史。</string>
+    <string name="meta_trust_layer_editorial">2. 编辑推荐</string>
+    <string name="meta_trust_layer_editorial_desc">按模式与定位精选的配装 — 与官方游戏声明明确区分。</string>
+    <string name="meta_trust_layer_measured">3. 自有实测 &amp; 可信度（A–C / 无数据）</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score（0–100）和一枪倒地标注仅在具备完整测试流程时显示。若缺少任何指标，ZonePulse 将刻意显示“—”。</string>
+    <string name="meta_trust_glossary_title">CoD 术语说明</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill)：在指定 Armor Plates 配置下击倒目标所需的毫秒数。</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights)：完全举枪开镜瞄准所需的时间。</string>
+    <string name="meta_glossary_apex">Apex 配件：改变武器特性并可能锁定其他槽位的官方改装配件。</string>
+    <string name="meta_glossary_dmz">DMZ：包含 AI Threat 等级、任务及专属地图变体的撤离模式。</string>
+    <string name="meta_trust_sources_title">已验证的原始来源</string>
+    <string name="meta_trust_open_url_hint">点击打开</string>
+
+    <string name="meta_weapons_verified_pill">%1$d 款已验证武器</string>
+    <string name="meta_builds_count_zero">0 个配装</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="other">%1$d 个配装</item>
+    </plurals>
+    <string name="meta_build_status_approved">已验证</string>
+    <string name="meta_build_status_stale">旧补丁</string>
+    <string name="meta_build_evidence_editorial">编辑推荐</string>
+    <string name="meta_build_evidence_measured">实测</string>
+    <string name="meta_build_evidence_official">官方</string>
+    <string name="meta_build_evidence_community">社区</string>
+    <string name="meta_build_tap_details">查看配装与评分</string>
+    <string name="meta_build_detail_kicker">已验证配装</string>
+    <string name="meta_build_slots_title">已装备配件</string>
+    <string name="meta_build_no_slots">暂无槽位配件记录。</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">可信度：%1$s</string>
+    <string name="meta_build_trust_none">无测量数据</string>
+    <string name="meta_build_share_btn">分享配装</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\n定位：%4$s\nMeta Score：%5$s\n配件：\n%6$s\n补丁：%7$s</string>
+
+    <string name="meta_patch_kicker">官方补丁简报</string>
+    <string name="meta_patch_title">Season 1 Reloaded 改动 (%1$d)</string>
+    <string name="meta_patch_subtitle">来自官方补丁说明的已确认武器与模式调整——与 Meta Score 及社区选择严格区分。</string>
+    <string name="meta_patch_filter_all">全部 (%1$d)</string>
+    <string name="meta_patch_filter_weapons">武器 (%1$d)</string>
+    <string name="meta_patch_type_buff">加强</string>
+    <string name="meta_patch_type_nerf">削弱</string>
+    <string name="meta_patch_type_new">新增</string>
+    <string name="meta_patch_type_adjustment">调整</string>
+    <string name="meta_patch_type_fix">修复</string>
+    <string name="meta_patch_global_label">MW4 武器与 Buy Station</string>
+    <string name="meta_patch_published">发布于 %1$s</string>
+    <string name="meta_patch_open_notes">补丁说明</string>
+    <string name="meta_patch_note_footer">补丁改动属于官方事实，而非 TTK 实测值或 Meta Score。</string>
+
+    <string name="meta_apex_hyeon_auto_effect">将点射模式转换为全自动射击。</string>
+    <string name="meta_apex_hyeon_auto_avail">Season 1 活动</string>
+    <string name="meta_apex_kastov_545_effect">将口径改装为 5.45×39 mm 弹药。</string>
+    <string name="meta_apex_kastov_545_avail">Season 1 活动</string>
+    <string name="meta_apex_jak_barrage_effect">发射可附着于表面和目标的爆炸装药。</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · 活动通行证（赛季中）</string>
+    <string name="meta_apex_m16_burst_effect">将全自动射击替换为受控点射。</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · 活动通行证（赛季中）</string>
+
+    <string name="meta_patch_axion_s1r">中距离伤害射程 1：54.99 m → 59.99 m · 最低伤害：30 → 32 · 枪口跳动 −8 % · 视野抖动 −10 % · 弹速：880 → 900 m/s。</string>
+    <string name="meta_patch_cronen_osprey_s1r">最高伤害：31 → 30 · 中距离：28 → 26 · 最低：26 → 24 · 后坐力 +8 % · 弹速：900 → 870 m/s · 爆头倍率：1.23 → 1.15。</string>
+    <string name="meta_patch_jak_barrage_s1r">JAK Barrage Apex 改装（赛季中活动通行证）：粘性爆炸装药，禁用镭射槽位。</string>
+    <string name="meta_patch_m16_burst_s1r">M16 Burst Apex 改装（赛季中活动通行证）：将全自动切换为受控点射。</string>
+    <string name="meta_patch_mw4_global_s1r">全部 MW4 武器：降低连续射击时的枪械晃动（约 30 %）与受击抖动（约 20 %）。Buy Station 中的 Weapon Augments 统一为 $6,000。</string>
+
+    <string name="meta_compare_btn">对比 (%1$d/2)</string>
+    <string name="meta_compare_open_btn">对比 2/2</string>
+    <string name="meta_build_create_btn">+ 配装</string>
+    <string name="meta_build_create_first_btn">创建自定义配装</string>
+    <string name="meta_build_empty_custom_title">创建并对比自定义配装</string>
+    <string name="meta_build_empty_custom_desc">暂无 %1$s（%2$s）已保存的配装。可离线创建 Gunsmith 配装 — 支持 Apex 槽位锁定检测及可选靶场实测数据。</string>
+    <string name="meta_build_evidence_custom">自定义</string>
+    <string name="meta_build_compare_add">对比</string>
+    <string name="meta_build_compare_selected">已选</string>
+    <string name="meta_build_edit_btn">编辑</string>
+    <string name="meta_build_delete_btn">删除</string>
+    <string name="meta_build_subscores_title">靶场分项评分</string>
+    <string name="meta_build_scenario_info">场景：%1$s · %2$d 次测试 · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="other">%1$d 个配件</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">武器军械库 &amp; 补丁雷达</string>
+    <string name="meta_weapons_title">官方目录（%1$d 把武器）</string>
+    <string name="meta_weapons_subtitle">点击武器即可查看已验证的 Season 1 Reloaded 改动、兼容 Apex 改装并直接创建配装。</string>
+    <string name="meta_weapons_filter_all">全部 (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">加强 (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">削弱 (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">稳定</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">武器档案</string>
+    <string name="meta_weapons_empty_filter">没有符合此定位和趋势筛选的已验证武器。</string>
+
+    <string name="meta_dossier_kicker">官方武器档案</string>
+    <string name="meta_dossier_patches_title">Season 1 Reloaded 补丁记录</string>
+    <string name="meta_dossier_no_patches">Season 1 Reloaded 中无单独数值平衡调整。适用 MW4 全局晃动与受击抖动调整。</string>
+    <string name="meta_dossier_apex_title">兼容 Apex 改装</string>
+    <string name="meta_dossier_build_for_weapon_btn">为 %1$s 创建配装</string>
+
+    <string name="meta_editor_kicker_new">新建自定义配装</string>
+    <string name="meta_editor_kicker_edit">编辑自定义配装</string>
+    <string name="meta_editor_weapon_label">武器</string>
+    <string name="meta_editor_mode_label">游戏模式</string>
+    <string name="meta_editor_role_label">定位</string>
+    <string name="meta_editor_name_label">配装名称</string>
+    <string name="meta_editor_name_placeholder">例如：Hajin 远距离</string>
+    <string name="meta_editor_apex_label">可选 Apex 改装</string>
+    <string name="meta_editor_slots_label">Gunsmith 槽位</string>
+    <string name="meta_editor_slot_hint">可选配件名称</string>
+    <string name="meta_editor_slot_blocked_hint">已被 %1$s 锁定</string>
+    <string name="meta_editor_score_toggle">添加靶场测量数据</string>
+    <string name="meta_editor_score_toggle_hint">若无自有测量数据，Meta Score 将如实保持为“—”。</string>
+    <string name="meta_editor_scenario_label">Armor Plates 场景</string>
+    <string name="meta_editor_scenario_3plates">3 块护甲板 (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">2 块护甲板</string>
+    <string name="meta_editor_trust_label">可信度等级</string>
+    <string name="meta_editor_samples_label">测试次数：%1$d</string>
+    <string name="meta_editor_factor_value">%1$s：%2$d / 100</string>
+    <string name="meta_editor_preview_score">Meta Score 实时预览：%1$s</string>
+    <string name="meta_editor_save_btn">保存配装</string>
+    <string name="meta_editor_cancel_btn">取消</string>
+
+    <string name="meta_compare_kicker">并排对比</string>
+    <string name="meta_compare_title">对比配装</string>
+    <string name="meta_compare_mismatch_warning">模式、补丁或可信度不同 — 请谨慎对比评分。</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">可信度</string>
+    <string name="meta_compare_mode_row">模式 · 定位</string>
+    <string name="meta_compare_clear_btn">清除选择</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="other">展开另外 %1$d 项改动</item>
+    </plurals>
+    <string name="meta_patch_collapse">收起部分改动</string>
+
+    <string name="meta_apex_csg_crossfire_effect">双持 Akimbo CSG-35 冲锋枪，以精度换取近距离高火力密度。</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · 战斗通行证</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">枪口跳动 −10 % · 视野抖动 −15 % · SO 898F 19 后坐力控制：10 % → 18 % · 在 Assault 默认配装中替代 M4。</string>
+    <string name="meta_patch_ppsh_41_s1r">最大伤害射程：10.01 m → 11 m · 中距离1：19.99 m → 20.98 m · 枪口跳动 −8 % · 视野抖动 −5 % · ADS：210 ms → 200 ms。</string>
+    <string name="meta_patch_csg_35_s1r">最高伤害：26 → 27 · 最大伤害射程：11 m → 11.48 m · 枪口跳动 −5 %。</string>
+    <string name="meta_patch_astaroth_57_s1r">举镜速度提升：693 ms → 658 ms。</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">举镜速度提升：610 ms → 590 ms。</string>
+    <string name="meta_patch_iso_nightshade_s1r">最高伤害：34 → 32 · 最大射程：14 m → 12.52 m · 中距离：30 → 29 · 中距离1：24 m → 21.01 m · ADS：175 ms → 185 ms。</string>
+    <string name="meta_patch_wz_55_striga_s1r">最高伤害：45 → 44 · 中距离伤害1：41 → 39 · 中距离射程1：22.99 m → 21.51 m。</string>
+    <string name="meta_patch_vel_46_s1r">颈部与上胸倍率：1.0 → 0.95 · 在 Stalker 默认配装中替代 ISO Nightshade。</string>
+
+    <string name="meta_slot_rear_grip">后握把</string>
+    <string name="meta_slot_stock">枪托</string>
+    <string name="meta_slot_ammunition">弹药</string>
+    <string name="meta_slot_fire_mod">射击模组</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · 热门榜单</string>
+    <string name="meta_top_list_subtitle">点击任意武器即可查看 Meta 配装、全部配件与版本改动。</string>
+    <string name="meta_top_list_badge_auto">自动同步 · v%1$d</string>
+    <string name="meta_top_list_badge_offline">离线目录 · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">点击查看配件与配装</string>
+    <string name="meta_top_list_tap_dossier">点击查看武器档案</string>
+
+    <string name="meta_dossier_loadouts_title">Meta 配装与配件</string>
+    <string name="meta_dossier_no_loadout_title">暂无已验证预设配装</string>
+    <string name="meta_dossier_no_loadout_desc">%2$s 模式下 %1$s 暂无已验证预设配装。可查看下方兼容配件或创建自定义配装。</string>
+    <string name="meta_dossier_copy_to_custom">复制并调整</string>
+    <string name="meta_dossier_compatible_attachments_title">已验证兼容配件</string>
+    <string name="meta_dossier_rationale_label">配装思路</string>
+    <string name="meta_tier_recommended">推荐</string>
+    <string name="meta_tier_alternative">备选</string>
+    <string name="meta_editor_quick_pick_hint">已验证配件（点击填入）：</string>
+    <string name="meta_sync_status_auto">自动同步</string>
+    <string name="meta_sync_status_offline">离线缓存</string>
+    <string name="meta_sync_catalog_version">目录 v%1$d</string>
+</resources>

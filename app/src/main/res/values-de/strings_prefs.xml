@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUD-AKZENT</string>
+    <string name="prefs_accent_title">Taktische Akzentfarbe</string>
+    <string name="prefs_accent_desc">Kontrastgeprüfte Presets für dunkle Setups. Live-Kamera-, Apex- und Warnfarben bleiben fest reserviert.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG-Grün</string>
+
+    <string name="prefs_reticle_kicker">SCANNER-FADENKREUZ</string>
+    <string name="prefs_reticle_title">Sucher-Fadenkreuz</string>
+    <string name="prefs_reticle_desc">Bestimmt, welche Zielhilfe im Scanner-Sucher gezeichnet wird.</string>
+    <string name="prefs_reticle_corners">Ecken</string>
+    <string name="prefs_reticle_cross">Kreuz</string>
+    <string name="prefs_reticle_dot">Punkt</string>
+    <string name="prefs_reticle_off">Aus</string>
+    <string name="prefs_reticle_preview">Vorschau</string>
+    <string name="prefs_reticle_color_label">Fadenkreuz-Farbe</string>
+    <string name="prefs_reticle_color_hud">HUD-Akzent</string>
+    <string name="prefs_reticle_color_signal">Signal-Grün</string>
+    <string name="prefs_reticle_color_white">Taktik-Weiß</string>
+    <string name="prefs_reticle_color_red">Ziel-Rot</string>
+
+    <string name="prefs_platform_kicker">SPIELPLATTFORM</string>
+    <string name="prefs_local_saved_hint">Lokal ohne Konto auf diesem Gerät gespeichert.</string>
+</resources>

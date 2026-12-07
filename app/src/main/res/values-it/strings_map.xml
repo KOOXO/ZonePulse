@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">Dati: %1$s · Cache locale</string>
+    <string name="map_ext_date_unknown">Data sconosciuta</string>
+    <string name="map_ext_briefing_btn">Regole &amp; fonte</string>
+
+    <string name="map_ext_rule_label">REGOLE MODALITÀ</string>
+    <string name="map_ext_rule_br">Gulag attivo · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">Rischieramento automatico · Nessun Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">Livelli Threat IA (non pericolo giocatori) · Missioni &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">Contratti · 0</string>
+    <string name="map_ext_tap_source_hint">Tocca la fonte per aprire</string>
+
+    <string name="map_briefing_kicker">BRIEFING MAPPA VERIFICATO</string>
+    <string name="map_briefing_mode_rules_title">Contesto modalità verificato</string>
+    <string name="map_briefing_mode_desc_br">Battle Royale utilizza The Gulag per il rischieramento dopo la prima eliminazione insieme a Buy Stations, Contratti e Armor Plates.</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgence utilizza il rischieramento automatico basato sulla squadra. Non c\'è Gulag in questa modalità.</string>
+    <string name="map_briefing_mode_desc_dmz">Il livello Threat in DMZ indica la reazione attesa dell\'IA in una zona — non il pericolo di operatori umani. Exfil e missioni definiscono l\'estrazione.</string>
+    <string name="map_briefing_gaps_title">Stato aperto dati mappa</string>
+    <string name="map_briefing_gaps_body">La rotazione ufficiale delle modalità e le fonti primarie sono verificate. Tile con licenza, coordinate POI e indicatori di bunker/chiavi restano vuoti (0 POI) finché non vengono caricati pacchetti verificati.</string>
+    <string name="map_briefing_source_title">Fonte primaria</string>
+    <string name="map_briefing_open_source">Apri fonte ufficiale</string>
+
+    <string name="map_pack_kicker">PACCHETTO MAPPA &amp; BRIEFING</string>
+    <string name="map_pack_unavailable_pill">Nessun pacchetto mappa</string>
+    <string name="map_pack_empty_title">Nessun pacchetto mappa o POI verificato disponibile</string>
+    <string name="map_pack_empty_badge">ROTAZIONE E FONTI VERIFICATE · NESSUNA BASE MAPPA ANCORA</string>
+    <string name="map_pack_empty_desc">Per %1$s (%2$s), rotazione ufficiale delle modalità e fonti sono verificate. Tile, coordinate POI e indicatori di bunker non sono ancora disponibili.</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Ritorno in Season 1</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Ritorno in Season 1</string>
+    <string name="map_desc_hajin_dmz">Operazioni DMZ ad Hajin</string>
+    <string name="map_desc_x01_dmz">Struttura sotterranea sotto Hajin</string>
+</resources>

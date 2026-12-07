@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="meta_header_title">Meta</string>
+    <string name="meta_header_subtitle">Loadout, info patch &amp; build sendiri</string>
+    <string name="meta_trust_btn">Sumber &amp; keandalan</string>
+    <string name="meta_data_bar_local">Data: %1$s · Cache lokal</string>
+    <string name="meta_data_bar_fallback">Basis lokal · %1$s</string>
+    <string name="meta_data_date_unknown">Tanggal tidak diketahui</string>
+    <string name="meta_patch_season_label">Season 1 Reloaded</string>
+
+    <string name="meta_role_all">Semua</string>
+    <string name="meta_role_close">Jarak dekat</string>
+    <string name="meta_role_long_range">Jarak jauh</string>
+    <string name="meta_role_sniper_support">Sniper / Dukungan</string>
+
+    <string name="meta_builds_mode_status">%1$s · %2$s</string>
+    <string name="meta_builds_empty_mode_desc">Belum ada Loadout terverifikasi untuk %1$s (%2$s). Setelah attachment, peran, dan pengukuran diverifikasi terhadap patch saat ini, hingga 2 Loadout per peran akan muncul di sini.</string>
+    <string name="meta_score_pill_empty">Meta Score: — · Tidak ada data</string>
+    <string name="meta_score_why_btn">Mengapa «—»?</string>
+
+    <string name="meta_top5_title">WARZONE META · TOP 5</string>
+    <string name="meta_top5_subtitle">Pilihan cepat di atas. Buka daftar untuk melihat senjata lain yang dipantau.</string>
+    <string name="meta_top5_badge">PILIHAN KOMUNITAS</string>
+    <string name="meta_top5_badge_pending">MENUNGGU PEMERIKSAAN DATA</string>
+    <plurals name="meta_top5_snapshot_line">
+        <item quantity="other">%1$s · %2$,d pemain (24 jam terakhir) · Season 1 Reloaded</item>
+    </plurals>
+    <plurals name="meta_top5_expand">
+        <item quantity="other">Tampilkan %1$d senjata lainnya</item>
+    </plurals>
+    <string name="meta_top5_collapse">Tampilkan lebih sedikit senjata</string>
+    <string name="meta_top5_score_badge">ZP Score %1$s</string>
+    <string name="meta_top5_score_note">Penggunaan komunitas hanyalah konteks. ZonePulse Meta Score memakai build teruji kami sendiri dan tetap — hingga pengukuran siap.</string>
+    <string name="meta_top5_open_source">Buka cuplikan %1$s</string>
+    <string name="meta_top5_dmz_title">Meta DMZ dilacak terpisah</string>
+    <string name="meta_top5_dmz_description">Belum ada sampel senjata DMZ terbaru yang terverifikasi. Pilihan Battle Royale dan Resurgence tidak dipakai ulang untuk DMZ.</string>
+    <string name="meta_top5_no_snapshot_badge">TANPA CUPLIKAN</string>
+    <string name="meta_top5_unavailable_title">Cuplikan META tidak tersedia</string>
+    <string name="meta_top5_unavailable_description">Peringkat komunitas tidak disertakan dalam rilis ini hingga penggunaannya disetujui. ZonePulse tidak akan pernah mengarang peringkat senjata.</string>
+
+    <string name="meta_apex_section_desc">Attachment yang dikonfirmasi resmi di catatan patch — dengan penguncian slot dan sumber utama.</string>
+    <string name="meta_apex_filter_all">Semua (%1$d)</string>
+    <string name="meta_apex_filter_locked">Penguncian slot (%1$d)</string>
+    <string name="meta_apex_slot_free">Tanpa penguncian slot</string>
+    <string name="meta_apex_slot_blocked_badge">Mengunci: %1$s</string>
+    <string name="meta_apex_tap_details">Cek slot &amp; sumber</string>
+
+    <string name="meta_slot_optic">Optik</string>
+    <string name="meta_slot_muzzle">Moncong</string>
+    <string name="meta_slot_barrel">Laras</string>
+    <string name="meta_slot_underbarrel">Underbarrel</string>
+    <string name="meta_slot_magazine">Magazin</string>
+    <string name="meta_slot_laser">Laser</string>
+
+    <string name="meta_detail_kicker">ATTACHMENT APEX RESMI</string>
+    <string name="meta_detail_effect_label">Efek resmi</string>
+    <string name="meta_detail_availability_label">Buka kunci / ketersediaan</string>
+    <string name="meta_detail_slots_label">Pemeriksaan slot Gunsmith</string>
+    <string name="meta_detail_slots_hint">Slot yang terkunci dibaca langsung dari data katalog terstruktur. Slot standar lainnya tetap kompatibel.</string>
+    <string name="meta_detail_slot_status_free">Kompatibel</string>
+    <string name="meta_detail_slot_status_blocked">Terkunci</string>
+    <string name="meta_detail_source_label">Sumber utama</string>
+    <string name="meta_detail_open_source">Buka catatan patch</string>
+    <string name="meta_detail_share_btn">Bagikan fakta</string>
+    <string name="meta_detail_share_text">ZonePulse · Attachment Apex: %1$s (%2$s)\nEfek: %3$s\nStatus: %4$s\nPenguncian slot: %5$s\nSumber: %6$s (Diperbarui %7$s)</string>
+
+    <string name="meta_trust_kicker">PEMISAHAN DATA &amp; KEANDALAN</string>
+    <string name="meta_trust_title">Sumber, glosarium &amp; Meta Score v1</string>
+    <string name="meta_trust_layers_title">Tiga lapisan data yang dipisahkan ketat</string>
+    <string name="meta_trust_layer_official">1. Fakta resmi</string>
+    <string name="meta_trust_layer_official_desc">Senjata, attachment Apex, penguncian slot, dan riwayat patch langsung dari callofduty.com.</string>
+    <string name="meta_trust_layer_editorial">2. Rekomendasi editorial</string>
+    <string name="meta_trust_layer_editorial_desc">Loadout pilihan menurut mode dan peran — dipisahkan jelas dari pernyataan resmi game.</string>
+    <string name="meta_trust_layer_measured">3. Pengukuran sendiri &amp; keandalan (A–C / Tidak ada data)</string>
+    <string name="meta_trust_layer_measured_desc">Meta Score (0–100) dan klaim one-shot hanya muncul dengan protokol uji lengkap. Jika ada metrik yang kurang, ZonePulse sengaja menampilkan «—».</string>
+    <string name="meta_trust_glossary_title">Penjelasan istilah CoD</string>
+    <string name="meta_glossary_ttk">TTK (Time to Kill): Waktu dalam milidetik hingga target tumbang pada profil Armor Plates tertentu.</string>
+    <string name="meta_glossary_ads">ADS (Aim Down Sights): Waktu yang dibutuhkan untuk membidik penuh lewat bidikan senjata.</string>
+    <string name="meta_glossary_apex">Attachment Apex: Attachment konversi resmi yang mengubah senjata dan dapat mengunci slot lain.</string>
+    <string name="meta_glossary_dmz">DMZ: Mode ekstraksi dengan level AI Threat, misi, dan varian peta tersendiri.</string>
+    <string name="meta_trust_sources_title">Sumber utama terverifikasi</string>
+    <string name="meta_trust_open_url_hint">Ketuk untuk membuka</string>
+
+    <string name="meta_weapons_verified_pill">%1$d senjata terverifikasi</string>
+    <string name="meta_builds_count_zero">0 loadout</string>
+    <plurals name="meta_builds_count_active">
+        <item quantity="other">%1$d loadout</item>
+    </plurals>
+    <string name="meta_build_status_approved">DISETUJUI</string>
+    <string name="meta_build_status_stale">PATCH LAMA</string>
+    <string name="meta_build_evidence_editorial">Editorial</string>
+    <string name="meta_build_evidence_measured">Terukur</string>
+    <string name="meta_build_evidence_official">Resmi</string>
+    <string name="meta_build_evidence_community">Komunitas</string>
+    <string name="meta_build_tap_details">Cek loadout &amp; skor</string>
+    <string name="meta_build_detail_kicker">LOADOUT TERVERIFIKASI</string>
+    <string name="meta_build_slots_title">Attachment terpasang</string>
+    <string name="meta_build_no_slots">Belum ada attachment slot yang tercatat.</string>
+    <string name="meta_build_score_label">ZonePulse Meta Score</string>
+    <string name="meta_build_trust_label">Keandalan: %1$s</string>
+    <string name="meta_build_trust_none">Tidak ada data pengukuran</string>
+    <string name="meta_build_share_btn">Bagikan loadout</string>
+    <string name="meta_build_share_text">ZonePulse · %1$s (%2$s · %3$s)\nPeran: %4$s\nMeta Score: %5$s\nAttachment:\n%6$s\nPatch: %7$s</string>
+
+    <string name="meta_patch_kicker">RINGKASAN PATCH RESMI</string>
+    <string name="meta_patch_title">Perubahan Season 1 Reloaded (%1$d)</string>
+    <string name="meta_patch_subtitle">Delta senjata &amp; mode yang dikonfirmasi dari catatan patch resmi — terpisah dari Meta Score dan pilihan komunitas.</string>
+    <string name="meta_patch_filter_all">Semua (%1$d)</string>
+    <string name="meta_patch_filter_weapons">Senjata (%1$d)</string>
+    <string name="meta_patch_type_buff">BUFF</string>
+    <string name="meta_patch_type_nerf">NERF</string>
+    <string name="meta_patch_type_new">BARU</string>
+    <string name="meta_patch_type_adjustment">PENYESUAIAN</string>
+    <string name="meta_patch_type_fix">PERBAIKAN</string>
+    <string name="meta_patch_global_label">Senjata MW4 &amp; Buy Station</string>
+    <string name="meta_patch_published">Diterbitkan %1$s</string>
+    <string name="meta_patch_open_notes">Catatan patch</string>
+    <string name="meta_patch_note_footer">Delta patch adalah fakta resmi, bukan pengukuran TTK atau Meta Score.</string>
+
+    <string name="meta_apex_hyeon_auto_effect">Mengubah tembakan burst menjadi otomatis penuh.</string>
+    <string name="meta_apex_hyeon_auto_avail">Event Season 1</string>
+    <string name="meta_apex_kastov_545_effect">Mengubah kaliber ke amunisi 5,45×39 mm.</string>
+    <string name="meta_apex_kastov_545_avail">Event Season 1</string>
+    <string name="meta_apex_jak_barrage_effect">Menembakkan bahan peledak tempel ke permukaan dan target.</string>
+    <string name="meta_apex_jak_barrage_avail">Season 1 Reloaded · Event Pass (In-Season)</string>
+    <string name="meta_apex_m16_burst_effect">Mengganti tembakan otomatis penuh dengan burst terkontrol.</string>
+    <string name="meta_apex_m16_burst_avail">Season 1 Reloaded · Event Pass (In-Season)</string>
+
+    <string name="meta_patch_axion_s1r">Jarak Damage Menengah 1: 54,99 m → 59,99 m · Damage Min: 30 → 32 · Gun Kick −8 % · View Kick −10 % · Bullet Velocity: 880 → 900 m/s.</string>
+    <string name="meta_patch_cronen_osprey_s1r">Damage Maks: 31 → 30 · Menengah: 28 → 26 · Min: 26 → 24 · Recoil +8 % · Bullet Velocity: 900 → 870 m/s · Pengali Headshot: 1,23 → 1,15.</string>
+    <string name="meta_patch_jak_barrage_s1r">Konversi Apex JAK Barrage (Event Pass In-Season): bahan peledak tempel, mengunci slot Laser.</string>
+    <string name="meta_patch_m16_burst_s1r">Konversi Apex M16 Burst (Event Pass In-Season): mengganti tembakan otomatis penuh dengan burst terkontrol.</string>
+    <string name="meta_patch_mw4_global_s1r">Semua senjata MW4: goyangan tembakan terus-menerus (~30 %) dan flinch (~20 %) berkurang. Harga Weapon Augment di Buy Station diseragamkan menjadi $6.000.</string>
+
+    <string name="meta_compare_btn">Bandingkan (%1$d/2)</string>
+    <string name="meta_compare_open_btn">Bandingkan 2/2</string>
+    <string name="meta_build_create_btn">+ Loadout</string>
+    <string name="meta_build_create_first_btn">Buat loadout sendiri</string>
+    <string name="meta_build_empty_custom_title">Buat &amp; bandingkan loadout sendiri</string>
+    <string name="meta_build_empty_custom_desc">Belum ada loadout tersimpan untuk %1$s (%2$s). Buat loadout Gunsmith offline — dengan cek penguncian slot Apex dan pengukuran opsional.</string>
+    <string name="meta_build_evidence_custom">Sendiri</string>
+    <string name="meta_build_compare_add">Bandingkan</string>
+    <string name="meta_build_compare_selected">Dipilih</string>
+    <string name="meta_build_edit_btn">Ubah</string>
+    <string name="meta_build_delete_btn">Hapus</string>
+    <string name="meta_build_subscores_title">Sub-skor lapangan tembak</string>
+    <string name="meta_build_scenario_info">Skenario: %1$s · %2$d uji · %3$s</string>
+    <plurals name="meta_build_slots_count">
+        <item quantity="other">%1$d attachment</item>
+    </plurals>
+
+    <string name="meta_weapons_kicker">ARSENAL SENJATA &amp; RADAR PATCH</string>
+    <string name="meta_weapons_title">Katalog Resmi (%1$d senjata)</string>
+    <string name="meta_weapons_subtitle">Ketuk senjata untuk melihat delta Season 1 Reloaded terverifikasi, mod Apex yang cocok, dan buat loadout langsung.</string>
+    <string name="meta_weapons_filter_all">Semua (%1$d)</string>
+    <string name="meta_weapons_filter_buffs">Buff (%1$d)</string>
+    <string name="meta_weapons_filter_nerfs">Nerf (%1$d)</string>
+    <string name="meta_weapons_filter_apex">Apex (%1$d)</string>
+    <string name="meta_weapon_status_stable">STABIL</string>
+    <string name="meta_weapon_apex_tag">APEX</string>
+    <string name="meta_weapon_tap_dossier">Dossier senjata</string>
+    <string name="meta_weapons_empty_filter">Tidak ada senjata terverifikasi yang cocok dengan filter peran dan tren ini.</string>
+
+    <string name="meta_dossier_kicker">DOSSIER SENJATA RESMI</string>
+    <string name="meta_dossier_patches_title">Riwayat Patch Season 1 Reloaded</string>
+    <string name="meta_dossier_no_patches">Tidak ada perubahan angka tersendiri di Season 1 Reloaded. Mengikuti penyesuaian global MW4 untuk sway dan flinch.</string>
+    <string name="meta_dossier_apex_title">Konversi Apex yang Cocok</string>
+    <string name="meta_dossier_build_for_weapon_btn">Buat loadout untuk %1$s</string>
+
+    <string name="meta_editor_kicker_new">LOADOUT SENDIRI BARU</string>
+    <string name="meta_editor_kicker_edit">UBAH LOADOUT SENDIRI</string>
+    <string name="meta_editor_weapon_label">Senjata</string>
+    <string name="meta_editor_mode_label">Mode Permainan</string>
+    <string name="meta_editor_role_label">Peran</string>
+    <string name="meta_editor_name_label">Nama loadout</string>
+    <string name="meta_editor_name_placeholder">mis. Hajin Jarak Jauh</string>
+    <string name="meta_editor_apex_label">Konversi Apex opsional</string>
+    <string name="meta_editor_slots_label">Slot Gunsmith</string>
+    <string name="meta_editor_slot_hint">Nama attachment opsional</string>
+    <string name="meta_editor_slot_blocked_hint">Dikunci oleh %1$s</string>
+    <string name="meta_editor_score_toggle">Tambah pengukuran lapangan tembak</string>
+    <string name="meta_editor_score_toggle_hint">Tanpa pengukuran sendiri, Meta Score tetap jujur di «—».</string>
+    <string name="meta_editor_scenario_label">Skenario Armor Plates</string>
+    <string name="meta_editor_scenario_3plates">3 pelat (Warzone)</string>
+    <string name="meta_editor_scenario_2plates">2 pelat</string>
+    <string name="meta_editor_trust_label">Tingkat keandalan</string>
+    <string name="meta_editor_samples_label">Uji coba: %1$d</string>
+    <string name="meta_editor_factor_value">%1$s: %2$d / 100</string>
+    <string name="meta_editor_preview_score">Pratinjau Meta Score: %1$s</string>
+    <string name="meta_editor_save_btn">Simpan loadout</string>
+    <string name="meta_editor_cancel_btn">Batal</string>
+
+    <string name="meta_compare_kicker">PERBANDINGAN SEJAJAR</string>
+    <string name="meta_compare_title">Bandingkan Loadout</string>
+    <string name="meta_compare_mismatch_warning">Mode, patch, atau keandalan berbeda — bandingkan skor dengan hati-hati.</string>
+    <string name="meta_compare_score_row">Meta Score</string>
+    <string name="meta_compare_trust_row">Keandalan</string>
+    <string name="meta_compare_mode_row">Mode · Peran</string>
+    <string name="meta_compare_clear_btn">Hapus pilihan</string>
+
+    <plurals name="meta_patch_expand">
+        <item quantity="other">Tampilkan %1$d perubahan lagi</item>
+    </plurals>
+    <string name="meta_patch_collapse">Tampilkan lebih sedikit</string>
+
+    <string name="meta_apex_csg_crossfire_effect">Akimbo ganda CSG-35; menukar akurasi dengan volume tembakan jarak dekat.</string>
+    <string name="meta_apex_csg_crossfire_avail">Season 1 · Battle Pass</string>
+
+    <string name="meta_patch_patriot_xmr_s1r">Gun Kick −10 % · View Kick −15 % · Kontrol Recoil SO 898F 19: 10 % → 18 % · Menggantikan M4 di loadout bawaan Assault.</string>
+    <string name="meta_patch_ppsh_41_s1r">Jarak Damage Maks: 10,01 m → 11 m · Menengah 1: 19,99 m → 20,98 m · Gun Kick −8 % · View Kick −5 % · ADS: 210 ms → 200 ms.</string>
+    <string name="meta_patch_csg_35_s1r">Damage Maks: 26 → 27 · Jarak Damage Maks: 11 m → 11,48 m · Gun Kick −5 %.</string>
+    <string name="meta_patch_astaroth_57_s1r">Kecepatan ADS ditingkatkan: 693 ms → 658 ms.</string>
+    <string name="meta_patch_kg_7_vulcan_s1r">Kecepatan ADS ditingkatkan: 610 ms → 590 ms.</string>
+    <string name="meta_patch_iso_nightshade_s1r">Damage Maks: 34 → 32 · Jarak Maks: 14 m → 12,52 m · Menengah: 30 → 29 · Menengah 1: 24 m → 21,01 m · ADS: 175 ms → 185 ms.</string>
+    <string name="meta_patch_wz_55_striga_s1r">Damage Maks: 45 → 44 · Damage Menengah 1: 41 → 39 · Jarak Menengah 1: 22,99 m → 21,51 m.</string>
+    <string name="meta_patch_vel_46_s1r">Pengali leher &amp; dada atas: 1,0 → 0,95 · Menggantikan ISO Nightshade di loadout bawaan Stalker.</string>
+
+    <string name="meta_slot_rear_grip">Grip Belakang</string>
+    <string name="meta_slot_stock">Popor</string>
+    <string name="meta_slot_ammunition">Amunisi</string>
+    <string name="meta_slot_fire_mod">Mode Tembak</string>
+
+    <string name="meta_top_list_kicker">ZONEPULSE META · DAFTAR TOP</string>
+    <string name="meta_top_list_subtitle">Ketuk senjata mana saja untuk melihat loadout Meta, semua attachment &amp; perubahan patch.</string>
+    <string name="meta_top_list_badge_auto">AUTO-SYNC · v%1$d</string>
+    <string name="meta_top_list_badge_offline">KATALOG OFFLINE · v%1$d</string>
+    <string name="meta_top_list_tap_attachments">Ketuk untuk attachment &amp; setup</string>
+    <string name="meta_top_list_tap_dossier">Ketuk untuk info senjata</string>
+
+    <string name="meta_dossier_loadouts_title">Loadout Meta &amp; Attachment</string>
+    <string name="meta_dossier_no_loadout_title">Belum ada preset terverifikasi</string>
+    <string name="meta_dossier_no_loadout_desc">Belum ada build preset terverifikasi untuk %1$s di %2$s. Cek attachment kompatibel di bawah atau buat loadout sendiri.</string>
+    <string name="meta_dossier_copy_to_custom">Ubah salinan</string>
+    <string name="meta_dossier_compatible_attachments_title">Attachment kompatibel terverifikasi</string>
+    <string name="meta_dossier_rationale_label">Fokus &amp; alasan setup</string>
+    <string name="meta_tier_recommended">DIREKOMENDASIKAN</string>
+    <string name="meta_tier_alternative">ALTERNATIF</string>
+    <string name="meta_editor_quick_pick_hint">Attachment terverifikasi (ketuk untuk isi):</string>
+    <string name="meta_sync_status_auto">Auto-Sync</string>
+    <string name="meta_sync_status_offline">Cache offline</string>
+    <string name="meta_sync_catalog_version">Katalog v%1$d</string>
+</resources>

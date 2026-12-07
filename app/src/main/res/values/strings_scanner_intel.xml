@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="scanner_intel_kicker">KNOWLEDGE ENGINE MATCH</string>
+    <string name="scanner_intel_analyzing">Checking Knowledge Engine…</string>
+
+    <string name="scanner_intel_trust_verified">VERIFIED · Official</string>
+    <string name="scanner_intel_trust_community">COMMUNITY · Curated</string>
+    <string name="scanner_intel_trust_observation">OBSERVATION · Local</string>
+    <string name="scanner_intel_trust_unverified">UNVERIFIED</string>
+    <string name="scanner_intel_trust_unknown">UNKNOWN · Unmatched</string>
+
+    <string name="scanner_intel_cat_bunker">Bunker</string>
+    <string name="scanner_intel_cat_keypad">Keypad</string>
+    <string name="scanner_intel_cat_code">Code Sequence</string>
+    <string name="scanner_intel_cat_hint">Written Hint</string>
+    <string name="scanner_intel_cat_keycard">Keycard</string>
+    <string name="scanner_intel_cat_secret">Secret Room</string>
+    <string name="scanner_intel_cat_object">Tactical Object</string>
+    <string name="scanner_intel_cat_unknown">Unknown</string>
+
+    <string name="scanner_intel_codes_label">DETECTED NUMERIC SEQUENCES</string>
+    <string name="scanner_intel_code_verified">Matches official entry</string>
+    <string name="scanner_intel_code_uncertain">Uncertain OCR read</string>
+    <string name="scanner_intel_code_unconfirmed">Unconfirmed candidate</string>
+
+    <string name="scanner_intel_validity_static">STATIC</string>
+    <string name="scanner_intel_validity_seasonal">SEASONAL · %1$s</string>
+    <string name="scanner_intel_validity_dynamic">DYNAMIC PER MATCH</string>
+    <string name="scanner_intel_dynamic_note">Per-match code — never permanent; verify directly in your match.</string>
+    <string name="scanner_intel_stale_note">Patch mismatch — requires re-verification.</string>
+    <string name="scanner_intel_other_map_badge">Other map</string>
+    <string name="scanner_intel_no_match">No verified Knowledge Engine match for this scan.</string>
+
+    <string name="scanner_intel_issue_error">Camera or OCR analysis failed — no data guessed.</string>
+    <string name="scanner_intel_issue_unreadable">Text too blurry or noisy — hold closer and steady.</string>
+    <string name="scanner_intel_issue_uncertain">Uncertain OCR fragments detected — check or edit text.</string>
+    <string name="scanner_intel_issue_multi_codes">Multiple numeric sequences found — verify which code applies.</string>
+    <string name="scanner_intel_issue_multi_hits">Multiple possible Knowledge Engine matches found.</string>
+    <string name="scanner_intel_issue_conflict">Conflicting intel detected — do not treat as confirmed.</string>
+    <string name="scanner_intel_issue_unverified">Only unverified or local observation entries matched.</string>
+</resources>

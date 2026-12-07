@@ -1,0 +1,1137 @@
+package com.zonepulse.app.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.zonepulse.app.R
+import com.zonepulse.app.audio.RadioSpeechController
+import com.zonepulse.app.audio.TtsAvailabilityStatus
+import com.zonepulse.app.data.CatalogRepository
+import com.zonepulse.app.data.GameCatalog
+import com.zonepulse.app.data.GameMap
+import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.account.OperatorAccountRepository
+import com.zonepulse.app.data.prefs.UserStateRepository
+import com.zonepulse.app.scanner.ScannerCameraHost
+import com.zonepulse.app.ui.arsenal.ArsenalScreen
+import com.zonepulse.app.ui.account.OperatorAccountScreen
+import com.zonepulse.app.ui.components.ZonePulseBrandMark
+import com.zonepulse.app.ui.dashboard.DashboardScreen
+import com.zonepulse.app.ui.intel.IntelScreen
+import com.zonepulse.app.ui.map.MapScreen
+import com.zonepulse.app.ui.scanner.ScannerScreen
+import com.zonepulse.app.ui.sheets.MapModePickerSheet
+import com.zonepulse.app.ui.sheets.SettingsProfileSheet
+import com.zonepulse.app.ui.sheets.TtsControlSheet
+import com.zonepulse.app.ui.state.AppDestination
+import com.zonepulse.app.ui.state.CompanionTab
+import com.zonepulse.app.ui.state.CompanionUiState
+import com.zonepulse.app.ui.state.IntelHubSection
+import com.zonepulse.app.ui.state.OcrCandidateState
+import com.zonepulse.app.ui.state.OcrScanFilter
+import com.zonepulse.app.ui.state.OcrTextStabilizer
+import com.zonepulse.app.ui.state.PatchOption
+import com.zonepulse.app.ui.state.ScannerCameraStatus
+import com.zonepulse.app.ui.state.TtsUiAvailability
+import com.zonepulse.app.ui.state.TtsUiConfig
+import com.zonepulse.app.ui.theme.BrandColors
+import com.zonepulse.app.ui.theme.TacticalPalette
+import com.zonepulse.app.ui.theme.TacticalShapes
+import com.zonepulse.app.ui.theme.TacticalType
+import com.zonepulse.app.ui.theme.TrustSemanticColors
+import com.zonepulse.app.ui.theme.ZonePulseColors
+import com.zonepulse.app.ui.theme.ZonePulseTheme
+import com.zonepulse.app.ui.theme.applyAccentPreset
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+internal interface ZonePulseAppEntryPoint {
+    fun userStateRepository(): UserStateRepository
+    fun catalogRepository(): CatalogRepository
+    fun operatorAccountRepository(): OperatorAccountRepository
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ZonePulseApp(
+    modifier: Modifier = Modifier,
+    initialDestination: AppDestination = AppDestination.Dashboard,
+    onManualTtsTest: ((TtsUiConfig) -> Unit)? = null,
+    cameraPreviewSlot: (@Composable (Modifier) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val displayLocale = LocalLocale.current.platformLocale
+    val isInPreview = LocalInspectionMode.current
+
+    val appEntryPoint = remember(context, isInPreview) {
+        if (isInPreview) {
+            null
+        } else {
+            runCatching {
+                EntryPointAccessors.fromApplication(
+                    context.applicationContext,
+                    ZonePulseAppEntryPoint::class.java,
+                )
+            }.getOrNull()
+        }
+    }
+    val userStateRepository = appEntryPoint?.userStateRepository()
+    val catalogRepository = appEntryPoint?.catalogRepository()
+    val operatorAccountRepository = appEntryPoint?.operatorAccountRepository()
+
+    var uiState by remember {
+        mutableStateOf(
+            CompanionUiState(
+                activeDestination = initialDestination,
+                hasCameraPermission = if (isInPreview) {
+                    false
+                } else {
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA,
+                    ) == PackageManager.PERMISSION_GRANTED
+                },
+            ),
+        )
+    }
+
+    // Hydrate persisted user preferences & shared context from Jetpack DataStore Preferences (AP 9 / AP 2).
+    if (!isInPreview && userStateRepository != null) {
+        val persistedState by userStateRepository.userState.collectAsState(initial = null)
+        LaunchedEffect(persistedState) {
+            val loaded = persistedState ?: return@LaunchedEffect
+            applyAccentPreset(loaded.settings.personalAccentPreset)
+            uiState = uiState.copy(
+                gameContext = uiState.gameContext.copy(
+                    selectedMode = loaded.context.selectedMode,
+                    selectedMapId = loaded.context.selectedMapId,
+                    selectedPatchId = loaded.context.selectedPatchId,
+                ),
+                platform = loaded.settings.platform,
+                accentPreset = loaded.settings.personalAccentPreset,
+                reticleStyle = loaded.settings.reticleStyle,
+                reticleColor = loaded.settings.reticleColor,
+                ocrFilter = loaded.settings.ocrFilter,
+                tts = loaded.settings.tts,
+                favorites = loaded.favorites,
+                recentMapIds = loaded.recentMapIds,
+                recentWeaponIds = loaded.recentWeaponIds,
+                scanHistory = loaded.scanHistory,
+            )
+        }
+    }
+
+    // Observe authoritative catalog patch state & available patch entries from Room (AP 2).
+    if (!isInPreview && catalogRepository != null) {
+        val catalogState by remember(catalogRepository) {
+            catalogRepository.observeCatalogState()
+        }.collectAsState(initial = null)
+        val patchEntries by remember(catalogRepository) {
+            catalogRepository.observePatchChanges()
+        }.collectAsState(initial = emptyList())
+
+        LaunchedEffect(catalogState, patchEntries) {
+            val currentCatalogId = catalogState?.patchId?.takeIf { it.isNotBlank() }
+            val currentCatalogLabel = catalogState?.patchLabel?.takeIf { it.isNotBlank() } ?: currentCatalogId
+            val options = buildList {
+                if (currentCatalogId != null) {
+                    add(
+                        PatchOption(
+                            patchId = currentCatalogId,
+                            patchLabel = currentCatalogLabel ?: currentCatalogId,
+                            updatedAt = catalogState?.updatedAt.orEmpty(),
+                            isCatalogCurrent = true,
+                        ),
+                    )
+                }
+                patchEntries
+                    .distinctBy { it.patchId }
+                    .forEach { entry ->
+                        if (entry.patchId.isNotBlank() && none { it.patchId == entry.patchId }) {
+                            add(
+                                PatchOption(
+                                    patchId = entry.patchId,
+                                    patchLabel = entry.patchLabel.ifBlank { entry.patchId },
+                                    updatedAt = entry.publishedAt,
+                                    isCatalogCurrent = entry.patchId == currentCatalogId,
+                                ),
+                            )
+                        }
+                    }
+            }
+            uiState = uiState.copy(
+                gameContext = uiState.gameContext.copy(
+                    catalogPatchId = currentCatalogId,
+                    catalogPatchLabel = currentCatalogLabel,
+                    availablePatches = options,
+                ),
+            )
+        }
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var speechController by remember { mutableStateOf<RadioSpeechController?>(null) }
+
+    val updateGameContext: (GameMode, GameMap, String?) -> Unit = { mode, map, patchId ->
+        val normalizedPatch = patchId?.takeIf { it.isNotBlank() }
+        uiState = uiState.copy(
+            gameContext = uiState.gameContext.copy(
+                selectedMode = mode,
+                selectedMapId = map.id,
+                selectedPatchId = normalizedPatch,
+            ),
+        )
+        if (!isInPreview && userStateRepository != null) {
+            scope.launch {
+                userStateRepository.saveGameContext(mode, map.id, normalizedPatch)
+                userStateRepository.recordRecentMap(map.id)
+            }
+        }
+    }
+
+    val hasAnyTopSheet = uiState.showMapPickerSheet || uiState.showTtsSheet || uiState.showSettingsSheet
+
+    // AP 10 (Basis):
+    // 1. Open modal sheets handle Back first.
+    // 2. Main tabs (Scanner, Map, Meta, Intel) return to Dashboard.
+    // 3. On Dashboard with no open sheet, BackHandler is disabled so system Back exits/backgrounds normally.
+    BackHandler(enabled = !hasAnyTopSheet && uiState.activeDestination != AppDestination.Dashboard) {
+        uiState = uiState.copy(activeDestination = AppDestination.Dashboard)
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        uiState = if (granted) {
+            uiState.copy(
+                hasCameraPermission = true,
+                cameraPermissionDenied = false,
+                cameraPermissionPermanentlyDenied = false,
+                cameraUnavailable = false,
+                scannerRequested = true,
+            )
+        } else {
+            val canAskAgain = context.findActivity()?.let { activity ->
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity,
+                    Manifest.permission.CAMERA,
+                )
+            } ?: true
+            uiState.copy(
+                hasCameraPermission = false,
+                cameraPermissionDenied = true,
+                cameraPermissionPermanentlyDenied = !canAskAgain,
+                scannerRequested = false,
+            )
+        }
+    }
+
+    if (!isInPreview) {
+        val lifecycleOwner = LocalLifecycleOwner.current
+        DisposableEffect(lifecycleOwner, context) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    uiState = if (granted) {
+                        uiState.copy(
+                            hasCameraPermission = true,
+                            cameraPermissionDenied = false,
+                            cameraPermissionPermanentlyDenied = false,
+                        )
+                    } else {
+                        val wasDenied = uiState.scannerRequested || uiState.cameraPermissionDenied
+                        val canAskAgain = context.findActivity()?.let { activity ->
+                            ActivityCompat.shouldShowRequestPermissionRationale(
+                                activity,
+                                Manifest.permission.CAMERA,
+                            )
+                        } ?: true
+                        uiState.copy(
+                            hasCameraPermission = false,
+                            cameraPermissionDenied = wasDenied,
+                            cameraPermissionPermanentlyDenied = wasDenied && !canAskAgain,
+                            scannerRequested = false,
+                        )
+                    }
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+            }
+        }
+    }
+
+    // Lazily bind system TTS only when the user opens TTS controls or enables TTS; never auto-plays anything.
+    LaunchedEffect(uiState.showTtsSheet, uiState.tts.enabled, uiState.tts.selectedLanguageTag) {
+        if (isInPreview || (!uiState.showTtsSheet && !uiState.tts.enabled)) return@LaunchedEffect
+
+        val controller = speechController ?: RadioSpeechController(context).also { created ->
+            created.onStatusChanged = { snapshot ->
+                uiState = uiState.copy(
+                    ttsAvailability = TtsUiAvailability(
+                        status = snapshot.status,
+                        targetLocale = snapshot.targetLocale,
+                        availableLocales = snapshot.availableLocales,
+                    ),
+                )
+            }
+            speechController = created
+        }
+
+        val chosenLocale = uiState.tts.selectedLanguageTag
+            ?.let { Locale.forLanguageTag(it) }
+        controller.checkAvailability(chosenLocale) { snapshot ->
+            uiState = uiState.copy(
+                ttsAvailability = TtsUiAvailability(
+                    status = snapshot.status,
+                    targetLocale = snapshot.targetLocale,
+                    availableLocales = snapshot.availableLocales,
+                ),
+            )
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            speechController?.close()
+            speechController = null
+        }
+    }
+
+    val startOrRequestScanner: () -> Unit = {
+        if (!isInPreview) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                uiState = uiState.copy(
+                    hasCameraPermission = true,
+                    cameraPermissionDenied = false,
+                    cameraPermissionPermanentlyDenied = false,
+                    cameraUnavailable = false,
+                    scannerRequested = true,
+                )
+            } else {
+                uiState = uiState.copy(
+                    hasCameraPermission = false,
+                    cameraPermissionDenied = false,
+                    cameraPermissionPermanentlyDenied = false,
+                    cameraUnavailable = false,
+                    scannerRequested = false,
+                )
+                permissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+    }
+
+    val stopScanner: () -> Unit = {
+        uiState = uiState.copy(
+            scannerRequested = false,
+            cameraUnavailable = false,
+            ocrCandidate = OcrCandidateState(),
+        )
+    }
+
+    val openAppSettings: () -> Unit = {
+        if (!isInPreview) {
+            val intent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", context.packageName, null),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }
+        }
+    }
+
+    val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
+    val timeFormatter = remember(displayLocale) { SimpleDateFormat("HH:mm:ss", displayLocale) }
+    val focusOcrStabilizer = remember { OcrTextStabilizer() }
+    val fullOcrStabilizer = remember { OcrTextStabilizer() }
+    var latestFocusCandidate by remember { mutableStateOf(OcrCandidateState()) }
+    var latestFullCandidate by remember { mutableStateOf(OcrCandidateState()) }
+
+    val isScannerActive = !isInPreview &&
+        uiState.scannerCameraStatus == ScannerCameraStatus.Running
+
+    LaunchedEffect(isScannerActive) {
+        if (!isScannerActive) {
+            focusOcrStabilizer.reset()
+            fullOcrStabilizer.reset()
+            latestFocusCandidate = OcrCandidateState()
+            latestFullCandidate = OcrCandidateState()
+        }
+    }
+
+    val effectiveCameraSlot: (@Composable (Modifier) -> Unit)? = when {
+        cameraPreviewSlot != null -> cameraPreviewSlot
+        isScannerActive -> { slotModifier ->
+            ScannerCameraHost(
+                isActive = isScannerActive,
+                onSample = { sample ->
+                    mainExecutor.execute {
+                        if (uiState.scannerCameraStatus != ScannerCameraStatus.Running) {
+                            return@execute
+                        }
+                        val timestampLabel = timeFormatter.format(Date(sample.timestampMs))
+                        if (sample.hadError) {
+                            latestFocusCandidate = focusOcrStabilizer.failed(timestampLabel)
+                            latestFullCandidate = fullOcrStabilizer.failed(timestampLabel)
+                        } else {
+                            latestFocusCandidate = focusOcrStabilizer.accept(
+                                sample.focusedLiteralText,
+                                timestampLabel,
+                            )
+                            latestFullCandidate = fullOcrStabilizer.accept(
+                                sample.literalText,
+                                timestampLabel,
+                            )
+                        }
+                        uiState = uiState.copy(
+                            ocrCandidate = when (uiState.ocrFilter) {
+                                OcrScanFilter.FOCUS_FRAME -> latestFocusCandidate
+                                OcrScanFilter.FULL_FRAME -> latestFullCandidate
+                            },
+                        )
+                    }
+                },
+                onCameraAvailabilityError = {
+                    mainExecutor.execute {
+                        uiState = uiState.copy(cameraUnavailable = true)
+                    }
+                },
+                modifier = slotModifier,
+            )
+        }
+        else -> null
+    }
+
+    val platformShort = stringResource(uiState.platform.shortLabelRes)
+    val isDashboardActive = uiState.activeDestination == AppDestination.Dashboard
+    val homeCd = stringResource(R.string.cd_home_dashboard)
+
+    ZonePulseTheme(accentPreset = uiState.accentPreset) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            containerColor = ZonePulseColors.background,
+            contentColor = ZonePulseColors.text,
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = ZonePulseColors.raised,
+                        contentColor = ZonePulseColors.text,
+                        actionColor = BrandColors.primary,
+                        shape = TacticalShapes.innerTile,
+                    )
+                }
+            },
+            topBar = {
+                Surface(
+                    color = ZonePulseColors.background,
+                    tonalElevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // Permanent clickable Home / Dashboard trigger (AP 1)
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(TacticalShapes.innerTile)
+                                    .clickable {
+                                        uiState = uiState.copy(activeDestination = AppDestination.Dashboard)
+                                    }
+                                    .semantics { contentDescription = homeCd },
+                                shape = TacticalShapes.innerTile,
+                                color = if (isDashboardActive) BrandColors.primaryTint.copy(alpha = 0.45f) else Color.Transparent,
+                                border = if (isDashboardActive) {
+                                    BorderStroke(1.dp, BrandColors.primaryBorder)
+                                } else {
+                                    null
+                                },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    ZonePulseBrandMark(isLive = isScannerActive)
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.app_name).uppercase(),
+                                                style = TacticalType.hudTitle,
+                                                color = ZonePulseColors.text,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                            )
+                                            Surface(
+                                                shape = TacticalShapes.pill,
+                                                color = if (isDashboardActive) BrandColors.primaryTint else TacticalPalette.goldTint,
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (isDashboardActive) BrandColors.primaryBorder else TacticalPalette.goldBorder,
+                                                ),
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                            ) {
+                                                Text(
+                                                    text = stringResource(
+                                                        if (isDashboardActive) R.string.topbar_dashboard_pill
+                                                        else R.string.badge_ad_free,
+                                                    ),
+                                                    style = TacticalType.kicker.copy(fontSize = 9.sp),
+                                                    color = if (isDashboardActive) BrandColors.primary else ZonePulseColors.gold,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = stringResource(R.string.topbar_subtitle, platformShort),
+                                            style = TacticalType.telemetry.copy(fontSize = 11.sp),
+                                            color = ZonePulseColors.muted,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Surface(
+                                    onClick = {
+                                        uiState = uiState.copy(activeDestination = AppDestination.Account)
+                                    },
+                                    shape = TacticalShapes.innerTile,
+                                    color = if (uiState.activeDestination == AppDestination.Account) {
+                                        BrandColors.primaryTint
+                                    } else {
+                                        ZonePulseColors.surface
+                                    },
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (uiState.activeDestination == AppDestination.Account) {
+                                            BrandColors.primaryBorder
+                                        } else {
+                                            ZonePulseColors.border
+                                        },
+                                    ),
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AccountCircle,
+                                            contentDescription = "Operator account",
+                                            tint = if (uiState.activeDestination == AppDestination.Account) {
+                                                BrandColors.primary
+                                            } else {
+                                                ZonePulseColors.muted
+                                            },
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    onClick = { uiState = uiState.copy(showTtsSheet = true) },
+                                    shape = TacticalShapes.innerTile,
+                                    color = if (uiState.tts.enabled) TacticalPalette.signalTint else ZonePulseColors.surface,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (uiState.tts.enabled) TacticalPalette.signalBorder else ZonePulseColors.border,
+                                    ),
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = if (uiState.tts.enabled) {
+                                                Icons.AutoMirrored.Rounded.VolumeUp
+                                            } else {
+                                                Icons.AutoMirrored.Rounded.VolumeOff
+                                            },
+                                            contentDescription = stringResource(R.string.cd_tts_controls),
+                                            tint = if (uiState.tts.enabled) TrustSemanticColors.verifiedGreen else ZonePulseColors.muted,
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                        if (uiState.tts.enabled) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .padding(5.dp)
+                                                    .size(6.dp)
+                                                    .align(Alignment.TopEnd)
+                                                    .clip(TacticalShapes.pill)
+                                                    .background(TrustSemanticColors.verifiedGreen),
+                                            )
+                                        }
+                                    }
+                                }
+                                Surface(
+                                    onClick = { uiState = uiState.copy(showSettingsSheet = true) },
+                                    shape = TacticalShapes.innerTile,
+                                    color = ZonePulseColors.surface,
+                                    border = BorderStroke(1.dp, ZonePulseColors.border),
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Settings,
+                                            contentDescription = stringResource(R.string.cd_settings_platform),
+                                            tint = BrandColors.primary,
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = ZonePulseColors.border)
+                    }
+                }
+            },
+            bottomBar = {
+                Surface(
+                    color = TacticalPalette.navBar,
+                    tonalElevation = 0.dp,
+                ) {
+                    Column {
+                        HorizontalDivider(color = ZonePulseColors.border)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(horizontal = 8.dp, vertical = 8.dp)
+                                .selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            CompanionTab.entries.forEach { tab ->
+                                val selected = uiState.selectedTab == tab
+                                val tabLabel = stringResource(tab.labelRes)
+                                val icon = when (tab) {
+                                    CompanionTab.Scanner -> Icons.Rounded.CenterFocusStrong
+                                    CompanionTab.Map -> Icons.Rounded.Map
+                                    CompanionTab.Arsenal -> Icons.Rounded.Tune
+                                    CompanionTab.Intel -> Icons.Rounded.Security
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(54.dp)
+                                        .clip(TacticalShapes.innerTile)
+                                        .selectable(
+                                            selected = selected,
+                                            onClick = {
+                                                uiState = uiState.copy(activeDestination = tab.toDestination())
+                                            },
+                                            role = Role.Tab,
+                                        ),
+                                    shape = TacticalShapes.innerTile,
+                                    color = if (selected) BrandColors.primaryTint else Color.Transparent,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (selected) BrandColors.primaryBorder else Color.Transparent,
+                                    ),
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = tabLabel,
+                                            tint = if (selected) BrandColors.primary else ZonePulseColors.muted,
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        Text(
+                                            text = tabLabel.uppercase(),
+                                            style = TacticalType.kicker.copy(
+                                                fontSize = 10.sp,
+                                                letterSpacing = 0.6.sp,
+                                            ),
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selected) BrandColors.primary else ZonePulseColors.muted,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                Crossfade(
+                    targetState = uiState.activeDestination,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "AppDestinationCrossfade",
+                ) { destination ->
+                    when (destination) {
+                        AppDestination.Dashboard -> DashboardScreen(
+                            state = uiState,
+                            onOpenContextPicker = {
+                                uiState = uiState.copy(showMapPickerSheet = true)
+                            },
+                            onOpenScanner = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Scanner)
+                            },
+                            onOpenMap = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Map)
+                            },
+                            onOpenMeta = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Meta)
+                            },
+                            onOpenIntel = {
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.KNOWLEDGE,
+                                )
+                            },
+                            onOpenSavedScans = {
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.SAVED_SCANS,
+                                )
+                            },
+                            onOpenScanDetail = { scan ->
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.SAVED_SCANS,
+                                    intelFocusedScanId = scan.scanId,
+                                )
+                            },
+                            onOpenPoiInIntel = { poi ->
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.KNOWLEDGE,
+                                    intelFocusedPoiId = poi.id,
+                                )
+                            },
+                            onQuickSwitchMap = { map ->
+                                updateGameContext(map.mode, map, uiState.gameContext.selectedPatchId)
+                            },
+                        )
+
+                        AppDestination.Scanner -> ScannerScreen(
+                            state = uiState,
+                            onStartScanner = startOrRequestScanner,
+                            onStopScanner = stopScanner,
+                            onRetryPermission = startOrRequestScanner,
+                            onOpenAppSettings = openAppSettings,
+                            onRetryCamera = {
+                                uiState = uiState.copy(cameraUnavailable = false)
+                                startOrRequestScanner()
+                            },
+                            onOpenMapPicker = {
+                                uiState = uiState.copy(showMapPickerSheet = true)
+                            },
+                            onOpenMapTab = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Map)
+                            },
+                            onOpenArsenalTab = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Meta)
+                            },
+                            onOpenProfileSettings = {
+                                uiState = uiState.copy(showSettingsSheet = true)
+                            },
+                            onToggleOcrFilter = {
+                                val nextFilter = if (uiState.ocrFilter == OcrScanFilter.FOCUS_FRAME) {
+                                    OcrScanFilter.FULL_FRAME
+                                } else {
+                                    OcrScanFilter.FOCUS_FRAME
+                                }
+                                uiState = uiState.copy(
+                                    ocrFilter = nextFilter,
+                                    ocrCandidate = if (uiState.scannerCameraStatus == ScannerCameraStatus.Running) {
+                                        when (nextFilter) {
+                                            OcrScanFilter.FOCUS_FRAME -> latestFocusCandidate
+                                            OcrScanFilter.FULL_FRAME -> latestFullCandidate
+                                        }
+                                    } else {
+                                        uiState.ocrCandidate
+                                    },
+                                )
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.saveOcrFilter(nextFilter)
+                                    }
+                                }
+                            },
+                            onApplyMatchedContext = { matchedMode, matchedMap ->
+                                val targetMode = matchedMap?.mode ?: matchedMode ?: uiState.selectedMode
+                                val targetMap = matchedMap
+                                    ?: GameCatalog.maps.firstOrNull { it.mode == targetMode }
+                                    ?: uiState.activeMap
+                                updateGameContext(targetMode, targetMap, uiState.gameContext.selectedPatchId)
+                            },
+                            onSaveScanSnapshot = { snapshot ->
+                                if (!isInPreview && userStateRepository != null) {
+                                    scope.launch {
+                                        userStateRepository.appendScanSnapshot(snapshot)
+                                        snackbarHostState.showSnackbar(
+                                            resources.getString(R.string.scanner_save_scan_snackbar),
+                                        )
+                                    }
+                                }
+                            },
+                            onOpenIntelSavedScans = {
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.SAVED_SCANS,
+                                )
+                            },
+                            onOpenPoiOnMap = { poi ->
+                                val targetMap = GameCatalog.maps.firstOrNull { it.id == poi.mapId }
+                                    ?: uiState.activeMap
+                                updateGameContext(targetMap.mode, targetMap, uiState.gameContext.selectedPatchId)
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Map,
+                                    mapFocusedPoiId = poi.id,
+                                )
+                            },
+                            onOpenPoiInIntel = { poi ->
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.KNOWLEDGE,
+                                    intelFocusedPoiId = poi.id,
+                                )
+                            },
+                            cameraPreviewSlot = effectiveCameraSlot,
+                        )
+
+                        AppDestination.Map -> MapScreen(
+                            state = uiState,
+                            onSelectMode = { mode ->
+                                val firstMapForMode = GameCatalog.maps.first { it.mode == mode }
+                                updateGameContext(mode, firstMapForMode, uiState.gameContext.selectedPatchId)
+                            },
+                            onSelectMap = { map ->
+                                updateGameContext(map.mode, map, uiState.gameContext.selectedPatchId)
+                            },
+                            onFocusInScanner = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Scanner)
+                            },
+                            onOpenPoiInIntel = { poi ->
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Intel,
+                                    intelInitialSection = IntelHubSection.KNOWLEDGE,
+                                    intelFocusedPoiId = poi.id,
+                                )
+                            },
+                            onConsumeFocusTarget = {
+                                uiState = uiState.copy(mapFocusedPoiId = null)
+                            },
+                            onShowMessage = { msg ->
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            },
+                        )
+
+                        AppDestination.Meta -> ArsenalScreen(
+                            selectedMode = uiState.selectedMode,
+                            onSelectMode = { mode ->
+                                val firstMapForMode = GameCatalog.maps.firstOrNull { it.mode == mode }
+                                    ?: uiState.activeMap
+                                updateGameContext(mode, firstMapForMode, uiState.gameContext.selectedPatchId)
+                            },
+                        )
+
+                        AppDestination.Intel -> IntelScreen(
+                            state = uiState,
+                            onOpenContextPicker = {
+                                uiState = uiState.copy(showMapPickerSheet = true)
+                            },
+                            onOpenScanner = {
+                                uiState = uiState.copy(activeDestination = AppDestination.Scanner)
+                            },
+                            onOpenPoiOnMap = { poi ->
+                                val targetMap = GameCatalog.maps.firstOrNull { it.id == poi.mapId }
+                                    ?: uiState.activeMap
+                                updateGameContext(targetMap.mode, targetMap, uiState.gameContext.selectedPatchId)
+                                uiState = uiState.copy(
+                                    activeDestination = AppDestination.Map,
+                                    mapFocusedPoiId = poi.id,
+                                )
+                            },
+                            onConsumeFocusTargets = {
+                                uiState = uiState.copy(
+                                    intelInitialSection = IntelHubSection.KNOWLEDGE,
+                                    intelFocusedPoiId = null,
+                                    intelFocusedScanId = null,
+                                )
+                            },
+                            onShowMessage = { msg ->
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            },
+                        )
+
+                        AppDestination.Account -> {
+                            if (operatorAccountRepository != null) {
+                                OperatorAccountScreen(repository = operatorAccountRepository)
+                            } else {
+                                Text(
+                                    text = "Operator accounts are unavailable in preview mode.",
+                                    color = ZonePulseColors.muted,
+                                    modifier = Modifier.padding(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (uiState.showMapPickerSheet) {
+            MapModePickerSheet(
+                gameContext = uiState.gameContext,
+                onSelect = { mode, map, patchId ->
+                    updateGameContext(mode, map, patchId)
+                },
+                onDismiss = { uiState = uiState.copy(showMapPickerSheet = false) },
+            )
+        }
+
+        if (uiState.showTtsSheet) {
+            TtsControlSheet(
+                config = uiState.tts,
+                availability = uiState.ttsAvailability,
+                onConfigChange = { updated ->
+                    if (!updated.enabled) {
+                        speechController?.stop()
+                    }
+                    uiState = uiState.copy(tts = updated)
+                    if (!isInPreview && userStateRepository != null) {
+                        scope.launch { userStateRepository.saveTtsConfig(updated) }
+                    }
+                },
+                onManualTestClick = { testPhrase ->
+                    val ttsConfig = uiState.tts
+                    val activeLocale = ttsConfig.selectedLanguageTag?.let { Locale.forLanguageTag(it) }
+                        ?: uiState.ttsAvailability.targetLocale
+                    val localeName = activeLocale.getDisplayName(displayLocale)
+
+                    if (onManualTtsTest != null) {
+                        onManualTtsTest.invoke(ttsConfig)
+                        uiState = uiState.copy(showTtsSheet = false)
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                resources.getString(R.string.snackbar_tts_test_started, localeName),
+                            )
+                        }
+                    } else {
+                        val controller = speechController
+                        if (controller == null) {
+                            uiState = uiState.copy(showTtsSheet = false)
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    resources.getString(R.string.snackbar_tts_unwired),
+                                )
+                            }
+                        } else {
+                            val status = controller.speak(
+                                text = testPhrase,
+                                locale = ttsConfig.selectedLanguageTag?.let { Locale.forLanguageTag(it) },
+                                radioStyle = ttsConfig.radioStyle,
+                                soundCues = ttsConfig.soundCues,
+                                volume = ttsConfig.volume,
+                            )
+                            val msg = when (status) {
+                                TtsAvailabilityStatus.READY,
+                                TtsAvailabilityStatus.INITIALIZING,
+                                -> resources.getString(R.string.snackbar_tts_test_started, localeName)
+
+                                TtsAvailabilityStatus.VOICE_MISSING,
+                                TtsAvailabilityStatus.LANGUAGE_NOT_SUPPORTED,
+                                TtsAvailabilityStatus.ENGINE_UNAVAILABLE,
+                                TtsAvailabilityStatus.IDLE,
+                                TtsAvailabilityStatus.CLOSED,
+                                -> resources.getString(R.string.snackbar_tts_unavailable, localeName)
+                            }
+                            if (status == TtsAvailabilityStatus.READY ||
+                                status == TtsAvailabilityStatus.INITIALIZING
+                            ) {
+                                uiState = uiState.copy(showTtsSheet = false)
+                            }
+                            scope.launch { snackbarHostState.showSnackbar(msg) }
+                        }
+                    }
+                },
+                onDismiss = { uiState = uiState.copy(showTtsSheet = false) },
+            )
+        }
+
+        if (uiState.showSettingsSheet) {
+            SettingsProfileSheet(
+                platform = uiState.platform,
+                onPlatformChange = { chosen ->
+                    uiState = uiState.copy(platform = chosen)
+                    if (!isInPreview && userStateRepository != null) {
+                        scope.launch { userStateRepository.savePlatform(chosen) }
+                    }
+                },
+                accentPreset = uiState.accentPreset,
+                onAccentPresetChange = { chosen ->
+                    applyAccentPreset(chosen)
+                    uiState = uiState.copy(accentPreset = chosen)
+                    if (!isInPreview && userStateRepository != null) {
+                        scope.launch { userStateRepository.savePersonalAccentPreset(chosen) }
+                    }
+                },
+                reticleStyle = uiState.reticleStyle,
+                onReticleStyleChange = { chosen ->
+                    uiState = uiState.copy(reticleStyle = chosen)
+                    if (!isInPreview && userStateRepository != null) {
+                        scope.launch { userStateRepository.saveReticleStyle(chosen) }
+                    }
+                },
+                reticleColor = uiState.reticleColor,
+                onReticleColorChange = { chosen ->
+                    uiState = uiState.copy(reticleColor = chosen)
+                    if (!isInPreview && userStateRepository != null) {
+                        scope.launch { userStateRepository.saveReticleColor(chosen) }
+                    }
+                },
+                onDismiss = { uiState = uiState.copy(showSettingsSheet = false) },
+            )
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF090A0D)
+@Composable
+private fun ZonePulseAppDashboardPreview() {
+    ZonePulseTheme {
+        ZonePulseApp(initialDestination = AppDestination.Dashboard)
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF090A0D)
+@Composable
+private fun ZonePulseAppIntelTabPreview() {
+    ZonePulseTheme {
+        ZonePulseApp(initialDestination = AppDestination.Intel)
+    }
+}

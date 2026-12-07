@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">ACCENTO HUD</string>
+    <string name="prefs_accent_title">Colore accento tattico</string>
+    <string name="prefs_accent_desc">Preset con contrasto verificato per ambienti bui. I colori per fotocamera live, Apex e avvisi restano fissi.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">Verde NVG</string>
+
+    <string name="prefs_reticle_kicker">RETICOLO SCANNER</string>
+    <string name="prefs_reticle_title">Reticolo mirino</string>
+    <string name="prefs_reticle_desc">Scegli come appare la guida ottica nel mirino dello scanner.</string>
+    <string name="prefs_reticle_corners">Angoli</string>
+    <string name="prefs_reticle_cross">Croce</string>
+    <string name="prefs_reticle_dot">Punto</string>
+    <string name="prefs_reticle_off">Disattivato</string>
+    <string name="prefs_reticle_preview">Anteprima</string>
+    <string name="prefs_reticle_color_label">Colore reticolo</string>
+    <string name="prefs_reticle_color_hud">Accento HUD</string>
+    <string name="prefs_reticle_color_signal">Verde segnale</string>
+    <string name="prefs_reticle_color_white">Bianco tattico</string>
+    <string name="prefs_reticle_color_red">Rosso bersaglio</string>
+
+    <string name="prefs_platform_kicker">PIATTAFORMA DI GIOCO</string>
+    <string name="prefs_local_saved_hint">Salvato localmente su questo dispositivo senza account.</string>
+</resources>

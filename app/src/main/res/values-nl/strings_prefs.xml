@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUD-ACCENT</string>
+    <string name="prefs_accent_title">Tactische accentkleur</string>
+    <string name="prefs_accent_desc">Op contrast geteste presets voor donkere setups. Livecamera-, Apex- en waarschuwingskleuren blijven vast.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">SCANNER-DRADENKRUIS</string>
+    <string name="prefs_reticle_title">Zoeker-dradenkruis</string>
+    <string name="prefs_reticle_desc">Kies hoe de optische richtlijn in de scannerzoeker wordt weergegeven.</string>
+    <string name="prefs_reticle_corners">Hoeken</string>
+    <string name="prefs_reticle_cross">Kruis</string>
+    <string name="prefs_reticle_dot">Punt</string>
+    <string name="prefs_reticle_off">Uit</string>
+    <string name="prefs_reticle_preview">Voorbeeld</string>
+    <string name="prefs_reticle_color_label">Dradenkruiskleur</string>
+    <string name="prefs_reticle_color_hud">HUD-accent</string>
+    <string name="prefs_reticle_color_signal">Signaalgroen</string>
+    <string name="prefs_reticle_color_white">Tactisch wit</string>
+    <string name="prefs_reticle_color_red">Doelrood</string>
+
+    <string name="prefs_platform_kicker">GAMINGPLATFORM</string>
+    <string name="prefs_local_saved_hint">Lokaal op dit apparaat opgeslagen zonder account.</string>
+</resources>

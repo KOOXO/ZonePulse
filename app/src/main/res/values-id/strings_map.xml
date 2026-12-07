@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_ext_data_bar">Data: %1$s · Cache lokal</string>
+    <string name="map_ext_date_unknown">Tanggal tidak diketahui</string>
+    <string name="map_ext_briefing_btn">Aturan &amp; sumber</string>
+
+    <string name="map_ext_rule_label">ATURAN MODE</string>
+    <string name="map_ext_rule_br">Gulag aktif · Buy Stations · Armor Plates</string>
+    <string name="map_ext_rule_resurgence">Redeploy otomatis · Tanpa Gulag · Buy Stations</string>
+    <string name="map_ext_rule_dmz">Level AI Threat (bukan ancaman pemain) · Misi &amp; Exfil</string>
+
+    <string name="map_ext_layer_contracts">Kontrak · 0</string>
+    <string name="map_ext_tap_source_hint">Ketuk sumber untuk membuka</string>
+
+    <string name="map_briefing_kicker">BRIEFING PETA TERVERIFIKASI</string>
+    <string name="map_briefing_mode_rules_title">Konteks mode terverifikasi</string>
+    <string name="map_briefing_mode_desc_br">Battle Royale menggunakan The Gulag untuk redeploy setelah eliminasi pertama bersama Buy Stations, Kontrak, dan Armor Plates.</string>
+    <string name="map_briefing_mode_desc_resurgence">Resurgence menggunakan redeploy otomatis berbasis skuad. Tidak ada Gulag di mode ini.</string>
+    <string name="map_briefing_mode_desc_dmz">DMZ Threat menggambarkan perkiraan reaksi pasukan AI di suatu zona — bukan bahaya operator manusia. Exfil dan misi menentukan ekstraksi.</string>
+    <string name="map_briefing_gaps_title">Status data peta terbuka</string>
+    <string name="map_briefing_gaps_body">Rotasi mode resmi dan sumber utama telah terverifikasi. Tile peta berlisensi, koordinat POI, dan penanda bunker/kunci tetap kosong (0 POI) hingga aset terverifikasi dimuat.</string>
+    <string name="map_briefing_source_title">Sumber utama</string>
+    <string name="map_briefing_open_source">Buka sumber resmi</string>
+
+    <string name="map_pack_kicker">PAKET PETA &amp; BRIEFING</string>
+    <string name="map_pack_unavailable_pill">Belum ada paket peta</string>
+    <string name="map_pack_empty_title">Belum ada paket peta atau POI terverifikasi</string>
+    <string name="map_pack_empty_badge">ROTASI &amp; SUMBER TERVERIFIKASI · BELUM ADA DASAR PETA</string>
+    <string name="map_pack_empty_desc">Untuk %1$s (%2$s), rotasi mode resmi dan sumber telah terverifikasi. Tile peta, koordinat POI, dan penanda bunker saat ini belum tersedia.</string>
+
+    <string name="map_desc_hajin_br">Battle Royale</string>
+    <string name="map_desc_verdansk_br">Kembali di Season 1</string>
+    <string name="map_desc_zodiac_res">Resurgence</string>
+    <string name="map_desc_rebirth_res">Kembali di Season 1</string>
+    <string name="map_desc_hajin_dmz">Operasi DMZ di Hajin</string>
+    <string name="map_desc_x01_dmz">Fasilitas bawah tanah di bawah Hajin</string>
+</resources>

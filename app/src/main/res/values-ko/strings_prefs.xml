@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prefs_accent_kicker">HUD 강조색</string>
+    <string name="prefs_accent_title">전술 강조 색상</string>
+    <string name="prefs_accent_desc">어두운 환경에 맞춰 대비 테스트를 거친 프리셋입니다. 실시간 카메라, Apex 및 경고 색상은 고정됩니다.</string>
+    <string name="prefs_accent_amber">Tactical Amber</string>
+    <string name="prefs_accent_cyan">Signal Cyan</string>
+    <string name="prefs_accent_ice">Ice Blue</string>
+    <string name="prefs_accent_nvg">NVG Green</string>
+
+    <string name="prefs_reticle_kicker">스캐너 조준선</string>
+    <string name="prefs_reticle_title">뷰파인더 조준선</string>
+    <string name="prefs_reticle_desc">스캐너 뷰파인더에 광학 가이드가 표시되는 방식을 선택하세요.</string>
+    <string name="prefs_reticle_corners">모서리</string>
+    <string name="prefs_reticle_cross">십자</string>
+    <string name="prefs_reticle_dot">점</string>
+    <string name="prefs_reticle_off">끔</string>
+    <string name="prefs_reticle_preview">미리보기</string>
+    <string name="prefs_reticle_color_label">조준선 색상</string>
+    <string name="prefs_reticle_color_hud">HUD 강조색</string>
+    <string name="prefs_reticle_color_signal">시그널 그린</string>
+    <string name="prefs_reticle_color_white">전술 화이트</string>
+    <string name="prefs_reticle_color_red">타겟 레드</string>
+
+    <string name="prefs_platform_kicker">게임 플랫폼</string>
+    <string name="prefs_local_saved_hint">계정 없이 이 기기에 로컬 저장됩니다.</string>
+</resources>
