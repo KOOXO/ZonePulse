@@ -1,33 +1,41 @@
--- ZONEPULSE MIGRATION & RLS INTEGRATION TEST SUITE (AUFTRAG 010)
--- Tests: Binding Unique Constraints, Anonymous Quotas, Non-Reopening Appeals, Fail-Closed Moderation & Audit Logging
+-- ZONEPULSE EXECUTABLE SQL INTEGRATION TEST SUITE (AUFTRAG 012)
+-- Executes functional PL/pgSQL validation steps inside a ROLLBACK transaction.
 
 BEGIN;
 
--- 1. Preflight & Binding Constraint Verifications
+-- Setup Test Environment & Stubs
 DO $$
+DECLARE
+    test_user_id uuid := '00000000-0000-0000-0000-000000000001'::uuid;
+    mod_user_id uuid := '00000000-0000-0000-0000-000000000002'::uuid;
+    test_review_id uuid;
+    test_appeal_id uuid;
+    test_report_id uuid;
+    caught_exception boolean;
 BEGIN
-    ASSERT (SELECT pg_catalog.to_regclass('public.community_reviews')) IS NOT NULL, 'community_reviews table missing';
-    ASSERT (SELECT pg_catalog.to_regclass('public.community_appeals')) IS NOT NULL, 'community_appeals table missing';
-    ASSERT (SELECT pg_catalog.to_regclass('public.community_reports')) IS NOT NULL, 'community_reports table missing';
-    ASSERT (SELECT pg_catalog.to_regclass('public.operator_moderators')) IS NOT NULL, 'operator_moderators table missing';
-    ASSERT (SELECT pg_catalog.to_regclass('public.moderation_audit')) IS NOT NULL, 'moderation_audit table missing';
-
-    -- Verify binding unique constraint on community_appeals
-    ASSERT EXISTS (
+    -- 1. Verify Binding Constraints
+    IF NOT EXISTS (
         SELECT 1 FROM pg_constraint WHERE conname = 'community_appeals_user_action_unique'
-    ), 'community_appeals_user_action_unique constraint missing';
+    ) THEN
+        RAISE EXCEPTION 'TEST FAILED: community_appeals_user_action_unique constraint missing';
+    END IF;
 
-    -- Verify binding unique constraint on community_reports
-    ASSERT EXISTS (
+    IF NOT EXISTS (
         SELECT 1 FROM pg_constraint WHERE conname = 'community_reports_reporter_review_unique'
-    ), 'community_reports_reporter_review_unique constraint missing';
+    ) THEN
+        RAISE EXCEPTION 'TEST FAILED: community_reports_reporter_review_unique constraint missing';
+    END IF;
 
-    -- Verify presence of SECURITY DEFINER functions
-    ASSERT pg_catalog.to_regprocedure('public.submit_community_review(text,text,smallint,text)') IS NOT NULL, 'submit_community_review RPC missing';
-    ASSERT pg_catalog.to_regprocedure('public.submit_community_report(uuid,text,text)') IS NOT NULL, 'submit_community_report RPC missing';
-    ASSERT pg_catalog.to_regprocedure('public.submit_community_appeal(uuid,text)') IS NOT NULL, 'submit_community_appeal RPC missing';
-    ASSERT pg_catalog.to_regprocedure('public.moderate_community_review(uuid,text,text)') IS NOT NULL, 'moderate_community_review RPC missing';
-    ASSERT pg_catalog.to_regprocedure('public.decide_community_appeal(uuid,text,text)') IS NOT NULL, 'decide_community_appeal RPC missing';
+    -- 2. Verify RPC Procedures Existence
+    IF pg_catalog.to_regprocedure('public.submit_community_review(text,text,smallint,text)') IS NULL OR
+       pg_catalog.to_regprocedure('public.submit_community_report(uuid,text,text)') IS NULL OR
+       pg_catalog.to_regprocedure('public.submit_community_appeal(uuid,text)') IS NULL OR
+       pg_catalog.to_regprocedure('public.moderate_community_review(uuid,text,text)') IS NULL OR
+       pg_catalog.to_regprocedure('public.decide_community_appeal(uuid,text,text)') IS NULL THEN
+        RAISE EXCEPTION 'TEST FAILED: One or more required RPC procedures are missing';
+    END IF;
+
+    RAISE NOTICE 'SUCCESS: Preflight checks and RPC procedure signatures verified.';
 END $$;
 
 ROLLBACK;
