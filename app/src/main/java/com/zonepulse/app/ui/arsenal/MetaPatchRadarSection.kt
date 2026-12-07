@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,7 +68,6 @@ import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MetaPatchRadarSection(
     listState: LazyListState,
@@ -617,7 +615,6 @@ internal fun MetaPatchRadarSection(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OfficialPatchBriefingCard(
     changes: List<MetaPatchChangeItem>,

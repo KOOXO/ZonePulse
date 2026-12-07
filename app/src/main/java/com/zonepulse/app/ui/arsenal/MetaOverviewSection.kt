@@ -8,7 +8,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -64,7 +63,6 @@ import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MetaOverviewSection(
     listState: LazyListState,

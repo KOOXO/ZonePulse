@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -76,7 +75,6 @@ import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MetaLoadoutsSection(
     listState: LazyListState,
@@ -518,7 +516,6 @@ private fun LoadoutFilterChip(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LoadoutCatalogCard(
     build: MetaBuildItem,
