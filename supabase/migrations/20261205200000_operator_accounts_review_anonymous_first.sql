@@ -279,7 +279,7 @@ BEGIN
 END;
 $$;
 
--- 3. Safe Anonymous Appeals RPC with Atomic Locking & Unique Constraint Binding
+-- 3. Safe Anonymous Appeals RPC with Strict Non-Reopening Protection
 CREATE OR REPLACE FUNCTION public.submit_community_appeal(
     target_review_id uuid,
     appeal_statement text
@@ -295,6 +295,7 @@ DECLARE
     is_anon boolean := false;
     recent_anon_appeals integer := 0;
     clean_statement text := btrim(appeal_statement);
+    existing_appeal_status text;
 BEGIN
     IF current_user_id IS NULL THEN
         RAISE EXCEPTION 'Authentication required' USING errcode = '28000';
@@ -326,6 +327,18 @@ BEGIN
         RAISE EXCEPTION 'Cannot appeal this review' USING errcode = '42501';
     END IF;
 
+    -- Check if an appeal already exists for this moderation action
+    SELECT status
+      INTO existing_appeal_status
+      FROM public.community_appeals
+     WHERE user_id = current_user_id
+       AND moderation_action_id = target_review_id;
+
+    -- If appeal has already been decided (UPHELD or REVERSED), forbid re-opening!
+    IF existing_appeal_status IN ('UPHELD', 'REVERSED') THEN
+        RAISE EXCEPTION 'This moderation decision has already been finalized and cannot be re-appealed.' USING errcode = '42501';
+    END IF;
+
     -- Anonymous rate limit: max 3 appeals per 24 hours
     IF is_anon THEN
         SELECT count(*)
@@ -334,7 +347,7 @@ BEGIN
          WHERE user_id = current_user_id
            AND created_at >= (now() - interval '24 hours');
 
-        IF recent_anon_appeals >= 3 THEN
+        IF recent_anon_appeals >= 3 AND existing_appeal_status IS NULL THEN
             RAISE EXCEPTION 'Anonymous appeal rate limit exceeded. Please wait before appealing again.' USING errcode = '42501';
         END IF;
     END IF;
@@ -361,7 +374,7 @@ BEGIN
 END;
 $$;
 
--- 4. Authorized Moderator Action RPC (Fail-Closed Moderation)
+-- 4. Authorized Moderator Action RPC for Reviews (Fail-Closed Moderation)
 CREATE OR REPLACE FUNCTION public.moderate_community_review(
     target_review_id uuid,
     decision text,
@@ -433,15 +446,100 @@ BEGIN
 END;
 $$;
 
+-- 5. Authorized Moderator Action RPC for Appeals
+CREATE OR REPLACE FUNCTION public.decide_community_appeal(
+    target_appeal_id uuid,
+    decision text,
+    statement_reason text DEFAULT NULL
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    current_user_id uuid := auth.uid();
+    appeal_owner_id uuid;
+    action_review_id uuid;
+BEGIN
+    IF current_user_id IS NULL THEN
+        RAISE EXCEPTION 'Authentication required' USING errcode = '28000';
+    END IF;
+
+    -- Verify moderator status
+    IF NOT EXISTS (
+        SELECT 1
+          FROM public.operator_moderators
+         WHERE user_id = current_user_id
+           AND role IN ('MODERATOR', 'ADMIN')
+    ) THEN
+        RAISE EXCEPTION 'Moderator permissions required' USING errcode = '42501';
+    END IF;
+
+    IF decision NOT IN ('UPHELD', 'REVERSED') THEN
+        RAISE EXCEPTION 'Invalid appeal decision. Must be UPHELD or REVERSED.' USING errcode = '22023';
+    END IF;
+
+    SELECT user_id, moderation_action_id
+      INTO appeal_owner_id, action_review_id
+      FROM public.community_appeals
+     WHERE id = target_appeal_id;
+
+    IF appeal_owner_id IS NULL THEN
+        RAISE EXCEPTION 'Appeal not found' USING errcode = 'P0002';
+    END IF;
+
+    -- Update appeal status and auditor stamps
+    UPDATE public.community_appeals
+       SET status = decision,
+           reviewed_by = current_user_id,
+           reviewed_at = now()
+     WHERE id = target_appeal_id;
+
+    -- If the appeal is REVERSED, automatically restore the review to PUBLISHED
+    IF decision = 'REVERSED' THEN
+        UPDATE public.community_reviews
+           SET status = 'PUBLISHED',
+               moderation_reason = 'APPEAL_REVERSED',
+               reviewed_by = current_user_id,
+               reviewed_at = now(),
+               updated_at = now()
+         WHERE id = action_review_id;
+    END IF;
+
+    -- Audit trail entry
+    INSERT INTO public.moderation_audit (
+        action_type,
+        actor_id,
+        subject_user_id,
+        review_id,
+        reason_category,
+        decision,
+        rule_version
+    )
+    VALUES (
+        'APPEAL_DECISION',
+        current_user_id,
+        appeal_owner_id,
+        action_review_id,
+        COALESCE(nullif(btrim(statement_reason), ''), 'APPEAL_REVIEW'),
+        decision,
+        'v1.0'
+    );
+END;
+$$;
+
 REVOKE ALL ON FUNCTION public.submit_community_review(text, text, smallint, text) FROM public, anon;
 REVOKE ALL ON FUNCTION public.submit_community_report(uuid, text, text) FROM public, anon;
 REVOKE ALL ON FUNCTION public.submit_community_appeal(uuid, text) FROM public, anon;
 REVOKE ALL ON FUNCTION public.moderate_community_review(uuid, text, text) FROM public, anon;
+REVOKE ALL ON FUNCTION public.decide_community_appeal(uuid, text, text) FROM public, anon;
 
 GRANT EXECUTE ON FUNCTION public.submit_community_review(text, text, smallint, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.submit_community_report(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.submit_community_appeal(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.moderate_community_review(uuid, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.decide_community_appeal(uuid, text, text) TO authenticated;
 
 INSERT INTO public.zonepulse_migration_history (version, migration_name)
 VALUES ('20261205200000', 'operator_accounts_review_anonymous_first');

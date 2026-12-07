@@ -61,6 +61,11 @@ interface OperatorAccountRepository {
         reviewId: String,
         statement: String,
     ): String
+    suspend fun decideCommunityAppeal(
+        appealId: String,
+        decision: String,
+        reason: String? = null,
+    )
     suspend fun deleteAccount()
 }
 
@@ -304,6 +309,23 @@ class SupabaseOperatorAccountRepository @Inject constructor(
         ).decodeSingle()
     }
 
+    override suspend fun decideCommunityAppeal(
+        appealId: String,
+        decision: String,
+        reason: String?,
+    ) {
+        val client = requireClient()
+        requireOperatorUserId(client)
+        client.postgrest.rpc(
+            function = "decide_community_appeal",
+            parameters = DecideCommunityAppealRequest(
+                targetAppealId = appealId,
+                decision = decision,
+                statementReason = reason,
+            ),
+        )
+    }
+
     override suspend fun deleteAccount() {
         val client = requireClient()
         requireCurrentUser(client)
@@ -432,4 +454,11 @@ private data class SubmitCommunityReportRequest(
 private data class SubmitCommunityAppealRequest(
     @SerialName("target_review_id") val targetReviewId: String,
     @SerialName("appeal_statement") val appealStatement: String,
+)
+
+@Serializable
+private data class DecideCommunityAppealRequest(
+    @SerialName("target_appeal_id") val targetAppealId: String,
+    @SerialName("decision") val decision: String,
+    @SerialName("statement_reason") val statementReason: String?,
 )

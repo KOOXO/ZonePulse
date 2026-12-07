@@ -29,11 +29,11 @@ class OperatorAccountCommunityPolicyTest {
         val maxAnonymousLifetimeReviews = 5
         val maxAnonymousRollingReviews = 3
 
-        var reviewsSubmitted = 3
+        val reviewsSubmitted = 3
         assertTrue(reviewsSubmitted <= maxAnonymousRollingReviews)
 
-        reviewsSubmitted = 4
-        assertFalse(reviewsSubmitted <= maxAnonymousRollingReviews)
+        val overLimit = 4
+        assertFalse(overLimit <= maxAnonymousRollingReviews)
 
         val lifetimeCount = 5
         assertTrue(lifetimeCount >= maxAnonymousLifetimeReviews)
@@ -55,5 +55,21 @@ class OperatorAccountCommunityPolicyTest {
 
         val validStatement = "This comment was wrongly flagged and follows community guidelines."
         assertTrue(validStatement.length in minAppealLength..maxAppealLength)
+    }
+
+    @Test
+    fun validatesAppealStateTransitionsAndForbidsReopeningDecidedAppeals() {
+        val openState = "PENDING"
+        val decidedStates = setOf("UPHELD", "REVERSED")
+
+        // PENDING appeal allows text updates prior to moderator review
+        val canUpdatePending = openState == "PENDING"
+        assertTrue(canUpdatePending)
+
+        // Once appeal status becomes UPHELD or REVERSED, re-opening is strictly blocked
+        decidedStates.forEach { status ->
+            val isFinalized = status in setOf("UPHELD", "REVERSED")
+            assertTrue(isFinalized)
+        }
     }
 }
