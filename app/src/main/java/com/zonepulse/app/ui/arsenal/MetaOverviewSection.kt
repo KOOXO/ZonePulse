@@ -51,9 +51,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zonepulse.app.R
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
+import com.zonepulse.app.ui.components.TacticalRetryBanner
 import com.zonepulse.app.ui.components.TacticalSkeletonCard
 import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.theme.BrandColors
@@ -61,6 +63,7 @@ import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
 import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
+import com.zonepulse.app.ui.theme.TrustSemanticColors
 import com.zonepulse.app.ui.theme.ZonePulseColors
 
 @Composable
@@ -79,6 +82,7 @@ internal fun MetaOverviewSection(
     onOpenWeaponDossier: (String) -> Unit,
     onOpenVault: () -> Unit,
     onOpenTrustSheet: () -> Unit,
+    onRetryCatalogSeed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -284,31 +288,69 @@ internal fun MetaOverviewSection(
             }
         }
 
-        // 3. Top-5-Waffen (with ZP Score, Community Pulse & Dossier tap)
-        if (selectedMode != GameMode.Dmz || catalogData.rankedWeapons.isNotEmpty()) {
+        // 3. Top-5-Waffen (with ZP Score, Community Pulse, Loading & Seed-Retry State)
+        if (!catalogData.isFromRoom || selectedMode != GameMode.Dmz || catalogData.rankedWeapons.isNotEmpty()) {
             item(key = "overview_top5") {
                 AnimatedContent(
-                    targetState = Pair(selectedMode, selectedRole),
+                    targetState = Triple(selectedMode, selectedRole, catalogData.bootstrapState),
                     transitionSpec = {
                         fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(160))
                     },
                     label = "MetaTopWeaponsTransition",
-                ) { (targetMode, targetRole) ->
-                    if (catalogData.rankedWeapons.isEmpty() && !catalogData.isFromRoom) {
-                        TacticalSkeletonCard()
-                    } else {
-                        MetaTopWeaponsSection(
-                            mode = targetMode,
-                            role = targetRole,
-                            rankedWeapons = catalogData.rankedWeapons,
-                            catalogVersion = catalogData.catalogVersion,
-                            syncStatus = catalogData.syncSnapshot?.status,
-                            watchedWeaponIds = watchedWeaponIds,
-                            onToggleWatchedWeapon = onToggleWatchedWeapon,
-                            weaponPulseVotes = weaponPulseVotes,
-                            onSetWeaponPulseVote = onSetWeaponPulseVote,
-                            onSelectWeapon = { ranked -> onOpenWeaponDossier(ranked.weapon.id) },
-                        )
+                ) { (targetMode, targetRole, bootstrapState) ->
+                    when {
+                        !catalogData.isFromRoom && bootstrapState is CatalogBootstrapState.Failed -> {
+                            TacticalCard(
+                                borderColor = TrustSemanticColors.revokedBorder,
+                                bracketColor = TrustSemanticColors.revokedRed,
+                            ) {
+                                TacticalCardHeader(
+                                    title = stringResource(
+                                        R.string.dashboard_meta_kicker,
+                                        targetMode.label.uppercase(),
+                                    ),
+                                    titleColor = TrustSemanticColors.revokedRed,
+                                    badge = {},
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(R.string.dashboard_meta_error_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TrustSemanticColors.revokedRed,
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                TacticalRetryBanner(
+                                    message = stringResource(
+                                        R.string.dashboard_meta_error_desc,
+                                        bootstrapState.reason,
+                                    ),
+                                    onRetry = {
+                                        performTacticalHaptic(haptic)
+                                        onRetryCatalogSeed()
+                                    },
+                                )
+                            }
+                        }
+
+                        catalogData.rankedWeapons.isEmpty() && !catalogData.isFromRoom -> {
+                            TacticalSkeletonCard()
+                        }
+
+                        else -> {
+                            MetaTopWeaponsSection(
+                                mode = targetMode,
+                                role = targetRole,
+                                rankedWeapons = catalogData.rankedWeapons,
+                                catalogVersion = catalogData.catalogVersion,
+                                syncStatus = catalogData.syncSnapshot?.status,
+                                watchedWeaponIds = watchedWeaponIds,
+                                onToggleWatchedWeapon = onToggleWatchedWeapon,
+                                weaponPulseVotes = weaponPulseVotes,
+                                onSetWeaponPulseVote = onSetWeaponPulseVote,
+                                onSelectWeapon = { ranked -> onOpenWeaponDossier(ranked.weapon.id) },
+                            )
+                        }
                     }
                 }
             }

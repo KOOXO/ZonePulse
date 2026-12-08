@@ -3,12 +3,16 @@ package com.zonepulse.app.data
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.zonepulse.app.data.account.PublicCatalogTable
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.data.sync.CatalogPayloadParser
 import com.zonepulse.app.data.sync.CatalogSignatureVerifier
 import com.zonepulse.app.data.sync.CatalogSyncConfig
 import com.zonepulse.app.data.sync.CatalogSyncOutcome
+import com.zonepulse.app.data.sync.CatalogSyncPreferences
 import com.zonepulse.app.data.sync.CatalogSyncRepository
 import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.data.sync.CatalogSyncStateStore
@@ -16,10 +20,14 @@ import com.zonepulse.app.data.sync.CatalogSyncStatus
 import com.zonepulse.app.data.sync.CatalogTransport
 import com.zonepulse.app.data.sync.ClockProvider
 import com.zonepulse.app.data.sync.ManifestFetchResponse
+import com.zonepulse.app.data.sync.PublicCatalogRowMapper
+import com.zonepulse.app.data.sync.PublicCatalogSyncStore
+import com.zonepulse.app.data.sync.SupabaseCatalogSyncRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -220,10 +228,10 @@ class WeaponCatalogDaoTest {
 
                 assertEquals(OfficialCatalogSeeder.VERSION, dao.getCatalogVersion())
                 assertEquals(5, dao.observeSources().first().size)
-                assertEquals(6, dao.observeMaps().first().size)
+                assertEquals(4, dao.observeMaps().first().size)
                 assertEquals(9, dao.observeApexAttachments().first().size)
                 assertEquals(14, dao.observeWeapons().first().size)
-                assertEquals(32, dao.observeWeaponAttachments().first().size)
+                assertEquals(37, dao.observeWeaponAttachments().first().size)
                 assertEquals(listOf("jak-barrage"), dao.observeCompatibility("jak-12").first().map { it.attachmentId })
                 assertEquals(listOf("csg-crossfire", "vlk-trimmer"), dao.observeCompatibility("csg-35").first().map { it.attachmentId })
                 assertEquals(13, dao.observePatchChanges().first().size)
@@ -235,14 +243,13 @@ class WeaponCatalogDaoTest {
                 val brBuilds = dao.observeBuilds("BATTLE_ROYALE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first()
                 val resBuilds = dao.observeBuilds("RESURGENCE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first()
                 val dmzBuilds = dao.observeBuilds("DMZ", OfficialCatalogSeeder.CURRENT_PATCH_ID).first()
-                assertEquals(13, brBuilds.size + resBuilds.size)
-                assertTrue(brBuilds.isNotEmpty())
-                assertTrue(resBuilds.isNotEmpty())
+                assertEquals(15, brBuilds.size)
+                assertEquals(0, resBuilds.size)
                 assertEquals(0, dmzBuilds.size)
                 assertEquals(0, dao.observeMeasurementsForMode("BATTLE_ROYALE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first().size)
 
                 assertEquals(12, dao.observeRankings("BATTLE_ROYALE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first().size)
-                assertEquals(10, dao.observeRankings("RESURGENCE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first().size)
+                assertEquals(0, dao.observeRankings("RESURGENCE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first().size)
                 assertEquals(0, dao.observeRankings("DMZ", OfficialCatalogSeeder.CURRENT_PATCH_ID).first().size)
             } finally {
                 database.close()
@@ -362,25 +369,26 @@ class WeaponCatalogDaoTest {
                 val pubBase64 = Base64.getEncoder().encodeToString(pair.public.encoded)
                 val verifier = CatalogSignatureVerifier(listOf(pubBase64))
 
+                val nextVersion = OfficialCatalogSeeder.VERSION + 1
                 val seedBytes = context.assets.open(OfficialCatalogSeeder.SEED_ASSET_PATH).use { it.readBytes() }
-                val v5CatalogJson = JSONObject(seedBytes.toString(Charsets.UTF_8)).apply {
-                    put("catalogVersion", 5)
+                val nextCatalogJson = JSONObject(seedBytes.toString(Charsets.UTF_8)).apply {
+                    put("catalogVersion", nextVersion)
                     put("updatedAt", "2026-12-06")
                     put("revokedBuildIds", JSONArray(listOf("patriot-xmr-br-official")))
                 }.toString().toByteArray(Charsets.UTF_8)
 
                 val sha256Hex = MessageDigest.getInstance("SHA-256")
-                    .digest(v5CatalogJson)
+                    .digest(nextCatalogJson)
                     .joinToString("") { "%02x".format(it) }
 
                 val manifestBase = com.zonepulse.app.data.sync.CatalogManifest(
                     schemaVersion = 1,
-                    catalogVersion = 5,
+                    catalogVersion = nextVersion,
                     patchId = OfficialCatalogSeeder.CURRENT_PATCH_ID,
                     patchLabel = "Season 1 Reloaded",
                     publishedAtUtc = "2026-12-06T10:00:00Z",
                     minAppVersionCode = 1,
-                    catalogUrl = "https://zonepulse.example.test/catalog-v5.json",
+                    catalogUrl = "https://zonepulse.example.test/catalog-v$nextVersion.json",
                     catalogSha256 = sha256Hex,
                     signatureAlg = CatalogSignatureVerifier.SIGNATURE_ALG,
                     signature = "",
@@ -393,12 +401,12 @@ class WeaponCatalogDaoTest {
                 val signatureBase64 = Base64.getEncoder().encodeToString(sig.sign())
                 val manifestJson = JSONObject().apply {
                     put("schemaVersion", 1)
-                    put("catalogVersion", 5)
+                    put("catalogVersion", nextVersion)
                     put("patchId", OfficialCatalogSeeder.CURRENT_PATCH_ID)
                     put("patchLabel", "Season 1 Reloaded")
                     put("publishedAtUtc", "2026-12-06T10:00:00Z")
                     put("minAppVersionCode", 1)
-                    put("catalogUrl", "https://zonepulse.example.test/catalog-v5.json")
+                    put("catalogUrl", "https://zonepulse.example.test/catalog-v$nextVersion.json")
                     put("catalogSha256", sha256Hex)
                     put("signatureAlg", CatalogSignatureVerifier.SIGNATURE_ALG)
                     put("signature", signatureBase64)
@@ -407,9 +415,9 @@ class WeaponCatalogDaoTest {
 
                 val fakeTransport = object : CatalogTransport {
                     override fun fetchManifest(url: String, etag: String?): ManifestFetchResponse =
-                        ManifestFetchResponse.Success(body = manifestJson, etag = "\"v5\"")
+                        ManifestFetchResponse.Success(body = manifestJson, etag = "\"v$nextVersion\"")
 
-                    override fun fetchBytes(url: String): ByteArray = v5CatalogJson
+                    override fun fetchBytes(url: String): ByteArray = nextCatalogJson
                 }
 
                 val (seeder, syncRepository) = createSeederAndSync(
@@ -449,8 +457,8 @@ class WeaponCatalogDaoTest {
                 )
 
                 val outcome = syncRepository.syncFromRemote()
-                assertEquals(CatalogSyncOutcome.Updated(5, OfficialCatalogSeeder.CURRENT_PATCH_ID), outcome)
-                assertEquals(5, dao.getCatalogVersion())
+                assertEquals(CatalogSyncOutcome.Updated(nextVersion, OfficialCatalogSeeder.CURRENT_PATCH_ID), outcome)
+                assertEquals(nextVersion, dao.getCatalogVersion())
 
                 val brBuilds = dao.observeBuilds("BATTLE_ROYALE", OfficialCatalogSeeder.CURRENT_PATCH_ID).first()
                 assertTrue(brBuilds.any { it.id == "custom-patriot-keep" && it.evidenceType == "USER_CUSTOM" })
@@ -490,6 +498,145 @@ class WeaponCatalogDaoTest {
                     listOf("approved", "stale"),
                     dao.observePatchChanges().first().map { it.id },
                 )
+            } finally {
+                database.close()
+            }
+        }
+    }
+
+    @Test
+    fun catalogSyncPreferencesStartsNotSeededAndSeederRepairsEmptyWeaponCatalog() {
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            context.getSharedPreferences("zonepulse_catalog_sync", Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .commit()
+
+            val preferences = CatalogSyncPreferences(context)
+            assertEquals(CatalogSyncStatus.NOT_SEEDED, preferences.syncState.value.status)
+
+            val database = Room.inMemoryDatabaseBuilder(context, ZonePulseDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                val dao = database.catalogDao()
+                // Simulate corrupted/incomplete state: catalog_state has current version, but 0 weapons.
+                dao.setCatalogState(
+                    CatalogStateEntity(
+                        version = OfficialCatalogSeeder.VERSION,
+                        patchId = OfficialCatalogSeeder.CURRENT_PATCH_ID,
+                        patchLabel = "Season 1 Reloaded",
+                        updatedAt = "2026-12-05",
+                    ),
+                )
+                assertEquals(0, dao.getWeaponCount())
+
+                val (seeder, _) = createSeederAndSync(context, database, dao)
+                val bootstrapState = seeder.seedWithAutoRetry()
+
+                assertTrue(bootstrapState is CatalogBootstrapState.Ready)
+                assertEquals(14, dao.getWeaponCount())
+                assertEquals(OfficialCatalogSeeder.VERSION, dao.getCatalogVersion())
+            } finally {
+                database.close()
+            }
+        }
+    }
+
+    @Test
+    fun supabaseCatalogSyncRepositoryIsolatesBadRowsAgainstRealRoomDatabase() {
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val database = Room.inMemoryDatabaseBuilder(context, ZonePulseDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                val dao = database.catalogDao()
+                val knowledgeDao = database.knowledgeDao()
+                val (seeder, _) = createSeederAndSync(context, database, dao)
+                val initialState = seeder.seedWithAutoRetry()
+                assertTrue(initialState is CatalogBootstrapState.Ready)
+
+                val repository = CatalogRepository(database, dao)
+                repository.saveCustomBuild(
+                    buildId = "custom-axion-keep",
+                    weaponId = "axion",
+                    modeId = "BATTLE_ROYALE",
+                    roleId = "LONG_RANGE",
+                    patchId = OfficialCatalogSeeder.CURRENT_PATCH_ID,
+                    label = "User Custom Axion",
+                    updatedAt = "2026-12-05",
+                    slots = listOf(CatalogRepository.CustomBuildSlotInput("MUZZLE", "Tactical Suppressor")),
+                    measurement = null,
+                )
+
+                val roomStore = object : PublicCatalogSyncStore {
+                    override val isConfigured: Boolean = true
+                    override suspend fun loadPublicCatalogRows(table: PublicCatalogTable) =
+                        when (table) {
+                            PublicCatalogTable.MAP_POIS -> emptyList()
+                            PublicCatalogTable.META_LOADOUTS -> listOf(
+                                Json.parseToJsonElement(
+                                    """{"id":"cloud-valid-1","weapon_id":"axion","mode_id":"BR","label":"Cloud Axion Valid"}""",
+                                ) as kotlinx.serialization.json.JsonObject,
+                                Json.parseToJsonElement(
+                                    """{"id":"cloud-invalid-1","weapon_id":"axion","mode_id":"RESURGENCE","label":"Rejected Resurgence"}""",
+                                ) as kotlinx.serialization.json.JsonObject,
+                                Json.parseToJsonElement(
+                                    """{"id":"custom-axion-keep","weapon_id":"axion","mode_id":"BR","label":"Overwrite Attempt"}""",
+                                ) as kotlinx.serialization.json.JsonObject,
+                                Json.parseToJsonElement(
+                                    """{"id":"cloud-valid-2","weapon_id":"ppsh-41","mode_id":"DMZ","label":"Cloud DMZ Valid"}""",
+                                ) as kotlinx.serialization.json.JsonObject,
+                            )
+                        }
+                    override suspend fun <T> withTransaction(block: suspend () -> T): T =
+                        database.withTransaction { block() }
+                    override suspend fun getAllMaps(): List<GameMapEntity> = dao.getAllMaps()
+                    override suspend fun getCatalogState(): CatalogStateEntity? = dao.getCatalogState()
+                    override suspend fun getCatalogVersion(): Int? = dao.getCatalogVersion()
+                    override suspend fun getLocalObservationPoiIds(): List<String> =
+                        knowledgeDao.getLocalObservationPoiIds()
+                    override suspend fun getCommunityCuratedPoiIds(): List<String> =
+                        knowledgeDao.getCommunityCuratedPoiIds()
+                    override suspend fun upsertPois(pois: List<PoiEntity>) = knowledgeDao.upsertPois(pois)
+                    override suspend fun upsertBunkerIntel(intel: List<BunkerIntelEntity>) =
+                        knowledgeDao.upsertBunkerIntel(intel)
+                    override suspend fun getBuild(buildId: String): WeaponBuildEntity? = dao.getBuild(buildId)
+                    override suspend fun getWeaponById(weaponId: String): WeaponEntity? =
+                        dao.getWeaponById(weaponId)
+                    override suspend fun getWeaponAttachmentById(attachmentId: String): WeaponAttachmentEntity? =
+                        dao.getWeaponAttachmentById(attachmentId)
+                    override suspend fun getWeaponAttachmentByNameAndSlot(
+                        name: String,
+                        slotId: String,
+                    ): WeaponAttachmentEntity? = dao.getWeaponAttachmentByNameAndSlot(name, slotId)
+                    override suspend fun getWeaponAttachmentByName(name: String): WeaponAttachmentEntity? =
+                        dao.getWeaponAttachmentByName(name)
+                    override suspend fun upsertBuilds(builds: List<WeaponBuildEntity>) =
+                        dao.upsertBuilds(builds)
+                    override suspend fun clearBuildAttachments(buildId: String) =
+                        dao.clearBuildAttachments(buildId)
+                    override suspend fun upsertBuildAttachments(attachments: List<WeaponBuildAttachmentEntity>) =
+                        dao.upsertBuildAttachments(attachments)
+                }
+
+                val syncRepo = SupabaseCatalogSyncRepository(
+                    store = roomStore,
+                    mapper = PublicCatalogRowMapper(),
+                    logInfo = {},
+                    logWarn = { _, _ -> },
+                )
+                val outcome = syncRepo.syncPublicTables()
+
+                assertEquals(2, outcome.metaLoadoutsImported)
+                assertEquals(2, outcome.metaLoadoutsSkipped)
+                assertEquals("Cloud Axion Valid", dao.getBuild("cloud-valid-1")?.label)
+                assertEquals("Cloud DMZ Valid", dao.getBuild("cloud-valid-2")?.label)
+                assertNull(dao.getBuild("cloud-invalid-1"))
+                assertEquals("User Custom Axion", dao.getBuild("custom-axion-keep")?.label)
+                assertEquals("USER_CUSTOM", dao.getBuild("custom-axion-keep")?.evidenceType)
             } finally {
                 database.close()
             }

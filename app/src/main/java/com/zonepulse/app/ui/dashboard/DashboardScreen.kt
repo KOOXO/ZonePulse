@@ -75,6 +75,8 @@ import com.zonepulse.app.ui.components.DataOriginBadge
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
+import com.zonepulse.app.ui.components.TacticalRetryBanner
+import com.zonepulse.app.ui.components.TacticalShimmerBox
 import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.intel.EventTrackerSheet
 import com.zonepulse.app.ui.intel.countdownStatusAccent
@@ -115,11 +117,14 @@ fun DashboardScreen(
     },
     onToggleEventRewardClaimed: (String) -> Unit = {},
     onSaveBlueprint: (SavedWeaponBlueprint) -> Unit = {},
+    onRetryCatalogSeed: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val activeMap = state.activeMap
     val gameContext = state.gameContext
     val liveData = rememberDashboardLiveData(state)
+    val defaultRetryCatalogSeed = rememberDashboardRetryCatalogSeed()
+    val effectiveRetryCatalogSeed = onRetryCatalogSeed ?: defaultRetryCatalogSeed
     val locale = LocalLocale.current.platformLocale
     val scanDateFormat = remember(locale) { SimpleDateFormat("MM-dd HH:mm", locale) }
     val nowEpochMs = rememberTickerEpochMs()
@@ -260,6 +265,16 @@ fun DashboardScreen(
                     )
                 }
             }
+        }
+
+        // 1b. Compact Global Meta Top-3 Card (immediately visible on first start without login/personal data)
+        item(key = "dashboard_global_meta_card") {
+            DashboardGlobalMetaCard(
+                preview = liveData.globalMetaPreview,
+                onOpenWeaponInArsenal = onOpenWeaponInArsenal,
+                onOpenMeta = onOpenMeta,
+                onRetryCatalogSeed = effectiveRetryCatalogSeed,
+            )
         }
 
         // 2. Shared Game Context Card (Mode + Map + Patch)
@@ -1124,5 +1139,265 @@ private fun DashboardScreenPreview() {
             onOpenMeta = {},
             onOpenIntel = {},
         )
+    }
+}
+
+@Composable
+internal fun DashboardGlobalMetaCard(
+    preview: DashboardGlobalMetaPreview,
+    onOpenWeaponInArsenal: (String) -> Unit,
+    onOpenMeta: () -> Unit,
+    onRetryCatalogSeed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    TacticalCard(
+        modifier = modifier,
+        borderColor = when (preview.status) {
+            DashboardMetaStatus.ERROR -> TrustSemanticColors.revokedBorder
+            else -> TacticalPalette.amberBorder
+        },
+        bracketColor = when (preview.status) {
+            DashboardMetaStatus.ERROR -> TrustSemanticColors.revokedRed
+            else -> ZonePulseColors.amber.copy(alpha = 0.85f)
+        },
+    ) {
+        TacticalCardHeader(
+            title = stringResource(
+                R.string.dashboard_meta_kicker,
+                preview.mode.label.uppercase(),
+            ),
+            titleColor = if (preview.status == DashboardMetaStatus.ERROR) {
+                TrustSemanticColors.revokedRed
+            } else {
+                ZonePulseColors.amber
+            },
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (preview.status == DashboardMetaStatus.READY && preview.isOfflineCache) {
+                    StatusPill(
+                        text = stringResource(R.string.dashboard_meta_offline_pill),
+                        containerColor = ZonePulseColors.raised,
+                        borderColor = ZonePulseColors.borderStrong,
+                        contentColor = ZonePulseColors.muted,
+                    )
+                }
+                if (preview.patchLabel.isNotBlank()) {
+                    StatusPill(
+                        text = preview.patchLabel,
+                        containerColor = TacticalPalette.amberTint,
+                        borderColor = TacticalPalette.amberBorder,
+                        contentColor = ZonePulseColors.amber,
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        when (preview.status) {
+            DashboardMetaStatus.LOADING -> {
+                Text(
+                    text = stringResource(R.string.dashboard_meta_loading_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ZonePulseColors.text,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_meta_loading_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ZonePulseColors.muted,
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(3) {
+                        TacticalShimmerBox(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(42.dp),
+                        )
+                    }
+                }
+            }
+
+            DashboardMetaStatus.ERROR -> {
+                Text(
+                    text = stringResource(R.string.dashboard_meta_error_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = TrustSemanticColors.revokedRed,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                TacticalRetryBanner(
+                    message = stringResource(
+                        R.string.dashboard_meta_error_desc,
+                        preview.errorMessage ?: "unknown",
+                    ),
+                    onRetry = {
+                        performTacticalHaptic(haptic)
+                        onRetryCatalogSeed()
+                    },
+                )
+            }
+
+            DashboardMetaStatus.EMPTY_FOR_MODE -> {
+                Text(
+                    text = stringResource(
+                        R.string.dashboard_meta_dmz_empty_title,
+                        preview.mode.label,
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ZonePulseColors.text,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_meta_dmz_empty_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ZonePulseColors.muted,
+                    lineHeight = 18.sp,
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                FilledTonalButton(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        onOpenMeta()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = TacticalShapes.innerTile,
+                    border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = TacticalPalette.amberTint,
+                        contentColor = ZonePulseColors.amber,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.dashboard_meta_open_btn),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            DashboardMetaStatus.READY -> {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    preview.topWeapons.forEach { weapon ->
+                        Surface(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                onOpenWeaponInArsenal(weapon.weaponId)
+                            },
+                            shape = TacticalShapes.innerTile,
+                            color = ZonePulseColors.raised,
+                            border = BorderStroke(1.dp, ZonePulseColors.border),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Surface(
+                                    shape = TacticalShapes.innerTile,
+                                    color = TacticalPalette.amberTint,
+                                    border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.dashboard_meta_rank_badge, weapon.rank),
+                                        style = TacticalType.kicker.copy(fontSize = 11.sp),
+                                        fontWeight = FontWeight.Bold,
+                                        color = ZonePulseColors.amber,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = weapon.weaponName,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = ZonePulseColors.text,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = weapon.weaponClass,
+                                            style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
+                                            color = ZonePulseColors.muted,
+                                        )
+                                    }
+                                    if (!weapon.hintText.isNullOrBlank()) {
+                                        Text(
+                                            text = weapon.hintText,
+                                            style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
+                                            color = ZonePulseColors.muted,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+
+                                if (weapon.patchChangeType == "BUFF" || weapon.patchChangeType == "NERF") {
+                                    val isBuff = weapon.patchChangeType == "BUFF"
+                                    StatusPill(
+                                        text = weapon.patchChangeType,
+                                        containerColor = if (isBuff) TacticalPalette.signalTint else TacticalPalette.dangerTint,
+                                        borderColor = if (isBuff) TacticalPalette.signalBorder else TacticalPalette.dangerBorder,
+                                        contentColor = if (isBuff) TacticalPalette.tacticalGreen else TacticalPalette.signalRed,
+                                    )
+                                }
+
+                                Icon(
+                                    imageVector = Icons.Rounded.ChevronRight,
+                                    contentDescription = null,
+                                    tint = ZonePulseColors.muted,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                FilledTonalButton(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        onOpenMeta()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = TacticalShapes.innerTile,
+                    border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = TacticalPalette.amberTint,
+                        contentColor = ZonePulseColors.amber,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.dashboard_meta_open_btn),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
     }
 }

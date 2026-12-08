@@ -66,9 +66,9 @@ class CatalogSyncPreferences @Inject constructor(
     }
 
     private fun readSnapshot(): CatalogSyncSnapshot {
-        val statusName = prefs.getString(KEY_STATUS, CatalogSyncStatus.SEEDED.name)
+        val statusName = prefs.getString(KEY_STATUS, CatalogSyncStatus.NOT_SEEDED.name)
         val status = runCatching { CatalogSyncStatus.valueOf(statusName.orEmpty()) }
-            .getOrDefault(CatalogSyncStatus.SEEDED)
+            .getOrDefault(CatalogSyncStatus.NOT_SEEDED)
         return CatalogSyncSnapshot(
             status = status,
             catalogVersion = prefs.getInt(KEY_CATALOG_VERSION, 0),

@@ -1,28 +1,182 @@
 package com.zonepulse.app.data
 
 import android.content.Context
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.data.sync.CatalogSyncRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONException
+import java.io.FileNotFoundException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+internal interface CatalogSeedBackend {
+    suspend fun getCatalogVersion(): Int?
+    suspend fun getCatalogState(): CatalogStateEntity?
+    suspend fun getWeaponCount(): Int
+    suspend fun readSeedBytes(): ByteArray
+    suspend fun importSeedBytes(rawBytes: ByteArray, allowSameVersion: Boolean)
+}
+
 /** Versioned, source-backed facts loaded from bundled catalog-seed.json without overwriting user loadouts. */
 @Singleton
-class OfficialCatalogSeeder @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val dao: GameCatalogDao,
-    private val syncRepository: CatalogSyncRepository,
+class OfficialCatalogSeeder internal constructor(
+    private val backend: CatalogSeedBackend,
+    private val delayFn: suspend (Long) -> Unit = { delay(it) },
 ) {
-    suspend fun seedIfOutdated() {
-        if ((dao.getCatalogVersion() ?: 0) >= VERSION) return
-        val rawBytes = context.assets.open(SEED_ASSET_PATH).use { it.readBytes() }
-        syncRepository.importFromCatalogBytes(rawBytes, markAsSeeded = true)
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        dao: GameCatalogDao,
+        syncRepository: CatalogSyncRepository,
+    ) : this(
+        backend = object : CatalogSeedBackend {
+            override suspend fun getCatalogVersion(): Int? = dao.getCatalogVersion()
+            override suspend fun getCatalogState(): CatalogStateEntity? = dao.getCatalogState()
+            override suspend fun getWeaponCount(): Int = dao.getWeaponCount()
+            override suspend fun readSeedBytes(): ByteArray =
+                context.assets.open(SEED_ASSET_PATH).use { it.readBytes() }
+            override suspend fun importSeedBytes(rawBytes: ByteArray, allowSameVersion: Boolean) {
+                syncRepository.importFromCatalogBytes(
+                    rawBytes = rawBytes,
+                    markAsSeeded = true,
+                    allowSameVersion = allowSameVersion,
+                )
+            }
+        },
+    )
+
+    private val seedMutex = Mutex()
+    private val mutableBootstrapState = MutableStateFlow<CatalogBootstrapState>(CatalogBootstrapState.Seeding)
+    val bootstrapState: StateFlow<CatalogBootstrapState> = mutableBootstrapState.asStateFlow()
+
+    suspend fun seedIfOutdated(forceReseed: Boolean = false): CatalogBootstrapState =
+        seedWithAutoRetry(maxAttempts = 1, forceReseed = forceReseed)
+
+    suspend fun retrySeed(): CatalogBootstrapState =
+        seedWithAutoRetry(maxAttempts = RETRY_MAX_ATTEMPTS, forceReseed = true)
+
+    suspend fun seedWithAutoRetry(
+        maxAttempts: Int = DEFAULT_AUTO_RETRY_ATTEMPTS,
+        forceReseed: Boolean = false,
+    ): CatalogBootstrapState = seedMutex.withLock {
+        val currentVersion = runCatching { backend.getCatalogVersion() ?: 0 }.getOrDefault(0)
+        val currentState = runCatching { backend.getCatalogState() }.getOrNull()
+        val currentWeaponCount = runCatching { backend.getWeaponCount() }.getOrDefault(0)
+
+        val needsRepair = currentWeaponCount <= 0 || currentState == null
+        val needsSeed = forceReseed || currentVersion < VERSION || needsRepair
+
+        if (!needsSeed) {
+            val ready = CatalogBootstrapState.Ready(
+                catalogVersion = currentVersion,
+                patchId = currentState.patchId,
+                patchLabel = currentState.patchLabel,
+                weaponCount = currentWeaponCount,
+            )
+            mutableBootstrapState.value = ready
+            return@withLock ready
+        }
+
+        if (currentWeaponCount <= 0) {
+            mutableBootstrapState.value = CatalogBootstrapState.Seeding
+        }
+
+        val boundedAttempts = maxAttempts.coerceAtLeast(1)
+        var lastError: Throwable? = null
+        var attemptsRun = 0
+        val allowSameVersion = forceReseed || currentVersion >= VERSION
+
+        for (attempt in 1..boundedAttempts) {
+            attemptsRun = attempt
+            try {
+                val rawBytes = backend.readSeedBytes()
+                backend.importSeedBytes(rawBytes = rawBytes, allowSameVersion = allowSameVersion)
+                val nextVersion = backend.getCatalogVersion() ?: VERSION
+                val nextState = backend.getCatalogState()
+                val nextWeaponCount = backend.getWeaponCount()
+                check(nextWeaponCount > 0 && nextState != null) {
+                    "Seed import completed without catalog weapons or catalog state."
+                }
+                val ready = CatalogBootstrapState.Ready(
+                    catalogVersion = nextVersion,
+                    patchId = nextState.patchId,
+                    patchLabel = nextState.patchLabel,
+                    weaponCount = nextWeaponCount,
+                )
+                mutableBootstrapState.value = ready
+                return@withLock ready
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                lastError = error
+                if (isNonRetryableSeedError(error) || attempt == boundedAttempts) {
+                    break
+                }
+                val backoffMs = RETRY_BASE_BACKOFF_MS * attempt
+                delayFn(backoffMs)
+            }
+        }
+
+        val fallbackVersion = runCatching { backend.getCatalogVersion() ?: 0 }.getOrDefault(0)
+        val fallbackState = runCatching { backend.getCatalogState() }.getOrNull()
+        val fallbackWeapons = runCatching { backend.getWeaponCount() }.getOrDefault(0)
+        if (fallbackWeapons > 0 && fallbackState != null) {
+            val cachedReady = CatalogBootstrapState.Ready(
+                catalogVersion = fallbackVersion,
+                patchId = fallbackState.patchId,
+                patchLabel = fallbackState.patchLabel,
+                weaponCount = fallbackWeapons,
+                hadSeedErrorWithCachedFallback = true,
+            )
+            mutableBootstrapState.value = cachedReady
+            return@withLock cachedReady
+        }
+
+        val failed = CatalogBootstrapState.Failed(
+            reason = lastError?.message?.takeIf { it.isNotBlank() }
+                ?: "Local catalog seed failed.",
+            attemptCount = attemptsRun,
+        )
+        mutableBootstrapState.value = failed
+        return@withLock failed
     }
+
+    suspend fun refreshStateFromRoom(): CatalogBootstrapState = seedMutex.withLock {
+        val version = runCatching { backend.getCatalogVersion() ?: 0 }.getOrDefault(0)
+        val state = runCatching { backend.getCatalogState() }.getOrNull()
+        val weapons = runCatching { backend.getWeaponCount() }.getOrDefault(0)
+        if (weapons > 0 && state != null) {
+            val ready = CatalogBootstrapState.Ready(
+                catalogVersion = version,
+                patchId = state.patchId,
+                patchLabel = state.patchLabel,
+                weaponCount = weapons,
+            )
+            mutableBootstrapState.value = ready
+            return@withLock ready
+        }
+        return@withLock mutableBootstrapState.value
+    }
+
+    private fun isNonRetryableSeedError(error: Throwable): Boolean =
+        error is FileNotFoundException ||
+            error is JSONException ||
+            error is IllegalArgumentException
 
     companion object {
         const val VERSION = 6
         const val CURRENT_PATCH_ID = "season-1-reloaded"
         const val SEED_ASSET_PATH = "catalog-seed.json"
+        internal const val DEFAULT_AUTO_RETRY_ATTEMPTS = 3
+        private const val RETRY_MAX_ATTEMPTS = 2
+        private const val RETRY_BASE_BACKOFF_MS = 250L
 
         private const val SEASON_URL =
             "https://www.callofduty.com/en/blog/2026/11/call-of-duty-modern-warfare-4-warzone-season-1"

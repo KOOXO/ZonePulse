@@ -373,9 +373,15 @@ class KnowledgeEngineInstrumentationTest {
             val firstSourceId = seedJson.getJSONArray("sources").getJSONObject(0).getString("id")
             val patchId = seedJson.getString("patchId")
 
-            // v6: Extended catalog with POIs, BunkerIntel, and Aliases
-            val v6Bytes = JSONObject(seedJson.toString()).apply {
-                put("catalogVersion", 6)
+            val baseVersion = OfficialCatalogSeeder.VERSION
+            val extVersion = baseVersion + 1
+            val legacyVersion = baseVersion + 2
+            val updatedVersion = baseVersion + 3
+            val brokenVersion = baseVersion + 4
+
+            // extVersion: Extended catalog with POIs, BunkerIntel, and Aliases
+            val extBytes = JSONObject(seedJson.toString()).apply {
+                put("catalogVersion", extVersion)
                 put(
                     "pois",
                     JSONArray(
@@ -438,14 +444,14 @@ class KnowledgeEngineInstrumentationTest {
                 )
             }.toString().toByteArray(Charsets.UTF_8)
 
-            // v7: Legacy-style catalog WITHOUT pois / bunkerIntel / recognitionAliases sections
-            val v7LegacyBytes = JSONObject(seedJson.toString()).apply {
-                put("catalogVersion", 7)
+            // legacyVersion: Legacy-style catalog WITHOUT pois / bunkerIntel / recognitionAliases sections
+            val legacyBytes = JSONObject(seedJson.toString()).apply {
+                put("catalogVersion", legacyVersion)
             }.toString().toByteArray(Charsets.UTF_8)
 
-            // v8: Updated catalog updating poi-sync-1 and removing poi-sync-2
-            val v8UpdatedBytes = JSONObject(seedJson.toString()).apply {
-                put("catalogVersion", 8)
+            // updatedVersion: Updated catalog updating poi-sync-1 and removing poi-sync-2
+            val updatedBytes = JSONObject(seedJson.toString()).apply {
+                put("catalogVersion", updatedVersion)
                 put(
                     "pois",
                     JSONArray(
@@ -489,15 +495,15 @@ class KnowledgeEngineInstrumentationTest {
                 config = CatalogSyncConfig("https://zonepulse.example.test/manifest.json", 1),
             )
 
-            // 1. Seed v4 first (existing baseline compatibility)
+            // 1. Seed baseline catalog version first
             val seeder = OfficialCatalogSeeder(context, catalogDao, syncRepo)
             seeder.seedIfOutdated()
-            assertEquals(4, catalogDao.getCatalogVersion())
+            assertEquals(baseVersion, catalogDao.getCatalogVersion())
 
-            // 2. Sync signed v6 with Knowledge data
-            currentCatalogBytes = v6Bytes
-            currentManifest = signManifest(verifier, pair.private, 6, patchId, v6Bytes)
-            assertEquals(CatalogSyncOutcome.Updated(6, patchId), syncRepo.syncFromRemote())
+            // 2. Sync signed extVersion with Knowledge data
+            currentCatalogBytes = extBytes
+            currentManifest = signManifest(verifier, pair.private, extVersion, patchId, extBytes)
+            assertEquals(CatalogSyncOutcome.Updated(extVersion, patchId), syncRepo.syncFromRemote())
             assertEquals(2, repo.observePois(firstMapId, firstMapMode).first().size)
             assertEquals(1, repo.observeBunkerIntelForPoi("poi-sync-1", patchId).first().officialVerified.size)
             assertEquals(1, repo.resolveAliases("Sync B1").size)
@@ -522,33 +528,33 @@ class KnowledgeEngineInstrumentationTest {
                 observedAt = "2026-12-05",
             )
 
-            // 3. Sync signed v7 WITHOUT Knowledge sections -> must keep ALL v6 official + local observations!
-            currentCatalogBytes = v7LegacyBytes
-            currentManifest = signManifest(verifier, pair.private, 7, patchId, v7LegacyBytes)
-            assertEquals(CatalogSyncOutcome.Updated(7, patchId), syncRepo.syncFromRemote())
-            val afterV7Pois = repo.observePoisSeparated(firstMapId, firstMapMode).first()
-            assertEquals(setOf("poi-sync-1", "poi-sync-2"), afterV7Pois.officialVerified.map { it.id }.toSet())
-            assertEquals(listOf("poi-user-keep"), afterV7Pois.unverifiedObservations.map { it.id })
+            // 3. Sync signed legacyVersion WITHOUT Knowledge sections -> must keep ALL official + local observations!
+            currentCatalogBytes = legacyBytes
+            currentManifest = signManifest(verifier, pair.private, legacyVersion, patchId, legacyBytes)
+            assertEquals(CatalogSyncOutcome.Updated(legacyVersion, patchId), syncRepo.syncFromRemote())
+            val afterLegacyPois = repo.observePoisSeparated(firstMapId, firstMapMode).first()
+            assertEquals(setOf("poi-sync-1", "poi-sync-2"), afterLegacyPois.officialVerified.map { it.id }.toSet())
+            assertEquals(listOf("poi-user-keep"), afterLegacyPois.unverifiedObservations.map { it.id })
             assertEquals(1, repo.observeBunkerIntelForPoi("poi-sync-1", patchId).first().officialVerified.size)
             assertEquals(1, repo.observeBunkerIntelForPoi("poi-sync-1", patchId).first().unverifiedObservations.size)
 
-            // 4. Sync signed v8 WITH Knowledge sections -> updates official, keeps local observations
-            currentCatalogBytes = v8UpdatedBytes
-            currentManifest = signManifest(verifier, pair.private, 8, patchId, v8UpdatedBytes)
-            assertEquals(CatalogSyncOutcome.Updated(8, patchId), syncRepo.syncFromRemote())
-            val afterV8Pois = repo.observePoisSeparated(firstMapId, firstMapMode).first()
-            assertEquals(listOf("poi-sync-1"), afterV8Pois.officialVerified.map { it.id })
-            assertEquals("Synced Bunker 1 Updated", afterV8Pois.officialVerified.single().name)
-            assertEquals(listOf("poi-user-keep"), afterV8Pois.unverifiedObservations.map { it.id })
-            // Official bunkerIntel was explicitly sent as empty in v8, while user observation remains!
-            val afterV8Intel = repo.observeBunkerIntelForPoi("poi-sync-1", patchId).first()
-            assertTrue(afterV8Intel.officialVerified.isEmpty())
-            assertEquals(listOf("intel-user-keep"), afterV8Intel.unverifiedObservations.map { it.id })
+            // 4. Sync signed updatedVersion WITH Knowledge sections -> updates official, keeps local observations
+            currentCatalogBytes = updatedBytes
+            currentManifest = signManifest(verifier, pair.private, updatedVersion, patchId, updatedBytes)
+            assertEquals(CatalogSyncOutcome.Updated(updatedVersion, patchId), syncRepo.syncFromRemote())
+            val afterUpdatedPois = repo.observePoisSeparated(firstMapId, firstMapMode).first()
+            assertEquals(listOf("poi-sync-1"), afterUpdatedPois.officialVerified.map { it.id })
+            assertEquals("Synced Bunker 1 Updated", afterUpdatedPois.officialVerified.single().name)
+            assertEquals(listOf("poi-user-keep"), afterUpdatedPois.unverifiedObservations.map { it.id })
+            // Official bunkerIntel was explicitly sent as empty in updatedVersion, while user observation remains!
+            val afterUpdatedIntel = repo.observeBunkerIntelForPoi("poi-sync-1", patchId).first()
+            assertTrue(afterUpdatedIntel.officialVerified.isEmpty())
+            assertEquals(listOf("intel-user-keep"), afterUpdatedIntel.unverifiedObservations.map { it.id })
 
-            // 5. Invalid/incomplete v9 payload referencing unknown poiId inside transaction must roll back completely
-            val baseV8Parsed = CatalogPayloadParser().parseAndValidateCatalog(v8UpdatedBytes)
-            val brokenV9Payload = baseV8Parsed.copy(
-                catalogVersion = 9,
+            // 5. Invalid/incomplete brokenVersion payload referencing unknown poiId inside transaction must roll back completely
+            val baseUpdatedParsed = CatalogPayloadParser().parseAndValidateCatalog(updatedBytes)
+            val brokenPayload = baseUpdatedParsed.copy(
+                catalogVersion = brokenVersion,
                 hasPoisSection = false,
                 pois = emptyList(),
                 hasBunkerIntelSection = true,
@@ -566,15 +572,15 @@ class KnowledgeEngineInstrumentationTest {
                         verificationStatus = "VERIFIED",
                         dataOrigin = "OFFICIAL",
                         verifiedAt = "2026-12-05",
-                        dataVersion = 9,
+                        dataVersion = brokenVersion,
                     ),
                 ),
             )
             assertThrows(IllegalArgumentException::class.java) {
-                runBlocking { syncRepo.importParsedPayload(brokenV9Payload) }
+                runBlocking { syncRepo.importParsedPayload(brokenPayload) }
             }
-            // DB remains at v8 with v8 data intact
-            assertEquals(8, catalogDao.getCatalogVersion())
+            // DB remains at updatedVersion with updatedVersion data intact
+            assertEquals(updatedVersion, catalogDao.getCatalogVersion())
             assertNotNull(knowledgeDao.getPoiById("poi-sync-1"))
             assertNotNull(knowledgeDao.getPoiById("poi-user-keep"))
             assertNull(knowledgeDao.getBunkerIntelById("broken-intel"))

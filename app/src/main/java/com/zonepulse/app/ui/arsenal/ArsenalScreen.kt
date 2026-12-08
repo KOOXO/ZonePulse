@@ -106,7 +106,8 @@ fun ArsenalScreen(
 ) {
     val resources = LocalResources.current
     val repository = rememberMetaCatalogRepository()
-    val catalogData = rememberMetaCatalogData(selectedMode, repository)
+    val catalogSeeder = rememberMetaCatalogSeeder()
+    val catalogData = rememberMetaCatalogData(selectedMode, repository, catalogSeeder = catalogSeeder)
     val coroutineScope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
@@ -464,6 +465,13 @@ fun ArsenalScreen(
                     onOpenWeaponDossier = { weaponId -> selectedWeaponId = weaponId },
                     onOpenVault = { showVaultSheet = true },
                     onOpenTrustSheet = { showTrustSheet = true },
+                    onRetryCatalogSeed = {
+                        if (catalogSeeder != null) {
+                            coroutineScope.launch {
+                                catalogSeeder.retrySeed()
+                            }
+                        }
+                    },
                 )
 
                 MetaSection.WEAPONS -> MetaWeaponsSection(

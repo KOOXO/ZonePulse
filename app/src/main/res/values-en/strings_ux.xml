@@ -72,6 +72,18 @@
     <string name="dashboard_tile_intel_title">Bunker &amp; Intel Hub</string>
     <string name="dashboard_tile_intel_desc">Knowledge Engine search, bunker codes, user pins &amp; saved scans</string>
 
+    <string name="dashboard_meta_kicker">GLOBAL META · %1$s</string>
+    <string name="dashboard_meta_offline_pill">Offline cache</string>
+    <string name="dashboard_meta_loading_title">Loading Global Meta…</string>
+    <string name="dashboard_meta_loading_desc">Preparing the local ZonePulse weapon catalog and rankings.</string>
+    <string name="dashboard_meta_error_title">Global Meta could not be loaded</string>
+    <string name="dashboard_meta_error_desc">The local catalog could not be initialized (%1$s). Retry to restore the offline database.</string>
+    <string name="dashboard_meta_retry_btn">Retry catalog</string>
+    <string name="dashboard_meta_dmz_empty_title">No dedicated Meta rankings for %1$s</string>
+    <string name="dashboard_meta_dmz_empty_desc">Global Meta rankings focus on Battle Royale. Open Meta &amp; Loadouts to browse all weapons, attachments, and patch notes.</string>
+    <string name="dashboard_meta_open_btn">Open full Meta</string>
+    <string name="dashboard_meta_rank_badge">#%1$d</string>
+
     <string name="intel_shell_kicker">KNOWLEDGE ENGINE HUB</string>
     <string name="intel_shell_title">Bunker &amp; Tactical Intel</string>
     <string name="intel_shell_desc">Searchable POI and bunker intel, personal observations, and live re-evaluation of saved scanner hits.</string>

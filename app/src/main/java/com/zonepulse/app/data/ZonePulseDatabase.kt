@@ -22,6 +22,9 @@ interface GameCatalogDao {
     @Query("SELECT * FROM catalog_state WHERE id = 'official_catalog' LIMIT 1")
     suspend fun getCatalogState(): CatalogStateEntity?
 
+    @Query("SELECT COUNT(*) FROM weapons")
+    suspend fun getWeaponCount(): Int
+
     @Upsert
     suspend fun upsertSources(items: List<ContentSourceEntity>)
 

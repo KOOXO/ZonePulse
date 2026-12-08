@@ -14,6 +14,7 @@ import com.zonepulse.app.data.WeaponAttachmentEntity
 import com.zonepulse.app.data.WeaponBuildAttachmentEntity
 import com.zonepulse.app.data.WeaponBuildEntity
 import com.zonepulse.app.data.WeaponEntity
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.data.sync.CatalogSyncStatus
 import org.junit.Assert.assertEquals
@@ -326,5 +327,38 @@ class MetaCatalogStateTest {
         assertEquals("Axion", result.patchChanges[0].weaponName)
         assertEquals("AR", result.patchChanges[0].weaponClass)
         assertNull(result.patchChanges[1].weaponName)
+    }
+
+    @Test
+    fun emptyRoomPreservesFailedBootstrapStateAndPopulatedRoomResolvesReady() {
+        val emptyCatalog = SourceBackedCatalog(emptyList(), emptyList(), emptyList())
+        val failedUi = buildMetaCatalogUiData(
+            catalog = emptyCatalog,
+            weapons = emptyList(),
+            weaponAttachments = emptyList(),
+            builds = emptyList(),
+            buildAttachments = emptyList(),
+            measurements = emptyList(),
+            patchChanges = emptyList(),
+            bootstrapState = CatalogBootstrapState.Failed("Seed failed", attemptCount = 3),
+        )
+        assertEquals(false, failedUi.isFromRoom)
+        assertEquals(
+            CatalogBootstrapState.Failed("Seed failed", attemptCount = 3),
+            failedUi.bootstrapState,
+        )
+
+        val readyUi = buildMetaCatalogUiData(
+            catalog = emptyCatalog,
+            weapons = listOf(WeaponEntity("axion", "Axion", "AR", null, null, 6)),
+            weaponAttachments = emptyList(),
+            builds = emptyList(),
+            buildAttachments = emptyList(),
+            measurements = emptyList(),
+            patchChanges = emptyList(),
+            bootstrapState = CatalogBootstrapState.Seeding,
+        )
+        assertEquals(true, readyUi.isFromRoom)
+        assertEquals(true, readyUi.bootstrapState is CatalogBootstrapState.Ready)
     }
 }

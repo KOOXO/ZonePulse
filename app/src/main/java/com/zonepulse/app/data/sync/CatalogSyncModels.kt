@@ -63,12 +63,30 @@ data class CatalogPayload(
 )
 
 enum class CatalogSyncStatus {
+    NOT_SEEDED,
     SEEDED,
     UP_TO_DATE,
     UPDATED,
     OFFLINE,
     FAILED,
     UNCONFIGURED,
+}
+
+sealed interface CatalogBootstrapState {
+    data object Seeding : CatalogBootstrapState
+
+    data class Ready(
+        val catalogVersion: Int,
+        val patchId: String,
+        val patchLabel: String,
+        val weaponCount: Int,
+        val hadSeedErrorWithCachedFallback: Boolean = false,
+    ) : CatalogBootstrapState
+
+    data class Failed(
+        val reason: String,
+        val attemptCount: Int,
+    ) : CatalogBootstrapState
 }
 
 data class CatalogSyncSnapshot(

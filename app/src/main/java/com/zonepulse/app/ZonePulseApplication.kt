@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.zonepulse.app.data.OfficialCatalogSeeder
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.data.sync.CatalogSyncScheduler
 import com.zonepulse.app.data.sync.SupabaseCatalogSyncRepository
 import dagger.hilt.android.HiltAndroidApp
@@ -29,10 +30,17 @@ class ZonePulseApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try {
-                catalogSeeder.seedIfOutdated()
+            val bootstrap = try {
+                catalogSeeder.seedWithAutoRetry()
             } catch (error: Exception) {
-                Log.e(TAG, "Local catalog seeding failed; starting remaining background syncs.", error)
+                Log.e(TAG, "Local catalog seeding crashed; starting remaining background syncs.", error)
+                null
+            }
+            if (bootstrap is CatalogBootstrapState.Failed) {
+                Log.e(
+                    TAG,
+                    "Local catalog seeding failed after ${bootstrap.attemptCount} attempts: ${bootstrap.reason}",
+                )
             }
             supabaseCatalogSyncRepository.syncPublicTables()
             try {

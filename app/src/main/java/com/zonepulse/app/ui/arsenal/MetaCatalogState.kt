@@ -27,6 +27,7 @@ import com.zonepulse.app.data.WeaponAttachmentEntity
 import com.zonepulse.app.data.WeaponBuildAttachmentEntity
 import com.zonepulse.app.data.WeaponBuildEntity
 import com.zonepulse.app.data.WeaponEntity
+import com.zonepulse.app.data.sync.CatalogBootstrapState
 import com.zonepulse.app.data.sync.CatalogSyncRepository
 import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import dagger.hilt.EntryPoint
@@ -207,6 +208,7 @@ internal data class MetaCatalogUiData(
     val latestCheckedAt: String?,
     val syncSnapshot: CatalogSyncSnapshot?,
     val isFromRoom: Boolean,
+    val bootstrapState: CatalogBootstrapState = CatalogBootstrapState.Seeding,
 )
 
 @EntryPoint
@@ -214,6 +216,7 @@ internal data class MetaCatalogUiData(
 internal interface MetaCatalogEntryPoint {
     fun catalogRepository(): CatalogRepository
     fun catalogSyncRepository(): CatalogSyncRepository
+    fun catalogSeeder(): OfficialCatalogSeeder
 }
 
 @Composable
@@ -245,10 +248,25 @@ internal fun rememberMetaCatalogSyncRepository(): CatalogSyncRepository? {
 }
 
 @Composable
+internal fun rememberMetaCatalogSeeder(): OfficialCatalogSeeder? {
+    if (LocalInspectionMode.current) return null
+    val context = LocalContext.current.applicationContext
+    return remember(context) {
+        runCatching {
+            EntryPointAccessors.fromApplication(
+                context,
+                MetaCatalogEntryPoint::class.java,
+            ).catalogSeeder()
+        }.getOrNull()
+    }
+}
+
+@Composable
 internal fun rememberMetaCatalogData(
     selectedMode: GameMode,
     repository: CatalogRepository? = rememberMetaCatalogRepository(),
     syncRepository: CatalogSyncRepository? = rememberMetaCatalogSyncRepository(),
+    catalogSeeder: OfficialCatalogSeeder? = rememberMetaCatalogSeeder(),
 ): MetaCatalogUiData {
     if (LocalInspectionMode.current || repository == null) {
         return remember(selectedMode) { previewMetaCatalogData() }
@@ -284,6 +302,9 @@ internal fun rememberMetaCatalogData(
     val syncSnapshot by (syncRepository?.observeSyncSnapshot() ?: remember {
         kotlinx.coroutines.flow.MutableStateFlow<CatalogSyncSnapshot?>(null)
     }).collectAsStateWithLifecycle(initialValue = null)
+    val bootstrapState by (catalogSeeder?.bootstrapState ?: remember {
+        kotlinx.coroutines.flow.MutableStateFlow<CatalogBootstrapState>(CatalogBootstrapState.Seeding)
+    }).collectAsStateWithLifecycle(initialValue = CatalogBootstrapState.Seeding)
 
     return remember(
         catalog,
@@ -297,6 +318,7 @@ internal fun rememberMetaCatalogData(
         rankings,
         patchChanges,
         syncSnapshot,
+        bootstrapState,
         activePatchId,
         activePatchLabel,
         catalogVersion,
@@ -313,6 +335,7 @@ internal fun rememberMetaCatalogData(
             rankings = rankings,
             catalogState = catalogState,
             syncSnapshot = syncSnapshot,
+            bootstrapState = bootstrapState,
         )
     }
 }
@@ -365,6 +388,7 @@ internal fun buildMetaCatalogUiData(
     rankings: List<MetaRankingEntity> = emptyList(),
     catalogState: CatalogStateEntity? = null,
     syncSnapshot: CatalogSyncSnapshot? = null,
+    bootstrapState: CatalogBootstrapState = CatalogBootstrapState.Seeding,
 ): MetaCatalogUiData {
     val weaponsById = weapons.associateBy(WeaponEntity::id)
     val attachmentsById = weaponAttachments.associateBy(WeaponAttachmentEntity::id)
@@ -607,6 +631,18 @@ internal fun buildMetaCatalogUiData(
         .filter { it.isNotEmpty() }
         .maxOrNull()
 
+    val isFromRoom = apexItems.isNotEmpty() || sourceItems.isNotEmpty() || weapons.isNotEmpty()
+    val resolvedBootstrap = if (isFromRoom && bootstrapState is CatalogBootstrapState.Seeding) {
+        CatalogBootstrapState.Ready(
+            catalogVersion = catalogState?.version ?: OfficialCatalogSeeder.VERSION,
+            patchId = catalogState?.patchId ?: OfficialCatalogSeeder.CURRENT_PATCH_ID,
+            patchLabel = catalogState?.patchLabel ?: "Season 1 Reloaded",
+            weaponCount = weapons.size,
+        )
+    } else {
+        bootstrapState
+    }
+
     return MetaCatalogUiData(
         apexItems = apexItems,
         sources = sourceItems,
@@ -620,7 +656,8 @@ internal fun buildMetaCatalogUiData(
         catalogVersion = catalogState?.version ?: OfficialCatalogSeeder.VERSION,
         latestCheckedAt = latest,
         syncSnapshot = syncSnapshot,
-        isFromRoom = apexItems.isNotEmpty() || sourceItems.isNotEmpty() || weapons.isNotEmpty(),
+        isFromRoom = isFromRoom,
+        bootstrapState = resolvedBootstrap,
     )
 }
 

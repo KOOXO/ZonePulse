@@ -88,6 +88,7 @@ import com.zonepulse.app.data.CatalogRepository
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.OfficialCatalogSeeder
 import com.zonepulse.app.data.account.OperatorAccountRepository
 import com.zonepulse.app.data.account.OperatorProfile
 import com.zonepulse.app.data.account.OperatorProfileStats
@@ -149,6 +150,7 @@ internal interface ZonePulseAppEntryPoint {
     fun userStateRepository(): UserStateRepository
     fun catalogRepository(): CatalogRepository
     fun catalogSyncRepository(): CatalogSyncRepository
+    fun catalogSeeder(): OfficialCatalogSeeder
     fun operatorAccountRepository(): OperatorAccountRepository
     fun knowledgeRepository(): KnowledgeRepository
 }
@@ -181,6 +183,7 @@ fun ZonePulseApp(
     val userStateRepository = appEntryPoint?.userStateRepository()
     val catalogRepository = appEntryPoint?.catalogRepository()
     val catalogSyncRepository = appEntryPoint?.catalogSyncRepository()
+    val catalogSeeder = appEntryPoint?.catalogSeeder()
     val operatorAccountRepository = appEntryPoint?.operatorAccountRepository()
     val knowledgeRepository = appEntryPoint?.knowledgeRepository()
 
@@ -1175,6 +1178,13 @@ fun ZonePulseApp(
                                 if (!isInPreview && userStateRepository != null) {
                                     scope.launch {
                                         userStateRepository.toggleEventRewardClaimed(rewardId)
+                                    }
+                                }
+                            },
+                            onRetryCatalogSeed = {
+                                if (!isInPreview && catalogSeeder != null) {
+                                    scope.launch {
+                                        catalogSeeder.retrySeed()
                                     }
                                 }
                             },
