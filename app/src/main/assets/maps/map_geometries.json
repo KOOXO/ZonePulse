@@ -4,6 +4,7 @@
     {
       "mapId": "hajin-dmz",
       "modeId": "DMZ",
+      "rotationStatus": "ACTIVE",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -17,6 +18,7 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
         "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
       },
       "layers": [
@@ -28,6 +30,7 @@
     {
       "mapId": "hajin-br",
       "modeId": "BATTLE_ROYALE",
+      "rotationStatus": "ACTIVE",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -41,6 +44,7 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
         "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
       },
       "layers": [
@@ -51,6 +55,7 @@
     {
       "mapId": "x01-dmz",
       "modeId": "DMZ",
+      "rotationStatus": "ACTIVE",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -64,6 +69,7 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
         "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
       },
       "layers": [
@@ -74,6 +80,7 @@
     {
       "mapId": "verdansk-br",
       "modeId": "BATTLE_ROYALE",
+      "rotationStatus": "ACTIVE",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -87,6 +94,7 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
         "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
       },
       "layers": [
@@ -97,6 +105,7 @@
     {
       "mapId": "zodiac-res",
       "modeId": "RESURGENCE",
+      "rotationStatus": "RETIRED",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -110,7 +119,8 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
-        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
+        "originNote": "Retired from active Season 1 rotation (retained as inactive legacy placeholder only)."
       },
       "layers": [
         { "id": "surface", "label": "Surface", "order": 0 }
@@ -120,6 +130,7 @@
     {
       "mapId": "rebirth-res",
       "modeId": "RESURGENCE",
+      "rotationStatus": "RETIRED",
       "provenance": {
         "originType": "GRID_ONLY_PLACEHOLDER",
         "licenseType": "NONE_GRID_ONLY",
@@ -133,7 +144,8 @@
         "gridColumns": 10,
         "gridRows": 10,
         "aspectRatio": 1.0,
-        "originNote": "Neutral coordinate grid fallback only; no proprietary map imagery or external vector geometry."
+        "contentBounds": { "left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0 },
+        "originNote": "Retired from active Season 1 rotation (retained as inactive legacy placeholder only)."
       },
       "layers": [
         { "id": "surface", "label": "Surface", "order": 0 }

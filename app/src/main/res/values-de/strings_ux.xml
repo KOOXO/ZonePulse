@@ -183,7 +183,7 @@
     <string name="map_hajin_filter_bunkers">Bunker &amp; Codes</string>
     <string name="map_hajin_filter_pois">POIs</string>
     <string name="map_hajin_filter_user_pins">Eigene Pins</string>
-    <string name="map_hajin_grid_toggle">Raster A1–H8</string>
+    <string name="map_hajin_grid_toggle">Referenzraster</string>
     <string name="map_hajin_bunker_name">Bunker %1$d</string>
     <string name="map_hajin_point_name">Punkt %1$d</string>
     <string name="map_hajin_bunker_tactic">Vor dem Betreten Außenbereiche absuchen; nur verifizierte Zugangscodes verwenden.</string>

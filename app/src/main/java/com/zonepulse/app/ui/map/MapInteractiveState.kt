@@ -26,6 +26,8 @@ import com.zonepulse.app.data.map.MapGeometryProvenance
 import com.zonepulse.app.data.map.MapGeometryReleaseGateStatus
 import com.zonepulse.app.data.map.MapGeometryRepository
 import com.zonepulse.app.data.map.MapLayerDefinition
+import com.zonepulse.app.data.map.MapLayerKey
+import com.zonepulse.app.data.map.NormalizedContentBounds
 import com.zonepulse.app.data.prefs.UserStateRepository
 import com.zonepulse.app.scanner.toStorageModeId
 import dagger.hilt.EntryPoint
@@ -59,21 +61,6 @@ internal data class MapInteractiveLiveData(
     val unplacedPois: List<PoiRecord> = emptyList(),
     val zones: List<MapZoneRecord> = emptyList(),
     val bunkerIntelByPoi: Map<String, List<BunkerIntelRecord>> = emptyMap(),
-)
-
-internal enum class HajinPinKind {
-    BUNKER,
-    POI,
-}
-
-internal data class HajinMapPin(
-    val id: String,
-    val name: String,
-    val normalizedX: Double,
-    val normalizedY: Double,
-    val kind: HajinPinKind,
-    val tacticHint: String,
-    val accessCode: String? = null,
 )
 
 @EntryPoint
@@ -124,9 +111,7 @@ internal fun rememberMapGeometryPackage(
 
 @Composable
 internal fun rememberMapInteractiveData(
-    mapId: String,
-    mode: GameMode,
-    activeLayerId: String,
+    layerKey: MapLayerKey,
     activePatchId: String?,
     geometryPackage: MapGeometryPackage,
     entryPoint: MapInteractiveEntryPoint?,
@@ -137,13 +122,25 @@ internal fun rememberMapInteractiveData(
         }
     }
 
-    val modeId = mode.toStorageModeId()
+    val normalizedKey = layerKey.normalized()
     val knowledgeRepository = entryPoint.knowledgeRepository()
-    val flow = remember(knowledgeRepository, mapId, modeId, activeLayerId, activePatchId) {
+    val flow = remember(knowledgeRepository, normalizedKey, activePatchId) {
         combine(
-            knowledgeRepository.observePoisSeparated(mapId, modeId, activeLayerId),
-            knowledgeRepository.observeMapZonesSeparated(mapId, modeId, activeLayerId),
-            knowledgeRepository.observeBunkerIntelForMap(mapId, modeId, activePatchId),
+            knowledgeRepository.observePoisSeparated(
+                normalizedKey.mapId,
+                normalizedKey.modeId,
+                normalizedKey.layerId,
+            ),
+            knowledgeRepository.observeMapZonesSeparated(
+                normalizedKey.mapId,
+                normalizedKey.modeId,
+                normalizedKey.layerId,
+            ),
+            knowledgeRepository.observeBunkerIntelForMap(
+                normalizedKey.mapId,
+                normalizedKey.modeId,
+                activePatchId,
+            ),
         ) { pois, zones, bunkers ->
             val allPois = pois.officialVerified + pois.communityCurated + pois.unverifiedObservations
             val positioned = allPois.filter {
@@ -216,6 +213,18 @@ internal fun computeSectorFromNormalized(
     return "$colChar${rowIdx + 1}"
 }
 
+internal fun computePinSector(
+    normalizedX: Double,
+    normalizedY: Double,
+    columns: Int,
+    rows: Int,
+    showSectorLabels: Boolean,
+): String = if (showSectorLabels) {
+    computeSectorFromNormalized(normalizedX, normalizedY, columns, rows)
+} else {
+    ""
+}
+
 internal fun computeSectorBounds(
     sector: String,
     columns: Int,
@@ -240,15 +249,21 @@ internal fun computeSectorBounds(
     return (startX to endX) to (startY to endY)
 }
 
+internal const val DEFAULT_GRID_SCALE_METERS = 1000.0
+
+internal fun shouldRenderGridSectorLabels(geometryPackage: MapGeometryPackage): Boolean =
+    geometryPackage.provenance.isFormallyApproved
+
 internal fun computeTacticalDistanceAndBearing(
     fromX: Double,
     fromY: Double,
     toX: Double,
     toY: Double,
-    gridScaleMeters: Double = 1000.0,
+    gridScaleMeters: Double = DEFAULT_GRID_SCALE_METERS,
+    worldHeightMeters: Double = gridScaleMeters,
 ): Pair<Double, Int> {
     val dx = (toX - fromX) * gridScaleMeters
-    val dy = (toY - fromY) * gridScaleMeters
+    val dy = (toY - fromY) * worldHeightMeters
     val distanceMeters = kotlin.math.hypot(dx, dy)
     var angleDeg = Math.toDegrees(kotlin.math.atan2(dx, -dy)).toInt()
     if (angleDeg < 0) angleDeg += 360
@@ -304,14 +319,17 @@ internal fun mapScreenTapToNormalized(
     zoomScale: Float,
     panOffsetX: Float,
     panOffsetY: Float,
+    contentBounds: NormalizedContentBounds = NormalizedContentBounds.FULL,
 ): Pair<Double, Double>? {
-    if (canvasWidth <= 0f || canvasHeight <= 0f || zoomScale <= 0f) return null
-    val halfW = canvasWidth / 2f
-    val halfH = canvasHeight / 2f
-    val normX = (((tapX - panOffsetX - halfW) / zoomScale) + halfW) / canvasWidth.toDouble()
-    val normY = (((tapY - panOffsetY - halfH) / zoomScale) + halfH) / canvasHeight.toDouble()
-    val valid = GeometryValidator.validatePoiCoordinates(normX, normY).isValid
-    return if (valid) normX to normY else null
+    val point = MapViewportTransform(
+        canvasWidth = canvasWidth,
+        canvasHeight = canvasHeight,
+        zoomScale = zoomScale,
+        panOffsetX = panOffsetX,
+        panOffsetY = panOffsetY,
+        contentBounds = contentBounds,
+    ).canvasToNormalized(tapX, tapY) ?: return null
+    return point.x to point.y
 }
 
 internal fun mapNormalizedToScreen(
@@ -322,10 +340,15 @@ internal fun mapNormalizedToScreen(
     zoomScale: Float,
     panOffsetX: Float,
     panOffsetY: Float,
-): Pair<Float, Float> {
-    val halfW = canvasWidth / 2f
-    val halfH = canvasHeight / 2f
-    val screenX = halfW + (normalizedX.toFloat() * canvasWidth - halfW) * zoomScale + panOffsetX
-    val screenY = halfH + (normalizedY.toFloat() * canvasHeight - halfH) * zoomScale + panOffsetY
-    return screenX to screenY
+    contentBounds: NormalizedContentBounds = NormalizedContentBounds.FULL,
+): Pair<Float, Float>? {
+    val point = MapViewportTransform(
+        canvasWidth = canvasWidth,
+        canvasHeight = canvasHeight,
+        zoomScale = zoomScale,
+        panOffsetX = panOffsetX,
+        panOffsetY = panOffsetY,
+        contentBounds = contentBounds,
+    ).normalizedToCanvas(normalizedX, normalizedY) ?: return null
+    return point.x to point.y
 }

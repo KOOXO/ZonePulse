@@ -39,6 +39,62 @@ class MapGeometryJsonParserTest {
             assertTrue(pkg.vectorLayers.isEmpty())
             assertTrue(pkg.layers.isNotEmpty())
         }
+
+        val activePackages = packages.filter { it.isActiveInRotation }
+        assertEquals(
+            setOf("hajin-dmz", "hajin-br", "x01-dmz", "verdansk-br"),
+            activePackages.map(MapGeometryPackage::mapId).toSet(),
+        )
+        val retiredPackages = packages.filterNot { it.isActiveInRotation }
+        assertEquals(
+            setOf("zodiac-res", "rebirth-res"),
+            retiredPackages.map(MapGeometryPackage::mapId).toSet(),
+        )
+        val hajinDmz = activePackages.first { it.mapId == "hajin-dmz" }
+        assertEquals(listOf("surface", "underground"), hajinDmz.layers.sortedBy { it.order }.map { it.id })
+        assertEquals(NormalizedContentBounds.FULL, hajinDmz.calibration.contentBounds)
+    }
+
+    @Test
+    fun parserSupportsCustomContentBoundsAndWorldDimensions() {
+        val customJson = """
+            {
+              "schemaVersion": 1,
+              "maps": [
+                {
+                  "mapId": "hajin-br",
+                  "modeId": "BATTLE_ROYALE",
+                  "rotationStatus": "ACTIVE",
+                  "provenance": {
+                    "originType": "GRID_ONLY_PLACEHOLDER",
+                    "licenseType": "NONE_GRID_ONLY",
+                    "licenseReference": "",
+                    "createdBy": "Test",
+                    "reviewedBy": "",
+                    "approvedAtUtc": "",
+                    "releaseGateStatus": "BLOCKED_UNAPPROVED"
+                  },
+                  "calibration": {
+                    "gridColumns": 10,
+                    "gridRows": 10,
+                    "aspectRatio": 1.0,
+                    "contentBounds": { "left": 0.05, "top": 0.1, "right": 0.95, "bottom": 0.9 },
+                    "worldWidthMeters": 2400.0,
+                    "worldHeightMeters": 2400.0,
+                    "originNote": "Calibrated bounds"
+                  },
+                  "layers": [{ "id": "surface", "label": "Surface", "order": 0 }],
+                  "vectorLayers": []
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val pkg = parser.parseCatalog(customJson, failOnUnapprovedVectorLayers = true).single()
+        assertEquals(NormalizedContentBounds(0.05, 0.1, 0.95, 0.9), pkg.calibration.contentBounds)
+        assertEquals(2400.0, pkg.calibration.worldWidthMeters!!, 1e-6)
+        assertEquals(2400.0, pkg.calibration.worldHeightMeters!!, 1e-6)
+        assertEquals(MapLayerKey("hajin-br", "BATTLE_ROYALE", "surface"), pkg.layerKey())
     }
 
     @Test

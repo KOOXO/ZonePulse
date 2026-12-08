@@ -2,6 +2,65 @@ package com.zonepulse.app.data.map
 
 import com.zonepulse.app.data.knowledge.GeometryValidator
 import com.zonepulse.app.data.knowledge.NormalizedPoint
+import java.util.Locale
+
+enum class MapRotationStatus {
+    ACTIVE,
+    RETIRED,
+    ;
+
+    companion object {
+        fun fromStorage(raw: String?): MapRotationStatus? =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) }
+    }
+}
+
+data class MapLayerKey(
+    val mapId: String,
+    val modeId: String,
+    val layerId: String = "surface",
+) {
+    init {
+        require(mapId.isNotBlank()) { "MapLayerKey.mapId must not be blank" }
+        require(modeId.isNotBlank()) { "MapLayerKey.modeId must not be blank" }
+        require(layerId.isNotBlank()) { "MapLayerKey.layerId must not be blank" }
+    }
+
+    fun normalized(): MapLayerKey = copy(
+        mapId = mapId.trim(),
+        modeId = modeId.trim().uppercase(Locale.ROOT),
+        layerId = layerId.trim(),
+    )
+}
+
+data class NormalizedContentBounds(
+    val left: Double = 0.0,
+    val top: Double = 0.0,
+    val right: Double = 1.0,
+    val bottom: Double = 1.0,
+) {
+    val width: Double
+        get() = right - left
+
+    val height: Double
+        get() = bottom - top
+
+    init {
+        require(left.isFinite() && top.isFinite() && right.isFinite() && bottom.isFinite()) {
+            "contentBounds coordinates must be finite"
+        }
+        require(left in 0.0..1.0 && top in 0.0..1.0 && right in 0.0..1.0 && bottom in 0.0..1.0) {
+            "contentBounds coordinates must be within [0.0, 1.0]"
+        }
+        require(right > left && bottom > top) {
+            "contentBounds must satisfy right > left and bottom > top"
+        }
+    }
+
+    companion object {
+        val FULL = NormalizedContentBounds(0.0, 0.0, 1.0, 1.0)
+    }
+}
 
 enum class MapGeometryOriginType {
     GRID_ONLY_PLACEHOLDER,
@@ -60,7 +119,19 @@ data class MapCalibrationMetadata(
     val gridRows: Int,
     val aspectRatio: Double,
     val originNote: String,
-)
+    val contentBounds: NormalizedContentBounds = NormalizedContentBounds.FULL,
+    val worldWidthMeters: Double? = null,
+    val worldHeightMeters: Double? = null,
+) {
+    init {
+        require(worldWidthMeters == null || (worldWidthMeters.isFinite() && worldWidthMeters > 0.0)) {
+            "worldWidthMeters must be finite and > 0"
+        }
+        require(worldHeightMeters == null || (worldHeightMeters.isFinite() && worldHeightMeters > 0.0)) {
+            "worldHeightMeters must be finite and > 0"
+        }
+    }
+}
 
 sealed interface MapVectorFeature {
     val id: String
@@ -99,9 +170,16 @@ data class MapGeometryPackage(
     val calibration: MapCalibrationMetadata,
     val layers: List<MapLayerDefinition>,
     val vectorLayers: List<MapVectorLayer>,
+    val rotationStatus: MapRotationStatus = MapRotationStatus.ACTIVE,
 ) {
+    val isActiveInRotation: Boolean
+        get() = rotationStatus == MapRotationStatus.ACTIVE
+
     val isGridOnlyFallback: Boolean
         get() = !provenance.isFormallyApproved || vectorLayers.isEmpty()
+
+    fun layerKey(layerId: String = "surface"): MapLayerKey =
+        MapLayerKey(mapId = mapId, modeId = modeId, layerId = layerId)
 
     /**
      * Rendering entry-point gate (fail-closed):

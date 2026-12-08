@@ -43,6 +43,14 @@ class MapGeometryJsonParser @Inject constructor() {
         require(mapId.isNotEmpty() && modeId.isNotEmpty()) {
             "MapGeometryPackage mapId and modeId must not be blank"
         }
+        val rotationStatus = if (obj.has("rotationStatus") && !obj.isNull("rotationStatus")) {
+            val rawStatus = obj.getString("rotationStatus")
+            requireNotNull(MapRotationStatus.fromStorage(rawStatus)) {
+                "Unsupported map geometry rotationStatus: $rawStatus"
+            }
+        } else {
+            MapRotationStatus.ACTIVE
+        }
 
         val provenanceObj = obj.getJSONObject("provenance")
         val originRaw = provenanceObj.getString("originType")
@@ -73,11 +81,35 @@ class MapGeometryJsonParser @Inject constructor() {
         require(aspectRatio.isFinite() && aspectRatio > 0.0) {
             "Calibration aspectRatio must be finite and > 0 on $mapId"
         }
+        val contentBounds = if (calObj.has("contentBounds") && !calObj.isNull("contentBounds")) {
+            val boundsObj = calObj.getJSONObject("contentBounds")
+            NormalizedContentBounds(
+                left = boundsObj.optDouble("left", 0.0),
+                top = boundsObj.optDouble("top", 0.0),
+                right = boundsObj.optDouble("right", 1.0),
+                bottom = boundsObj.optDouble("bottom", 1.0),
+            )
+        } else {
+            NormalizedContentBounds.FULL
+        }
+        val worldWidthMeters = if (calObj.has("worldWidthMeters") && !calObj.isNull("worldWidthMeters")) {
+            calObj.getDouble("worldWidthMeters")
+        } else {
+            null
+        }
+        val worldHeightMeters = if (calObj.has("worldHeightMeters") && !calObj.isNull("worldHeightMeters")) {
+            calObj.getDouble("worldHeightMeters")
+        } else {
+            null
+        }
         val calibration = MapCalibrationMetadata(
             gridColumns = gridColumns,
             gridRows = gridRows,
             aspectRatio = aspectRatio,
             originNote = calObj.optString("originNote", "").trim(),
+            contentBounds = contentBounds,
+            worldWidthMeters = worldWidthMeters,
+            worldHeightMeters = worldHeightMeters,
         )
 
         val layersArray = obj.optJSONArray("layers")
@@ -130,6 +162,7 @@ class MapGeometryJsonParser @Inject constructor() {
             calibration = calibration,
             layers = layers,
             vectorLayers = effectiveVectors,
+            rotationStatus = rotationStatus,
         )
     }
 

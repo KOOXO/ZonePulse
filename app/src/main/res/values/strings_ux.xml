@@ -190,7 +190,7 @@
     <string name="map_hajin_filter_bunkers">Bunkers &amp; Codes</string>
     <string name="map_hajin_filter_pois">POIs</string>
     <string name="map_hajin_filter_user_pins">My Pins</string>
-    <string name="map_hajin_grid_toggle">Grid A1–H8</string>
+    <string name="map_hajin_grid_toggle">Reference Grid</string>
     <string name="map_hajin_bunker_name">Bunker %1$d</string>
     <string name="map_hajin_point_name">Point %1$d</string>
     <string name="map_hajin_bunker_tactic">Check the perimeter before entering; use verified access codes only.</string>

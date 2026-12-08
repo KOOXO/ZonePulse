@@ -31,6 +31,7 @@ import com.zonepulse.app.scanner.ScannerReadQuality
 import com.zonepulse.app.scanner.ScannerTrustStatus
 import com.zonepulse.app.ui.scanner.buildHistoricalScanSnapshot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -140,7 +141,7 @@ class MapAndScannerHudLogicTest {
             zoomScale = 2.5f,
             panOffsetX = -120f,
             panOffsetY = 90f,
-        )
+        )!!
         val roundTrip = mapScreenTapToNormalized(
             tapX = sx,
             tapY = sy,
@@ -236,6 +237,28 @@ class MapAndScannerHudLogicTest {
         val gated = pkg.toRenderableOrGridFallback()
         assertTrue(gated.isGridOnlyFallback)
         assertTrue(gated.vectorLayers.isEmpty())
+        assertFalse(shouldRenderGridSectorLabels(gated))
+        assertEquals(
+            "",
+            computePinSector(0.35, 0.45, 10, 10, shouldRenderGridSectorLabels(gated)),
+        )
+
+        val approvedPkg = pkg.copy(
+            provenance = MapGeometryProvenance(
+                originType = MapGeometryOriginType.ORIGINAL_CLEAN_ROOM,
+                licenseType = "CC0-1.0",
+                licenseReference = "CLEANROOM-001",
+                createdBy = "ZonePulse",
+                reviewedBy = "Reviewer",
+                approvedAtUtc = "2026-12-08T12:00:00Z",
+                releaseGateStatus = MapGeometryReleaseGateStatus.APPROVED_FOR_RELEASE,
+            ),
+        )
+        assertTrue(shouldRenderGridSectorLabels(approvedPkg))
+        assertEquals(
+            "D5",
+            computePinSector(0.35, 0.45, 10, 10, shouldRenderGridSectorLabels(approvedPkg)),
+        )
     }
 
     private fun samplePoi(id: String, category: PoiCategory, origin: KnowledgeDataOrigin) = PoiRecord(

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -47,6 +46,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,22 +57,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.graphicsLayer
 import com.zonepulse.app.R
 import com.zonepulse.app.data.knowledge.GeometryShapeType
 import com.zonepulse.app.data.knowledge.GeometryValidator
@@ -81,6 +79,7 @@ import com.zonepulse.app.data.knowledge.MapZoneRecord
 import com.zonepulse.app.data.knowledge.PoiCategory
 import com.zonepulse.app.data.knowledge.PoiRecord
 import com.zonepulse.app.data.map.MapGeometryPackage
+import com.zonepulse.app.data.map.MapLayerKey
 import com.zonepulse.app.data.map.MapVectorFeature
 import com.zonepulse.app.ui.components.DataOriginBadge
 import com.zonepulse.app.ui.theme.BrandColors
@@ -94,18 +93,14 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun InteractiveMapCanvas(
     geometryPackage: MapGeometryPackage,
+    layerKey: MapLayerKey = geometryPackage.layerKey(),
     positionedPois: List<PoiRecord>,
     zones: List<MapZoneRecord>,
-    hajinPins: List<HajinMapPin> = emptyList(),
-    mapImagePainter: Painter? = null,
-    mapImageDescription: String? = null,
     showSectorGrid: Boolean = true,
     selectedPoiId: String?,
-    selectedHajinPinId: String? = null,
     isPinPlacementMode: Boolean,
     onTogglePinPlacementMode: () -> Unit,
     onSelectPoi: (PoiRecord) -> Unit,
-    onSelectHajinPin: (HajinMapPin) -> Unit = {},
     onCreatePinAtCoordinates: (normalizedX: Double, normalizedY: Double, sector: String) -> Unit,
     modifier: Modifier = Modifier,
     highlightedSector: String? = null,
@@ -122,31 +117,57 @@ internal fun InteractiveMapCanvas(
     val renderable = remember(geometryPackage) {
         geometryPackage.toRenderableOrGridFallback()
     }
-    val usesHajinImage = mapImagePainter != null
-    val columns = if (usesHajinImage) 8 else renderable.calibration.gridColumns.coerceIn(1, 26)
-    val rows = if (usesHajinImage) 8 else renderable.calibration.gridRows.coerceAtLeast(1)
-    val aspectRatio = if (usesHajinImage) 1f else renderable.calibration.aspectRatio.toFloat().coerceIn(0.65f, 1.6f)
+    val columns = renderable.calibration.gridColumns.coerceIn(1, 26)
+    val rows = renderable.calibration.gridRows.coerceAtLeast(1)
+    val aspectRatio = renderable.calibration.aspectRatio.toFloat().coerceIn(0.65f, 1.6f)
+    val showSectorLabels = shouldRenderGridSectorLabels(renderable)
 
-    var zoomScale by remember(renderable.mapId, renderable.modeId) { mutableFloatStateOf(1f) }
-    var panOffset by remember(renderable.mapId, renderable.modeId) { mutableStateOf(Offset.Zero) }
+    var zoomScale by remember(layerKey) { mutableFloatStateOf(MapViewportTransform.MIN_ZOOM) }
+    var panOffset by remember(layerKey) { mutableStateOf(Offset.Zero) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 
-    var isMeasureMode by remember { mutableStateOf(false) }
-    var measurePointA by remember { mutableStateOf<Pair<Double, Double>?>(null) }
-    var measurePointB by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var isMeasureMode by remember(layerKey) { mutableStateOf(false) }
+    var measurePointA by remember(layerKey) { mutableStateOf<Pair<Double, Double>?>(null) }
+    var measurePointB by remember(layerKey) { mutableStateOf<Pair<Double, Double>?>(null) }
 
     val selectedPoi = remember(positionedPois, selectedPoiId) {
         positionedPois.firstOrNull { it.id == selectedPoiId }
     }
 
-    fun clampPan(rawPan: Offset, scale: Float, size: IntSize): Offset {
-        if (size.width <= 0 || size.height <= 0 || scale <= 1f) return Offset.Zero
-        val maxX = (size.width * (scale - 1f)) / 2f
-        val maxY = (size.height * (scale - 1f)) / 2f
-        return Offset(
-            x = rawPan.x.coerceIn(-maxX, maxX),
-            y = rawPan.y.coerceIn(-maxY, maxY),
+    val viewportTransform = remember(
+        canvasSize,
+        zoomScale,
+        panOffset,
+        renderable.calibration.contentBounds,
+    ) {
+        MapViewportTransform(
+            canvasWidth = canvasSize.width.toFloat(),
+            canvasHeight = canvasSize.height.toFloat(),
+            zoomScale = zoomScale,
+            panOffsetX = panOffset.x,
+            panOffsetY = panOffset.y,
+            contentBounds = renderable.calibration.contentBounds,
         )
+    }
+    val currentViewportTransform by rememberUpdatedState(viewportTransform)
+    val currentIsPinPlacementMode by rememberUpdatedState(isPinPlacementMode)
+    val currentIsMeasureMode by rememberUpdatedState(isMeasureMode)
+    val currentShowSectorLabels by rememberUpdatedState(showSectorLabels)
+    val currentColumns by rememberUpdatedState(columns)
+    val currentRows by rememberUpdatedState(rows)
+    val currentOnCreatePinAtCoordinates by rememberUpdatedState(onCreatePinAtCoordinates)
+    val currentZoomScale by rememberUpdatedState(zoomScale)
+    val currentPanOffset by rememberUpdatedState(panOffset)
+    val currentCanvasSize by rememberUpdatedState(canvasSize)
+
+    fun clampPan(rawPan: Offset, scale: Float, size: IntSize): Offset {
+        val clamped = MapViewportTransform(
+            canvasWidth = size.width.toFloat(),
+            canvasHeight = size.height.toFloat(),
+            zoomScale = scale,
+            contentBounds = renderable.calibration.contentBounds,
+        ).clampPan(rawPan.x, rawPan.y)
+        return Offset(clamped.x, clamped.y)
     }
 
     Column(
@@ -173,10 +194,10 @@ internal fun InteractiveMapCanvas(
         ) {
             Text(
                 text = stringResource(
-                    when {
-                        usesHajinImage -> R.string.map_hajin_map_provenance
-                        renderable.isGridOnlyFallback -> R.string.map_grid_provenance_badge
-                        else -> R.string.map_grid_provenance_approved
+                    if (renderable.isGridOnlyFallback) {
+                        R.string.map_grid_provenance_badge
+                    } else {
+                        R.string.map_grid_provenance_approved
                     },
                 ),
                 style = TacticalType.kicker.copy(fontSize = 9.5.sp),
@@ -199,6 +220,7 @@ internal fun InteractiveMapCanvas(
         ) {
             // Distance Measure Toggle Chip
             Surface(
+                modifier = Modifier.testTag("map_measure_toggle"),
                 onClick = {
                     isMeasureMode = !isMeasureMode
                     if (!isMeasureMode) {
@@ -317,109 +339,87 @@ internal fun InteractiveMapCanvas(
                     .fillMaxSize()
                     .clip(TacticalShapes.viewfinder)
                     .clipToBounds()
+                    .testTag("map_canvas_viewport")
                     .onSizeChanged { size ->
                         canvasSize = size
                         panOffset = clampPan(panOffset, zoomScale, size)
                     }
-                    .pointerInput(isPinPlacementMode, isMeasureMode, columns, rows) {
+                    .pointerInput(layerKey) {
                         detectTapGestures(
                             onTap = { tap ->
-                                val coords = mapScreenTapToNormalized(
-                                    tapX = tap.x,
-                                    tapY = tap.y,
-                                    canvasWidth = canvasSize.width.toFloat(),
-                                    canvasHeight = canvasSize.height.toFloat(),
-                                    zoomScale = zoomScale,
-                                    panOffsetX = panOffset.x,
-                                    panOffsetY = panOffset.y,
-                                ) ?: return@detectTapGestures
+                                val point = currentViewportTransform.canvasToNormalized(tap.x, tap.y)
+                                    ?: return@detectTapGestures
+                                val coords = point.x to point.y
 
-                                if (isMeasureMode) {
+                                if (currentIsMeasureMode) {
                                     if (measurePointA == null || measurePointB != null) {
                                         measurePointA = coords
                                         measurePointB = null
                                     } else {
                                         measurePointB = coords
                                     }
-                                } else if (isPinPlacementMode) {
-                                    val sector = computeSectorFromNormalized(
-                                        normalizedX = coords.first,
-                                        normalizedY = coords.second,
-                                        columns = columns,
-                                        rows = rows,
+                                } else if (currentIsPinPlacementMode) {
+                                    val sector = computePinSector(
+                                        normalizedX = point.x,
+                                        normalizedY = point.y,
+                                        columns = currentColumns,
+                                        rows = currentRows,
+                                        showSectorLabels = currentShowSectorLabels,
                                     )
-                                    onCreatePinAtCoordinates(coords.first, coords.second, sector)
+                                    currentOnCreatePinAtCoordinates(point.x, point.y, sector)
                                 }
                             },
                             onLongPress = { tap ->
-                                val coords = mapScreenTapToNormalized(
-                                    tapX = tap.x,
-                                    tapY = tap.y,
-                                    canvasWidth = canvasSize.width.toFloat(),
-                                    canvasHeight = canvasSize.height.toFloat(),
-                                    zoomScale = zoomScale,
-                                    panOffsetX = panOffset.x,
-                                    panOffsetY = panOffset.y,
+                                val point = currentViewportTransform.canvasToNormalized(tap.x, tap.y)
+                                    ?: return@detectTapGestures
+                                val sector = computePinSector(
+                                    normalizedX = point.x,
+                                    normalizedY = point.y,
+                                    columns = currentColumns,
+                                    rows = currentRows,
+                                    showSectorLabels = currentShowSectorLabels,
                                 )
-                                if (coords != null) {
-                                    val sector = computeSectorFromNormalized(
-                                        normalizedX = coords.first,
-                                        normalizedY = coords.second,
-                                        columns = columns,
-                                        rows = rows,
-                                    )
-                                    onCreatePinAtCoordinates(coords.first, coords.second, sector)
-                                }
+                                currentOnCreatePinAtCoordinates(point.x, point.y, sector)
                             },
                         )
                     },
             ) {
-                if (mapImagePainter != null) {
-                    Image(
-                        painter = mapImagePainter,
-                        contentDescription = mapImageDescription,
-                        contentScale = ContentScale.FillBounds,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = zoomScale
-                                scaleY = zoomScale
-                                translationX = panOffset.x
-                                translationY = panOffset.y
-                            },
-                    )
-                }
-
                 // Main Interactive Canvas
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
-                        .pointerInput(renderable.mapId, renderable.modeId) {
+                        .pointerInput(layerKey) {
                             detectTransformGestures { _, pan, zoom, _ ->
-                                val nextScale = (zoomScale * zoom).coerceIn(1f, 4f)
-                                val nextPan = clampPan(panOffset + pan, nextScale, canvasSize)
+                                val nextScale = (currentZoomScale * zoom).coerceIn(
+                                    MapViewportTransform.MIN_ZOOM,
+                                    MapViewportTransform.MAX_ZOOM,
+                                )
+                                val nextPan = clampPan(currentPanOffset + pan, nextScale, currentCanvasSize)
                                 zoomScale = nextScale
                                 panOffset = nextPan
                             }
                         },
                 ) {
-                    val w = size.width
-                    val h = size.height
-                    fun toScreen(nx: Double, ny: Double): Offset {
-                        val (sx, sy) = mapNormalizedToScreen(
-                            normalizedX = nx,
-                            normalizedY = ny,
-                            canvasWidth = w,
-                            canvasHeight = h,
+                    val activeTransform = if (viewportTransform.isValid) {
+                        viewportTransform
+                    } else {
+                        MapViewportTransform(
+                            canvasWidth = size.width,
+                            canvasHeight = size.height,
                             zoomScale = zoomScale,
                             panOffsetX = panOffset.x,
                             panOffsetY = panOffset.y,
+                            contentBounds = renderable.calibration.contentBounds,
                         )
-                        return Offset(sx, sy)
+                    }
+                    val contentWidthPx = size.width * renderable.calibration.contentBounds.width.toFloat()
+                    fun toScreen(nx: Double, ny: Double): Offset {
+                        val pt = activeTransform.normalizedToCanvas(nx, ny) ?: return Offset.Zero
+                        return Offset(pt.x, pt.y)
                     }
 
                     if (showSectorGrid) {
-                        val minorLine = Color.White.copy(alpha = if (usesHajinImage) 0.12f else 0.14f)
+                        val minorLine = Color.White.copy(alpha = 0.14f)
                         val majorLine = BrandColors.primary.copy(alpha = 0.28f)
                         for (c in 0..columns) {
                             val nx = c.toDouble() / columns.toDouble()
@@ -472,7 +472,7 @@ internal fun InteractiveMapCanvas(
                     }
 
                     // 3. Approved vector layers
-                    if (!usesHajinImage && !renderable.isGridOnlyFallback) {
+                    if (!renderable.isGridOnlyFallback) {
                         renderable.vectorLayers.forEach { vLayer ->
                             vLayer.features.forEach { feature ->
                                 when (feature) {
@@ -509,7 +509,7 @@ internal fun InteractiveMapCanvas(
                                             ).isValid
                                         ) {
                                             val c = toScreen(feature.centerX, feature.centerY)
-                                            val rPx = (feature.radius.toFloat() * w) * zoomScale
+                                            val rPx = (feature.radius.toFloat() * contentWidthPx) * zoomScale
                                             drawCircle(color = BrandColors.primary.copy(alpha = 0.12f), radius = rPx, center = c)
                                             drawCircle(color = BrandColors.primary.copy(alpha = 0.6f), radius = rPx, center = c, style = Stroke(1.5.dp.toPx()))
                                         }
@@ -520,7 +520,7 @@ internal fun InteractiveMapCanvas(
                     }
 
                     // 4. Knowledge Engine MapZones
-                    if (!usesHajinImage) zones.forEach { zone ->
+                    zones.forEach { zone ->
                         val zoneColor = TrustSemanticColors.forDataOrigin(zone.dataOrigin).contentColor
                         when (zone.shapeType) {
                             GeometryShapeType.POLYGON -> {
@@ -555,7 +555,7 @@ internal fun InteractiveMapCanvas(
                                     GeometryValidator.validateCircle(cx, cy, r, renderable.calibration.aspectRatio).isValid
                                 ) {
                                     val center = toScreen(cx, cy)
-                                    val rPx = (r.toFloat() * w) * zoomScale
+                                    val rPx = (r.toFloat() * contentWidthPx) * zoomScale
                                     drawCircle(color = zoneColor.copy(alpha = 0.16f), radius = rPx, center = center)
                                     drawCircle(color = zoneColor.copy(alpha = 0.85f), radius = rPx, center = center, style = Stroke(1.8.dp.toPx()))
                                 }
@@ -582,58 +582,55 @@ internal fun InteractiveMapCanvas(
                     }
                 }
 
-                // Sector Header Labels (A..H top, 1..8 left)
-                if (showSectorGrid && canvasSize.width > 0 && canvasSize.height > 0) {
+                // Sector Header Labels (rendered only for verified/approved grid calibration)
+                if (showSectorGrid && showSectorLabels && viewportTransform.isValid) {
                     val density = LocalDensity.current
-                    val w = canvasSize.width.toFloat()
-                    val h = canvasSize.height.toFloat()
-
                     for (c in 0 until columns) {
                         val nx = (c + 0.5) / columns.toDouble()
-                        val (sx, _) = mapNormalizedToScreen(nx, 0.0, w, h, zoomScale, panOffset.x, panOffset.y)
+                        val pt = viewportTransform.normalizedToCanvas(nx, 0.0) ?: continue
                         val label = ('A'.code + c).toChar().toString()
                         Text(
                             text = label,
                             style = TacticalType.telemetry.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
                             color = BrandColors.primary.copy(alpha = 0.72f),
-                            modifier = Modifier.offset {
-                                IntOffset(
-                                    x = (sx - with(density) { 4.dp.toPx() }).roundToInt(),
-                                    y = with(density) { 3.dp.toPx() }.roundToInt(),
-                                )
-                            },
+                            modifier = Modifier
+                                .testTag("map_sector_col_label_$label")
+                                .offset {
+                                    IntOffset(
+                                        x = (pt.x - with(density) { 4.dp.toPx() }).roundToInt(),
+                                        y = with(density) { 3.dp.toPx() }.roundToInt(),
+                                    )
+                                },
                         )
                     }
                     for (r in 0 until rows) {
                         val ny = (r + 0.5) / rows.toDouble()
-                        val (_, sy) = mapNormalizedToScreen(0.0, ny, w, h, zoomScale, panOffset.x, panOffset.y)
+                        val pt = viewportTransform.normalizedToCanvas(0.0, ny) ?: continue
+                        val label = (r + 1).toString()
                         Text(
-                            text = (r + 1).toString(),
+                            text = label,
                             style = TacticalType.telemetry.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
                             color = BrandColors.primary.copy(alpha = 0.72f),
-                            modifier = Modifier.offset {
-                                IntOffset(
-                                    x = with(density) { 4.dp.toPx() }.roundToInt(),
-                                    y = (sy - with(density) { 6.dp.toPx() }).roundToInt(),
-                                )
-                            },
+                            modifier = Modifier
+                                .testTag("map_sector_row_label_$label")
+                                .offset {
+                                    IntOffset(
+                                        x = with(density) { 4.dp.toPx() }.roundToInt(),
+                                        y = (pt.y - with(density) { 6.dp.toPx() }).roundToInt(),
+                                    )
+                                },
                         )
                     }
+                }
 
-                    // Positioned POI markers
+                // Positioned POI markers (strictly decoupled from showSectorGrid, single flat loop)
+                if (viewportTransform.isValid) {
+                    val density = LocalDensity.current
                     val markerSizePx = with(density) { 30.dp.toPx() }
                     positionedPois.forEach { poi ->
                         val nx = poi.normalizedX ?: return@forEach
                         val ny = poi.normalizedY ?: return@forEach
-                        val (sx, sy) = mapNormalizedToScreen(
-                            normalizedX = nx,
-                            normalizedY = ny,
-                            canvasWidth = w,
-                            canvasHeight = h,
-                            zoomScale = zoomScale,
-                            panOffsetX = panOffset.x,
-                            panOffsetY = panOffset.y,
-                        )
+                        val pt = viewportTransform.normalizedToCanvas(nx, ny) ?: return@forEach
                         val isSelected = poi.id == selectedPoiId
                         val semanticStyle = TrustSemanticColors.forDataOrigin(poi.dataOrigin)
                         val markerIcon = when (poi.category) {
@@ -655,10 +652,11 @@ internal fun InteractiveMapCanvas(
                             ),
                             modifier = Modifier
                                 .size(30.dp)
+                                .testTag("map_poi_marker_${poi.id}")
                                 .offset {
                                     IntOffset(
-                                        x = (sx - markerSizePx / 2f).roundToInt(),
-                                        y = (sy - markerSizePx / 2f).roundToInt(),
+                                        x = (pt.x - markerSizePx / 2f).roundToInt(),
+                                        y = (pt.y - markerSizePx / 2f).roundToInt(),
                                     )
                                 },
                         ) {
@@ -670,61 +668,21 @@ internal fun InteractiveMapCanvas(
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
-
-                            hajinPins.forEach { pin ->
-                                val markerSizePx = with(density) { 28.dp.toPx() }
-                                val (sx, sy) = mapNormalizedToScreen(
-                                    normalizedX = pin.normalizedX,
-                                    normalizedY = pin.normalizedY,
-                                    canvasWidth = w,
-                                    canvasHeight = h,
-                                    zoomScale = zoomScale,
-                                    panOffsetX = panOffset.x,
-                                    panOffsetY = panOffset.y,
-                                )
-                                val selected = pin.id == selectedHajinPinId
-                                val markerColor = if (pin.kind == HajinPinKind.BUNKER) {
-                                    TrustSemanticColors.observationGold
-                                } else {
-                                    BrandColors.secondary
-                                }
-                                Surface(
-                                    onClick = { onSelectHajinPin(pin) },
-                                    shape = CircleShape,
-                                    color = if (selected) markerColor else ZonePulseColors.surface.copy(alpha = 0.94f),
-                                    border = BorderStroke(
-                                        width = if (selected) 2.dp else 1.dp,
-                                        color = if (selected) ZonePulseColors.text else markerColor,
-                                    ),
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .offset {
-                                            IntOffset(
-                                                x = (sx - markerSizePx / 2f).roundToInt(),
-                                                y = (sy - markerSizePx / 2f).roundToInt(),
-                                            )
-                                        },
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = if (pin.kind == HajinPinKind.POI) pin.name.substringAfterLast(' ').take(1) else "B",
-                                            style = TacticalType.telemetry.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                                            color = if (selected) ZonePulseColors.background else markerColor,
-                                        )
-                                    }
-                                }
-                            }
                         }
                     }
                 }
 
                 // Measurement HUD Overlay Badge (Top-Center)
                 if (measurePointA != null && measurePointB != null) {
+                    val widthMeters = renderable.calibration.worldWidthMeters ?: DEFAULT_GRID_SCALE_METERS
+                    val heightMeters = renderable.calibration.worldHeightMeters ?: widthMeters
                     val (distM, bearingDeg) = computeTacticalDistanceAndBearing(
                         fromX = measurePointA!!.first,
                         fromY = measurePointA!!.second,
                         toX = measurePointB!!.first,
                         toY = measurePointB!!.second,
+                        gridScaleMeters = widthMeters,
+                        worldHeightMeters = heightMeters,
                     )
                     Surface(
                         modifier = Modifier
@@ -738,7 +696,9 @@ internal fun InteractiveMapCanvas(
                             text = stringResource(R.string.map_grid_measure_hud, distM.toInt(), bearingDeg),
                             style = TacticalType.telemetry.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Bold),
                             color = BrandColors.secondary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .testTag("map_measure_hud"),
                         )
                     }
                 }
@@ -758,7 +718,10 @@ internal fun InteractiveMapCanvas(
                     ) {
                         IconButton(
                             onClick = {
-                                val next = (zoomScale - 0.5f).coerceIn(1f, 4f)
+                                val next = (zoomScale - 0.5f).coerceIn(
+                                    MapViewportTransform.MIN_ZOOM,
+                                    MapViewportTransform.MAX_ZOOM,
+                                )
                                 zoomScale = next
                                 panOffset = clampPan(panOffset, next, canvasSize)
                             },
@@ -775,15 +738,20 @@ internal fun InteractiveMapCanvas(
                             text = String.format(java.util.Locale.US, "%.1fx", zoomScale),
                             style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
                             color = BrandColors.primary,
-                            modifier = Modifier.padding(horizontal = 4.dp),
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .testTag("map_zoom_level"),
                         )
                         IconButton(
                             onClick = {
-                                val next = (zoomScale + 0.5f).coerceIn(1f, 4f)
+                                val next = (zoomScale + 0.5f).coerceIn(
+                                    MapViewportTransform.MIN_ZOOM,
+                                    MapViewportTransform.MAX_ZOOM,
+                                )
                                 zoomScale = next
                                 panOffset = clampPan(panOffset, next, canvasSize)
                             },
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(32.dp).testTag("map_zoom_in"),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,

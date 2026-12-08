@@ -1,6 +1,5 @@
 package com.zonepulse.app.ui.map
 
-import android.content.ClipData
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Layers
@@ -71,12 +69,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,12 +81,13 @@ import androidx.compose.ui.unit.sp
 import com.zonepulse.app.R
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
-import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.knowledge.KnowledgeDataOrigin
 import com.zonepulse.app.data.knowledge.ObservationDeleteResult
 import com.zonepulse.app.data.knowledge.PoiCategory
 import com.zonepulse.app.data.knowledge.PoiRecord
+import com.zonepulse.app.data.map.MapLayerKey
+import com.zonepulse.app.scanner.toStorageModeId
 import com.zonepulse.app.ui.components.DataOriginBadge
 import com.zonepulse.app.ui.components.EmptyIntelState
 import com.zonepulse.app.ui.components.SourceStampRow
@@ -99,6 +95,7 @@ import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.components.TacticalCardHeader
 import com.zonepulse.app.ui.components.TrustStatusBadge
+import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.intel.CreateUserBunkerNoteSheet
 import com.zonepulse.app.ui.intel.CreateUserPinSheet
 import com.zonepulse.app.ui.intel.IntelPoiEntry
@@ -124,7 +121,7 @@ private data class PendingMapPinDraft(
     val layerId: String,
 )
 
-private enum class HajinPinFilter {
+private enum class MapQuickPinFilter {
     ALL,
     BUNKERS,
     POIS,
@@ -160,9 +157,8 @@ fun MapScreen(
     var originFilter by rememberSaveable { mutableStateOf(MapFilterOrigin.ALL) }
     var isPinPlacementMode by rememberSaveable { mutableStateOf(false) }
     var selectedPoiId by rememberSaveable { mutableStateOf<String?>(null) }
-    var selectedHajinPinId by rememberSaveable { mutableStateOf<String?>(null) }
-    var hajinPinFilter by rememberSaveable { mutableStateOf(HajinPinFilter.ALL) }
-    var showHajinGrid by rememberSaveable { mutableStateOf(true) }
+    var quickPinFilter by rememberSaveable { mutableStateOf(MapQuickPinFilter.ALL) }
+    var showReferenceGrid by rememberSaveable { mutableStateOf(true) }
     var noteTargetPoiId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingPinDraft by remember { mutableStateOf<PendingMapPinDraft?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -224,10 +220,16 @@ fun MapScreen(
         }
     }
 
+    val activeLayerKey = remember(activeMapItem.id, activeMapItem.mode, activeLayerId) {
+        MapLayerKey(
+            mapId = activeMapItem.id,
+            modeId = activeMapItem.mode.toStorageModeId(),
+            layerId = activeLayerId,
+        )
+    }
+
     val interactiveData = rememberMapInteractiveData(
-        mapId = activeMapItem.id,
-        mode = activeMapItem.mode,
-        activeLayerId = activeLayerId,
+        layerKey = activeLayerKey,
         activePatchId = state.gameContext.catalogPatchId,
         geometryPackage = geometryPackage,
         entryPoint = entryPoint,
@@ -281,7 +283,7 @@ fun MapScreen(
         }
     }
 
-    val displayedPositionedPois = remember(searchFilteredPositionedPois, hajinPinFilter) {
+    val displayedPositionedPois = remember(searchFilteredPositionedPois, quickPinFilter) {
         searchFilteredPositionedPois.filter { poi ->
             val isBunker = poi.category in setOf(
                 PoiCategory.BUNKER,
@@ -289,57 +291,11 @@ fun MapScreen(
                 PoiCategory.KEYCARD_DOOR,
                 PoiCategory.SECRET_ROOM,
             )
-            when (hajinPinFilter) {
-                HajinPinFilter.ALL -> true
-                HajinPinFilter.BUNKERS -> isBunker
-                HajinPinFilter.POIS -> !isBunker && poi.dataOrigin != KnowledgeDataOrigin.USER_OBSERVATION
-                HajinPinFilter.USER_PINS -> poi.dataOrigin == KnowledgeDataOrigin.USER_OBSERVATION
-            }
-        }
-    }
-
-    val hajinPins = buildList {
-        listOf(
-            0.208 to 0.356,
-            0.607 to 0.450,
-            0.848 to 0.418,
-            0.150 to 0.593,
-            0.620 to 0.556,
-            0.760 to 0.622,
-            0.542 to 0.707,
-            0.194 to 0.738,
-            0.392 to 0.827,
-        ).forEachIndexed { index, (x, y) ->
-            if (hajinPinFilter == HajinPinFilter.ALL || hajinPinFilter == HajinPinFilter.BUNKERS) {
-                add(
-                    HajinMapPin(
-                        id = "hajin-bunker-${index + 1}",
-                        name = stringResource(R.string.map_hajin_bunker_name, index + 1),
-                        normalizedX = x,
-                        normalizedY = y,
-                        kind = HajinPinKind.BUNKER,
-                        tacticHint = stringResource(R.string.map_hajin_bunker_tactic),
-                    ),
-                )
-            }
-        }
-        listOf(
-            0.698 to 0.683,
-            0.894 to 0.739,
-            0.657 to 0.773,
-            0.704 to 0.828,
-        ).forEachIndexed { index, (x, y) ->
-            if (hajinPinFilter == HajinPinFilter.ALL || hajinPinFilter == HajinPinFilter.POIS) {
-                add(
-                    HajinMapPin(
-                        id = "hajin-point-${index + 1}",
-                        name = stringResource(R.string.map_hajin_point_name, index + 1),
-                        normalizedX = x,
-                        normalizedY = y,
-                        kind = HajinPinKind.POI,
-                        tacticHint = stringResource(R.string.map_hajin_point_tactic),
-                    ),
-                )
+            when (quickPinFilter) {
+                MapQuickPinFilter.ALL -> true
+                MapQuickPinFilter.BUNKERS -> isBunker
+                MapQuickPinFilter.POIS -> !isBunker && poi.dataOrigin != KnowledgeDataOrigin.USER_OBSERVATION
+                MapQuickPinFilter.USER_PINS -> poi.dataOrigin == KnowledgeDataOrigin.USER_OBSERVATION
             }
         }
     }
@@ -370,12 +326,10 @@ fun MapScreen(
         (interactiveData.positionedPois + interactiveData.unplacedPois).associateBy { it.id }
     }
     val selectedPoi = selectedPoiId?.let { allPoisById[it] }
-    val selectedHajinPin = hajinPins.firstOrNull { it.id == selectedHajinPinId }
     val noteTargetPoi = noteTargetPoiId?.let { allPoisById[it] }
 
     val anySheetOpen = showBriefingSheet ||
         selectedPoi != null ||
-        selectedHajinPin != null ||
         noteTargetPoi != null ||
         pendingPinDraft != null ||
         isPinPlacementMode
@@ -385,7 +339,6 @@ fun MapScreen(
             noteTargetPoi != null -> noteTargetPoiId = null
             pendingPinDraft != null -> pendingPinDraft = null
             selectedPoi != null -> selectedPoiId = null
-            selectedHajinPin != null -> selectedHajinPinId = null
             showBriefingSheet -> showBriefingSheet = false
             isPinPlacementMode -> isPinPlacementMode = false
         }
@@ -536,7 +489,7 @@ fun MapScreen(
                     titleColor = BrandColors.primary,
                 ) {
                     StatusPill(
-                        text = "${stringResource(R.string.map_hajin_map_title)} · ${activeMapItem.mode.label}",
+                        text = "${activeMapItem.name} · ${activeMapItem.mode.label}",
                         containerColor = BrandColors.primaryTint,
                         borderColor = BrandColors.primaryBorder,
                         contentColor = BrandColors.primary,
@@ -699,17 +652,14 @@ fun MapScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     listOf(
-                        HajinPinFilter.ALL to R.string.map_hajin_filter_all,
-                        HajinPinFilter.BUNKERS to R.string.map_hajin_filter_bunkers,
-                        HajinPinFilter.POIS to R.string.map_hajin_filter_pois,
-                        HajinPinFilter.USER_PINS to R.string.map_hajin_filter_user_pins,
+                        MapQuickPinFilter.ALL to R.string.map_hajin_filter_all,
+                        MapQuickPinFilter.BUNKERS to R.string.map_hajin_filter_bunkers,
+                        MapQuickPinFilter.POIS to R.string.map_hajin_filter_pois,
+                        MapQuickPinFilter.USER_PINS to R.string.map_hajin_filter_user_pins,
                     ).forEach { (filter, labelRes) ->
                         FilterChip(
-                            selected = hajinPinFilter == filter,
-                            onClick = {
-                                hajinPinFilter = filter
-                                selectedHajinPinId = null
-                            },
+                            selected = quickPinFilter == filter,
+                            onClick = { quickPinFilter = filter },
                             label = { Text(stringResource(labelRes), fontSize = 10.sp, maxLines = 1) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = BrandColors.primaryTint,
@@ -718,8 +668,8 @@ fun MapScreen(
                         )
                     }
                     FilterChip(
-                        selected = showHajinGrid,
-                        onClick = { showHajinGrid = !showHajinGrid },
+                        selected = showReferenceGrid,
+                        onClick = { showReferenceGrid = !showReferenceGrid },
                         label = { Text(stringResource(R.string.map_hajin_grid_toggle), fontSize = 10.sp, maxLines = 1) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = BrandColors.secondaryTint,
@@ -732,27 +682,24 @@ fun MapScreen(
 
                 InteractiveMapCanvas(
                     geometryPackage = interactiveData.geometryPackage,
+                    layerKey = activeLayerKey,
                     positionedPois = displayedPositionedPois,
                     zones = filteredZones,
-                    hajinPins = hajinPins,
-                    mapImagePainter = painterResource(R.drawable.hajin_map),
-                    mapImageDescription = stringResource(R.string.map_hajin_map_description),
-                    showSectorGrid = showHajinGrid,
+                    showSectorGrid = showReferenceGrid,
                     selectedPoiId = selectedPoiId,
-                    selectedHajinPinId = selectedHajinPinId,
                     isPinPlacementMode = isPinPlacementMode,
                     onTogglePinPlacementMode = { isPinPlacementMode = !isPinPlacementMode },
                     onSelectPoi = { poi -> selectedPoiId = poi.id },
-                    onSelectHajinPin = { pin ->
-                        selectedPoiId = null
-                        selectedHajinPinId = pin.id
-                    },
                     onCreatePinAtCoordinates = { nx, ny, sector ->
                         isPinPlacementMode = false
                         pendingPinDraft = PendingMapPinDraft(
                             normalizedX = nx,
                             normalizedY = ny,
-                            sector = sector,
+                            sector = if (shouldRenderGridSectorLabels(interactiveData.geometryPackage)) {
+                                sector
+                            } else {
+                                ""
+                            },
                             layerId = activeLayerId,
                         )
                     },
@@ -1170,20 +1117,6 @@ fun MapScreen(
         )
     }
 
-    selectedHajinPin?.let { pin ->
-        HajinPinDetailSheet(
-            pin = pin,
-            sector = computeSectorFromNormalized(
-                normalizedX = pin.normalizedX,
-                normalizedY = pin.normalizedY,
-                columns = 8,
-                rows = 8,
-            ),
-            onDismiss = { selectedHajinPinId = null },
-            onShowMessage = onShowMessage,
-        )
-    }
-
     pendingPinDraft?.let { draft ->
         CreateUserPinSheet(
             mapName = activeMapItem.name,
@@ -1265,120 +1198,6 @@ fun MapScreen(
             onSelectSector = { selectedSector = it },
             onDismiss = { showFilterSheet = false },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HajinPinDetailSheet(
-    pin: HajinMapPin,
-    sector: String,
-    onDismiss: () -> Unit,
-    onShowMessage: (String) -> Unit,
-) {
-    val clipboard = LocalClipboard.current
-    val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
-    val code = pin.accessCode?.takeIf(String::isNotBlank)
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = ZonePulseColors.surface,
-        contentColor = ZonePulseColors.text,
-        dragHandle = { BottomSheetDefaults.DragHandle(color = ZonePulseColors.borderStrong) },
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 18.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.map_hajin_detail_kicker),
-                style = TacticalType.kicker,
-                color = BrandColors.primary,
-            )
-            Text(
-                text = pin.name,
-                style = MaterialTheme.typography.titleLarge,
-                color = ZonePulseColors.text,
-                fontWeight = FontWeight.Bold,
-            )
-            StatusPill(
-                text = stringResource(R.string.map_hajin_sector, sector),
-                containerColor = ZonePulseColors.raised,
-                borderColor = ZonePulseColors.borderStrong,
-                contentColor = ZonePulseColors.text,
-            )
-
-            if (pin.kind == HajinPinKind.BUNKER) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = stringResource(R.string.map_hajin_bunker_code_label),
-                        style = TacticalType.kicker,
-                        color = BrandColors.secondary,
-                    )
-                    if (code != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = code,
-                                style = TacticalType.telemetry,
-                                color = TrustSemanticColors.verifiedGreen,
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    scope.launch {
-                                        clipboard.setClipEntry(
-                                            ClipEntry(ClipData.newPlainText("Bunker code", code)),
-                                        )
-                                        onShowMessage(resources.getString(R.string.map_hajin_code_copied))
-                                    }
-                                },
-                                shape = TacticalShapes.innerTile,
-                            ) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.map_hajin_copy_code))
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = stringResource(R.string.map_hajin_code_unavailable),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ZonePulseColors.muted,
-                        )
-                        OutlinedButton(
-                            onClick = {},
-                            enabled = false,
-                            shape = TacticalShapes.innerTile,
-                        ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.map_hajin_copy_code))
-                        }
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.map_hajin_tactic_label),
-                    style = TacticalType.kicker,
-                    color = BrandColors.secondary,
-                )
-                Text(
-                    text = pin.tacticHint,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ZonePulseColors.text,
-                )
-            }
-        }
     }
 }
 
