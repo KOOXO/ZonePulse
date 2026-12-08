@@ -8,6 +8,7 @@ import com.zonepulse.app.data.WeaponBuildAttachmentEntity
 import com.zonepulse.app.data.WeaponBuildEntity
 import com.zonepulse.app.data.WeaponEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,22 +33,41 @@ class CatalogPayloadParserTest {
     fun bundledSeedJsonParsesAndValidatesCleanlyWithDmzIsolation() {
         val payload = parser.parseAndValidateCatalog(readSeedBytes())
 
-        assertEquals(4, payload.catalogVersion)
+        assertEquals(6, payload.catalogVersion)
         assertEquals("season-1-reloaded", payload.patchId)
         assertEquals(5, payload.sources.size)
-        assertEquals(6, payload.maps.size)
+        assertEquals(4, payload.maps.size)
         assertEquals(9, payload.apexAttachments.size)
         assertEquals(14, payload.weapons.size)
-        assertEquals(32, payload.weaponAttachments.size)
-        assertEquals(13, payload.builds.size)
-        assertEquals(22, payload.rankings.size)
+        assertEquals(37, payload.weaponAttachments.size)
+        assertEquals(15, payload.builds.size)
+        assertEquals(12, payload.rankings.size)
         assertEquals(0, payload.measurements.size)
         assertEquals(13, payload.patchChanges.size)
 
         assertTrue(payload.builds.none { it.build.modeId == "DMZ" })
         assertTrue(payload.rankings.none { it.modeId == "DMZ" })
+        assertTrue(payload.maps.all { it.modeId in setOf("BATTLE_ROYALE", "DMZ") })
+        assertTrue(payload.builds.all { it.build.modeId in setOf("BATTLE_ROYALE", "DMZ") })
+        assertTrue(payload.rankings.all { it.modeId in setOf("BATTLE_ROYALE", "DMZ") })
         assertEquals(12, payload.rankings.count { it.modeId == "BATTLE_ROYALE" })
-        assertEquals(10, payload.rankings.count { it.modeId == "RESURGENCE" })
+        assertTrue(payload.builds.all { it.attachments.size == 5 })
+        assertTrue(payload.weaponAttachments.none { it.name.contains("Compensatorj VZ", ignoreCase = true) })
+
+        val axion = payload.builds.first { it.build.id == "axion-br-long-range-official" }
+        val attachmentsById = payload.weaponAttachments.associateBy(WeaponAttachmentEntity::id)
+        assertEquals(
+            listOf("OPTIC", "MUZZLE", "BARREL", "UNDERBARREL", "MAGAZINE"),
+            axion.attachments.map { it.slotId },
+        )
+        assertEquals(
+            listOf("Locus PX3 Canted", "FSS IS300", "SA DMN-L 30\"", "FSS Fireline Grip", "100 Round Drum"),
+            axion.attachments.map { attachmentsById.getValue(it.attachmentId).name },
+        )
+        assertNull(axion.build.buildCode)
+        assertEquals(595, axion.build.ttkMs)
+        assertEquals(21.6, axion.build.pickRatePercent!!, 0.0)
+        assertEquals(9.5, axion.build.easeScore!!, 0.0)
     }
 
     @Test

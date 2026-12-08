@@ -20,10 +20,10 @@ val localProperties = Properties().apply {
 }
 
 fun resolveDevOrGradleProperty(name: String): String =
-    providers.gradleProperty(name).orNull
+    localProperties.getProperty(name)
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
-        ?: localProperties.getProperty(name)?.trim().orEmpty()
+        ?: providers.gradleProperty(name).orNull?.trim().orEmpty()
 
 val stagingSupabaseUrl = resolveDevOrGradleProperty("zonepulse.staging.supabaseUrl")
 val stagingSupabasePublishableKey = resolveDevOrGradleProperty("zonepulse.staging.supabasePublishableKey")

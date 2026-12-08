@@ -198,6 +198,16 @@ data class WeaponBuildEntity(
     @ColumnInfo(defaultValue = "'EDITORIAL'") val recommendationTier: String = "EDITORIAL",
     @ColumnInfo(defaultValue = "''") val focusLabel: String = "",
     @ColumnInfo(defaultValue = "''") val rationale: String = "",
+    val buildCode: String? = null,
+    val ttkMs: Int? = null,
+    val pickRatePercent: Double? = null,
+    val easeScore: Double? = null,
+    val baseRecoilRise: Double? = null,
+    val baseRecoilDrift: Double? = null,
+    val baseRecoilSpread: Double? = null,
+    val metaRecoilRise: Double? = null,
+    val metaRecoilDrift: Double? = null,
+    val metaRecoilSpread: Double? = null,
 )
 
 /** Mode-specific meta ranking entries for ZonePulse (strictly isolated by modeId). */

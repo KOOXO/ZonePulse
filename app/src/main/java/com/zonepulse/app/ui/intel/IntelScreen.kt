@@ -289,6 +289,7 @@ fun IntelScreen(
                             count = IntelHubSection.entries.size,
                             baseShape = TacticalShapes.innerTile,
                         ),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         colors = SegmentedButtonDefaults.colors(
                             activeContainerColor = BrandColors.primaryTint,
                             activeContentColor = BrandColors.primary,

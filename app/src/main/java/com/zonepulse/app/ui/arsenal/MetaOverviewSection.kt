@@ -482,7 +482,7 @@ private fun OverviewHighlightTile(
             ) {
                 Text(
                     text = kicker,
-                    style = TacticalType.kicker.copy(fontSize = 9.sp),
+                    style = TacticalType.kicker.copy(fontSize = 8.5.sp, letterSpacing = 0.5.sp),
                     color = accentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

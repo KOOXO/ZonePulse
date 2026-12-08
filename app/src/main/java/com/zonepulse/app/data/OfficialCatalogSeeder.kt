@@ -20,7 +20,7 @@ class OfficialCatalogSeeder @Inject constructor(
     }
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 6
         const val CURRENT_PATCH_ID = "season-1-reloaded"
         const val SEED_ASSET_PATH = "catalog-seed.json"
 
@@ -45,8 +45,6 @@ class OfficialCatalogSeeder @Inject constructor(
         val maps = listOf(
             GameMapEntity("hajin-br", "Hajin", "BATTLE_ROYALE", "Battle Royale", "cod-season-1", VERSION),
             GameMapEntity("verdansk-br", "Verdansk", "BATTLE_ROYALE", "Returning in Season 1", "cod-season-1", VERSION),
-            GameMapEntity("zodiac-res", "Zodiac", "RESURGENCE", "Resurgence", "cod-season-1", VERSION),
-            GameMapEntity("rebirth-res", "Rebirth Island", "RESURGENCE", "Returning in Season 1", "cod-season-1", VERSION),
             GameMapEntity("hajin-dmz", "Hajin", "DMZ", "DMZ operations in Hajin", "cod-dmz-hajin", VERSION),
             GameMapEntity("x01-dmz", "X01", "DMZ", "Underground facility beneath Hajin", "cod-season-1-reloaded", VERSION),
         )

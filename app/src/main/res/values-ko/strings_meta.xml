@@ -33,7 +33,7 @@
     <string name="meta_top5_score_note">커뮤니티 사용량은 참고용 맥락일 뿐입니다. ZonePulse Meta Score는 자체 테스트 빌드를 사용하며 측정이 완료될 때까지 — 로 유지됩니다.</string>
     <string name="meta_top5_open_source">%1$s 스냅샷 열기</string>
     <string name="meta_top5_dmz_title">DMZ 메타는 별도로 추적됩니다</string>
-    <string name="meta_top5_dmz_description">검증된 최신 DMZ 무기 샘플이 없습니다. Battle Royale 및 Resurgence 픽은 DMZ에 재사용하지 않습니다.</string>
+    <string name="meta_top5_dmz_description">검증된 최신 DMZ 무기 샘플이 없습니다.</string>
     <string name="meta_top5_no_snapshot_badge">스냅샷 없음</string>
     <string name="meta_top5_unavailable_title">META 스냅샷을 사용할 수 없음</string>
     <string name="meta_top5_unavailable_description">사용이 승인될 때까지 이 릴리스에는 커뮤니티 순위가 포함되지 않습니다. ZonePulse는 무기 순위를 절대 지어내지 않습니다.</string>

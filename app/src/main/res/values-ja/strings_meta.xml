@@ -33,7 +33,7 @@
     <string name="meta_top5_score_note">コミュニティ使用率は参考情報です。ZonePulse Meta Scoreは独自検証ビルドを使用するため、計測準備が整うまで「—」になります。</string>
     <string name="meta_top5_open_source">%1$s スナップショットを開く</string>
     <string name="meta_top5_dmz_title">DMZメタは別枠で追跡</string>
-    <string name="meta_top5_dmz_description">最新のDMZ武器サンプルは確認されていません。Battle RoyaleとResurgenceのピックはDMZに流用されません。</string>
+    <string name="meta_top5_dmz_description">最新のDMZ武器サンプルは確認されていません。</string>
     <string name="meta_top5_no_snapshot_badge">スナップショットなし</string>
     <string name="meta_top5_unavailable_title">METAスナップショットを利用できません</string>
     <string name="meta_top5_unavailable_description">利用が承認されるまで、コミュニティランキングはこのリリースに含まれません。ZonePulseが武器ランキングを捏造することはありません。</string>

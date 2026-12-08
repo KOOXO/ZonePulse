@@ -61,6 +61,21 @@ internal data class MapInteractiveLiveData(
     val bunkerIntelByPoi: Map<String, List<BunkerIntelRecord>> = emptyMap(),
 )
 
+internal enum class HajinPinKind {
+    BUNKER,
+    POI,
+}
+
+internal data class HajinMapPin(
+    val id: String,
+    val name: String,
+    val normalizedX: Double,
+    val normalizedY: Double,
+    val kind: HajinPinKind,
+    val tacticHint: String,
+    val accessCode: String? = null,
+)
+
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 internal interface MapInteractiveEntryPoint {

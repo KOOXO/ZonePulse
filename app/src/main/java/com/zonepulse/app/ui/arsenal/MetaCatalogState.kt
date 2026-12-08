@@ -132,6 +132,16 @@ internal data class MetaBuildItem(
     val attachments: List<MetaBuildAttachmentItem>,
     val scoreResult: MetaScoreResult,
     val measurement: MetaBuildMeasurementItem? = null,
+    val buildCode: String? = null,
+    val ttkMs: Int? = null,
+    val pickRatePercent: Double? = null,
+    val easeScore: Double? = null,
+    val baseRecoilRise: Double? = null,
+    val baseRecoilDrift: Double? = null,
+    val baseRecoilSpread: Double? = null,
+    val metaRecoilRise: Double? = null,
+    val metaRecoilDrift: Double? = null,
+    val metaRecoilSpread: Double? = null,
 ) {
     val isUserCustom: Boolean
         get() = evidenceType.equals("USER_CUSTOM", ignoreCase = true)
@@ -313,6 +323,23 @@ internal fun modeStorageId(mode: GameMode): String = when (mode) {
     GameMode.Dmz -> "DMZ"
 }
 
+internal fun preferredMetaBuildIndex(builds: List<MetaBuildItem>, modeId: String): Int {
+    val matchingMode = builds.withIndex().filter { (_, build) ->
+        build.modeId.equals(modeId, ignoreCase = true)
+    }
+    val completePreset = matchingMode.filter { (_, build) ->
+        !build.isUserCustom && build.attachments.count { !it.isApex } == 5
+    }
+    return completePreset.firstOrNull { (_, build) ->
+        build.recommendationTier.equals("RECOMMENDED", ignoreCase = true)
+    }?.index
+        ?: completePreset.firstOrNull()?.index
+        ?: matchingMode.firstOrNull { (_, build) -> !build.isUserCustom }?.index
+        ?: matchingMode.firstOrNull()?.index
+        ?: builds.indices.firstOrNull()
+        ?: 0
+}
+
 internal fun parseBlockedSlotIds(raw: String): Set<String> =
     raw.split(',')
         .map { it.trim().uppercase() }
@@ -456,6 +483,16 @@ internal fun buildMetaCatalogUiData(
             attachments = slots,
             scoreResult = scoreResult,
             measurement = measurementDetail,
+            buildCode = build.buildCode,
+            ttkMs = build.ttkMs,
+            pickRatePercent = build.pickRatePercent,
+            easeScore = build.easeScore,
+            baseRecoilRise = build.baseRecoilRise,
+            baseRecoilDrift = build.baseRecoilDrift,
+            baseRecoilSpread = build.baseRecoilSpread,
+            metaRecoilRise = build.metaRecoilRise,
+            metaRecoilDrift = build.metaRecoilDrift,
+            metaRecoilSpread = build.metaRecoilSpread,
         )
     }.sortedWith(
         compareBy<MetaBuildItem>(

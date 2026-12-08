@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.auth.auth
@@ -17,6 +18,11 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.result.PostgrestResult
+import io.ktor.client.plugins.api.SendingRequest
+import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,7 +31,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import java.net.URI
+import java.util.Locale
 import javax.inject.Inject
 
 interface OperatorAccountRepository {
@@ -33,6 +41,7 @@ interface OperatorAccountRepository {
     val session: Flow<OperatorAccountSession?>
     val accountEvents: SharedFlow<OperatorAccountEvent>
 
+    suspend fun loadPublicCatalogRows(table: PublicCatalogTable): List<JsonObject>
     fun handleAuthRedirect(intent: Intent)
     suspend fun createAnonymousOperatorSession()
     suspend fun requestAccountSecurity(email: String)
@@ -46,6 +55,11 @@ interface OperatorAccountRepository {
     suspend fun updateAvatar(avatar: OperatorAvatar): OperatorProfile
     suspend fun loadFavorites(): List<OperatorFavorite>
     suspend fun setFavorite(type: FavoriteContentType, contentId: String, isFavorite: Boolean)
+    suspend fun loadCommunityReviews(
+        contentType: String = "WEAPON",
+        contentId: String,
+    ): List<CommunityReview>
+    suspend fun loadOwnCommunityReviewIds(): Set<String>
     suspend fun submitCommunityReview(
         contentType: String,
         contentId: String,
@@ -67,6 +81,11 @@ interface OperatorAccountRepository {
         reason: String? = null,
     )
     suspend fun deleteAccount()
+}
+
+enum class PublicCatalogTable(val tableName: String) {
+    MAP_POIS("map_pois"),
+    META_LOADOUTS("meta_loadouts"),
 }
 
 sealed interface OperatorAccountEvent {
@@ -101,6 +120,11 @@ class SupabaseOperatorAccountRepository @Inject constructor(
 
     override val isConfigured: Boolean
         get() = supabase != null
+
+    override suspend fun loadPublicCatalogRows(table: PublicCatalogTable): List<JsonObject> =
+        requireClient().postgrest.from(table.tableName)
+            .select()
+            .decodeList()
 
     override val accountEvents: SharedFlow<OperatorAccountEvent> = mutableAccountEvents.asSharedFlow()
 
@@ -258,6 +282,83 @@ class SupabaseOperatorAccountRepository @Inject constructor(
         }
     }
 
+    override suspend fun loadCommunityReviews(
+        contentType: String,
+        contentId: String,
+    ): List<CommunityReview> {
+        val client = requireClient()
+        val cleanType = contentType.trim().uppercase(Locale.ROOT)
+        val cleanId = contentId.trim()
+        require(cleanType in VALID_REVIEW_CONTENT_TYPES) { "Unsupported review target." }
+        require(cleanId.isNotEmpty() && cleanId.length <= 160) { "Review target id is invalid." }
+
+        val records = client.postgrest.from("community_reviews")
+            .select(
+                columns = Columns.list(
+                    "id",
+                    "user_id",
+                    "content_type",
+                    "content_id",
+                    "rating",
+                    "comment",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                ),
+            ) {
+                filter {
+                    eq("content_type", cleanType)
+                    eq("content_id", cleanId)
+                }
+                order("created_at", Order.DESCENDING)
+            }
+            .decodeList<CommunityReviewRecord>()
+
+        val userIds = records.map { it.userId }.distinct()
+        val profilesById = if (userIds.isEmpty()) {
+            emptyMap()
+        } else {
+            client.postgrest.from("operator_profiles")
+                .select(columns = Columns.list("id", "operator_name", "avatar_id")) {
+                    filter {
+                        isIn("id", userIds)
+                    }
+                }
+                .decodeList<OperatorProfile>()
+                .associateBy { it.id }
+        }
+
+        return records.map { record ->
+            val profile = profilesById[record.userId]
+            CommunityReview(
+                id = record.id,
+                userId = record.userId,
+                contentType = record.contentType,
+                contentId = record.contentId,
+                rating = record.rating,
+                comment = record.comment,
+                status = record.status,
+                createdAt = record.createdAt,
+                updatedAt = record.updatedAt,
+                operatorName = profile?.operatorName,
+                avatarId = profile?.avatarId,
+            )
+        }
+    }
+
+    override suspend fun loadOwnCommunityReviewIds(): Set<String> {
+        val client = requireClient()
+        val userId = requireOperatorUserId(client)
+        return client.postgrest.from("community_reviews")
+            .select(columns = Columns.list("id")) {
+                filter {
+                    eq("user_id", userId)
+                }
+            }
+            .decodeList<CommunityReviewIdRow>()
+            .mapTo(linkedSetOf()) { it.id }
+    }
+
     override suspend fun submitCommunityReview(
         contentType: String,
         contentId: String,
@@ -266,7 +367,7 @@ class SupabaseOperatorAccountRepository @Inject constructor(
     ): String {
         val client = requireClient()
         requireOperatorUserId(client)
-        return client.postgrest.rpc(
+        val result = client.postgrest.rpc(
             function = "submit_community_review",
             parameters = SubmitCommunityReviewRequest(
                 requestedContentType = contentType,
@@ -274,7 +375,8 @@ class SupabaseOperatorAccountRepository @Inject constructor(
                 requestedRating = rating,
                 requestedComment = comment,
             ),
-        ).decodeSingle()
+        )
+        return decodeUuidResult(result)
     }
 
     override suspend fun submitCommunityReport(
@@ -284,14 +386,15 @@ class SupabaseOperatorAccountRepository @Inject constructor(
     ): String {
         val client = requireClient()
         requireOperatorUserId(client)
-        return client.postgrest.rpc(
+        val result = client.postgrest.rpc(
             function = "submit_community_report",
             parameters = SubmitCommunityReportRequest(
                 targetReviewId = reviewId,
                 reasonCategory = reasonCategory,
                 details = details,
             ),
-        ).decodeSingle()
+        )
+        return decodeUuidResult(result)
     }
 
     override suspend fun submitCommunityAppeal(
@@ -300,13 +403,14 @@ class SupabaseOperatorAccountRepository @Inject constructor(
     ): String {
         val client = requireClient()
         requireOperatorUserId(client)
-        return client.postgrest.rpc(
+        val result = client.postgrest.rpc(
             function = "submit_community_appeal",
             parameters = SubmitCommunityAppealRequest(
                 targetReviewId = reviewId,
                 appealStatement = statement,
             ),
-        ).decodeSingle()
+        )
+        return decodeUuidResult(result)
     }
 
     override suspend fun decideCommunityAppeal(
@@ -363,11 +467,28 @@ class SupabaseOperatorAccountRepository @Inject constructor(
         getQueryParameter("type") == "recovery" ||
             encodedFragment?.contains("type=recovery", ignoreCase = true) == true
 
+    private fun decodeUuidResult(result: PostgrestResult): String =
+        if (result.data.trimStart().startsWith("[")) {
+            result.decodeSingle()
+        } else {
+            result.decodeAs()
+        }
+
     private companion object {
         const val AUTH_SCHEME = "zonepulse"
         const val AUTH_HOST = "auth-callback"
         val EMAIL_PATTERN = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+        val VALID_REVIEW_CONTENT_TYPES = setOf("WEAPON", "BUILD", "LOADOUT")
 
+        private val PublishableKeyBearerGuard = createClientPlugin("PublishableKeyBearerGuard") {
+            on(SendingRequest) { request, _ ->
+                if (isPublishableBearerHeader(request.headers[HttpHeaders.Authorization])) {
+                    request.headers.remove(HttpHeaders.Authorization)
+                }
+            }
+        }
+
+        @OptIn(SupabaseInternal::class)
         fun configuredClient(secureStorage: EncryptedAuthStorage): SupabaseClient? {
             val url = com.zonepulse.app.BuildConfig.SUPABASE_URL.trim()
             val publishableKey = com.zonepulse.app.BuildConfig.SUPABASE_PUBLISHABLE_KEY.trim()
@@ -387,16 +508,18 @@ class SupabaseOperatorAccountRepository @Inject constructor(
             require(parsedUrl.host != null && parsedUrl.userInfo == null) {
                 "Supabase URL is invalid."
             }
+            val stagingHost = "cqxbttbnhyktmacigglz.supabase.co"
             when (environment) {
                 "staging" -> require(
-                    parsedUrl.host.equals("jyacprayhgokkeofqaxs.supabase.co", ignoreCase = true) ||
+                    parsedUrl.host.equals(stagingHost, ignoreCase = true) ||
                         parsedUrl.host in setOf("localhost", "127.0.0.1", "10.0.2.2"),
                 ) {
                     "Staging builds must use the ZonePulse staging project."
                 }
 
                 "production" -> require(
-                    !parsedUrl.host.equals("jyacprayhgokkeofqaxs.supabase.co", ignoreCase = true),
+                    !parsedUrl.host.equals(stagingHost, ignoreCase = true) &&
+                        !parsedUrl.host.equals("jyacprayhgokkeofqaxs.supabase.co", ignoreCase = true),
                 ) {
                     "Production builds must not connect to the staging project."
                 }
@@ -408,6 +531,9 @@ class SupabaseOperatorAccountRepository @Inject constructor(
                 supabaseUrl = url.trimEnd('/'),
                 supabaseKey = publishableKey,
             ) {
+                httpConfig {
+                    install(PublishableKeyBearerGuard)
+                }
                 install(Auth) {
                     flowType = FlowType.PKCE
                     scheme = AUTH_SCHEME
@@ -422,6 +548,27 @@ class SupabaseOperatorAccountRepository @Inject constructor(
             }
         }
     }
+}
+
+internal fun isPublishableBearerHeader(headerValue: String?): Boolean {
+    val trimmed = headerValue?.trim() ?: return false
+    if (!trimmed.startsWith("Bearer ", ignoreCase = true)) return false
+    val token = trimmed.substring(7).trimStart()
+    return token.startsWith("sb_publishable_", ignoreCase = true)
+}
+
+internal fun isNetworkConnectivityFailure(error: Throwable): Boolean {
+    var current: Throwable? = error
+    while (current != null) {
+        if (current is java.io.IOException ||
+            current is java.nio.channels.UnresolvedAddressException ||
+            current::class.simpleName?.contains("Timeout", ignoreCase = true) == true
+        ) {
+            return true
+        }
+        current = current.cause
+    }
+    return false
 }
 
 @Serializable
@@ -461,4 +608,9 @@ private data class DecideCommunityAppealRequest(
     @SerialName("target_appeal_id") val targetAppealId: String,
     @SerialName("decision") val decision: String,
     @SerialName("statement_reason") val statementReason: String?,
+)
+
+@Serializable
+private data class CommunityReviewIdRow(
+    val id: String,
 )

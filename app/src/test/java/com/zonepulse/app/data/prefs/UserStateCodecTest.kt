@@ -1,5 +1,6 @@
 package com.zonepulse.app.data.prefs
 
+import com.zonepulse.app.data.account.OperatorPlaystyleTag
 import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.map.TacticalChecklistStep
 import org.junit.Assert.assertEquals
@@ -124,5 +125,47 @@ class UserStateCodecTest {
                 "[{\"scanId\":\"s1\",\"trustStatusAtScan\":\"UNKNOWN\",\"patchIdAtScan\":\"\"}]",
             ).single().patchIdAtScan,
         )
+    }
+
+    @Test
+    fun playstyleTagsToggleEnforcesSingleInputMethodAndRoundTrips() {
+        var tags = emptySet<OperatorPlaystyleTag>()
+        tags = UserStateCodec.togglePlaystyleTag(tags, OperatorPlaystyleTag.CONTROLLER)
+        tags = UserStateCodec.togglePlaystyleTag(tags, OperatorPlaystyleTag.AGGRESSIVE)
+        tags = UserStateCodec.togglePlaystyleTag(tags, OperatorPlaystyleTag.DMZ_SOLO)
+        assertEquals(
+            setOf(
+                OperatorPlaystyleTag.CONTROLLER,
+                OperatorPlaystyleTag.AGGRESSIVE,
+                OperatorPlaystyleTag.DMZ_SOLO,
+            ),
+            tags,
+        )
+
+        // Switching input method replaces CONTROLLER with MNK without touching playstyle tags
+        tags = UserStateCodec.togglePlaystyleTag(tags, OperatorPlaystyleTag.MNK)
+        assertEquals(
+            setOf(
+                OperatorPlaystyleTag.MNK,
+                OperatorPlaystyleTag.AGGRESSIVE,
+                OperatorPlaystyleTag.DMZ_SOLO,
+            ),
+            tags,
+        )
+
+        // Tapping active input method clears it
+        tags = UserStateCodec.togglePlaystyleTag(tags, OperatorPlaystyleTag.MNK)
+        assertEquals(
+            setOf(OperatorPlaystyleTag.AGGRESSIVE, OperatorPlaystyleTag.DMZ_SOLO),
+            tags,
+        )
+
+        val encoded = UserStateCodec.encodePlaystyleTags(tags)
+        assertEquals(tags, UserStateCodec.decodePlaystyleTags(encoded))
+        assertEquals(
+            setOf(OperatorPlaystyleTag.MNK, OperatorPlaystyleTag.LONG_RANGE),
+            UserStateCodec.decodePlaystyleTags("[\"controller\",\"mnk\",\"unknown\",\"long_range\"]"),
+        )
+        assertTrue(UserStateCodec.decodePlaystyleTags("{corrupt").isEmpty())
     }
 }

@@ -35,7 +35,7 @@
     <string name="meta_top5_score_note">Community-Nutzung ist nur Kontext. Der ZonePulse Meta Score nutzt unsere eigenen geprüften Builds und bleibt bis zu Messungen bei —.</string>
     <string name="meta_top5_open_source">%1$s-Snapshot öffnen</string>
     <string name="meta_top5_dmz_title">DMZ-Meta wird separat erfasst</string>
-    <string name="meta_top5_dmz_description">Für DMZ liegt noch kein aktueller Waffen-Snapshot vor. Battle-Royale- und Resurgence-Picks werden nicht auf DMZ übertragen.</string>
+    <string name="meta_top5_dmz_description">Für DMZ liegt noch kein aktueller Waffen-Snapshot vor.</string>
     <string name="meta_top5_no_snapshot_badge">KEIN DATENSATZ</string>
     <string name="meta_top5_unavailable_title">Meta-Datensatz nicht verfügbar</string>
     <string name="meta_top5_unavailable_description">Community-Ranglisten sind in dieser Release-Version erst enthalten, wenn ihre Nutzung freigegeben ist. ZonePulse erfindet keine Waffen-Ranglisten.</string>

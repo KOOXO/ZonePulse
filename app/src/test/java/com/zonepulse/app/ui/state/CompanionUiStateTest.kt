@@ -18,11 +18,21 @@ class CompanionUiStateTest {
         val initial = CompanionUiState()
         assertEquals(AppDestination.Dashboard, initial.activeDestination)
         assertNull(initial.selectedTab)
+        assertEquals(GameMode.BattleRoyale, initial.selectedMode)
+        assertEquals("hajin-br", initial.selectedMapId)
+        assertEquals(listOf(GameMode.BattleRoyale, GameMode.Dmz), GameMode.selectableModes)
         assertEquals(4, CompanionTab.entries.size)
         assertEquals(
-            listOf(CompanionTab.Scanner, CompanionTab.Map, CompanionTab.Arsenal, CompanionTab.Intel),
+            listOf(CompanionTab.Scanner, CompanionTab.Map, CompanionTab.Arsenal, CompanionTab.Account),
             CompanionTab.entries,
         )
+    }
+
+    @Test
+    fun profileBottomTabOpensAccountWhileIntelRemainsAStandaloneDestination() {
+        assertEquals(AppDestination.Account, CompanionTab.Account.toDestination())
+        assertEquals(CompanionTab.Account, CompanionUiState(activeDestination = AppDestination.Account).selectedTab)
+        assertNull(CompanionUiState(activeDestination = AppDestination.Intel).selectedTab)
     }
 
     @Test

@@ -26,10 +26,10 @@ internal object OcrContextMatcher {
     ): OcrContextMatch? {
         val cleaned = ocrText.trim()
         if (cleaned.isEmpty()) return null
+        if (UNSUPPORTED_MODE_REGEXES.any { it.containsMatchIn(cleaned) }) return null
 
         val matchedModes = buildList {
             if (BATTLE_ROYALE_REGEX.containsMatchIn(cleaned)) add(GameMode.BattleRoyale)
-            if (RESURGENCE_REGEX.containsMatchIn(cleaned)) add(GameMode.Resurgence)
             if (DMZ_REGEX.containsMatchIn(cleaned)) add(GameMode.Dmz)
         }
         if (matchedModes.size > 1) return null
@@ -79,6 +79,10 @@ internal object OcrContextMatcher {
 
     private val WHITESPACE = Regex("\\s+")
     private val BATTLE_ROYALE_REGEX = buildWordBoundaryRegex("BATTLE ROYALE")
-    private val RESURGENCE_REGEX = buildWordBoundaryRegex("RESURGENCE")
+    private val UNSUPPORTED_MODE_REGEXES = listOf(
+        buildWordBoundaryRegex("RESURGENCE"),
+        buildWordBoundaryRegex("REBIRTH ISLAND"),
+        buildWordBoundaryRegex("ZODIAC"),
+    )
     private val DMZ_REGEX = buildWordBoundaryRegex("DMZ")
 }

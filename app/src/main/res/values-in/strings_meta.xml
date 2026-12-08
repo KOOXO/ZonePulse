@@ -33,7 +33,7 @@
     <string name="meta_top5_score_note">Penggunaan komunitas hanyalah konteks. ZonePulse Meta Score memakai build teruji kami sendiri dan tetap — hingga pengukuran siap.</string>
     <string name="meta_top5_open_source">Buka cuplikan %1$s</string>
     <string name="meta_top5_dmz_title">Meta DMZ dilacak terpisah</string>
-    <string name="meta_top5_dmz_description">Belum ada sampel senjata DMZ terbaru yang terverifikasi. Pilihan Battle Royale dan Resurgence tidak dipakai ulang untuk DMZ.</string>
+    <string name="meta_top5_dmz_description">Belum ada sampel senjata DMZ terbaru yang terverifikasi.</string>
     <string name="meta_top5_no_snapshot_badge">TANPA CUPLIKAN</string>
     <string name="meta_top5_unavailable_title">Cuplikan META tidak tersedia</string>
     <string name="meta_top5_unavailable_description">Peringkat komunitas tidak disertakan dalam rilis ini hingga penggunaannya disetujui. ZonePulse tidak akan pernah mengarang peringkat senjata.</string>

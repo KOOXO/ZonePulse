@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.account.OperatorPlaystyleTag
+import com.zonepulse.app.ui.arsenal.AttachedLoadoutSetup
 import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.state.GamingPlatform
@@ -56,6 +58,8 @@ object UserPreferenceKeys {
     val SAVED_BLUEPRINTS_JSON = stringPreferencesKey("saved_blueprints_json")
     val CLAIMED_EVENT_REWARD_IDS = stringPreferencesKey("claimed_event_reward_ids")
     val CHECKLIST_STATES_JSON = stringPreferencesKey("checklist_states_json")
+    val OPERATOR_PLAYSTYLE_TAGS = stringPreferencesKey("operator_playstyle_tags")
+    val OPERATOR_SIGNATURE_WEAPON_ID = stringPreferencesKey("operator_signature_weapon_id")
 }
 
 interface UserStateRepository {
@@ -78,6 +82,7 @@ interface UserStateRepository {
         text: String,
         tags: List<String>,
         createdAtEpochMs: Long = System.currentTimeMillis(),
+        attachedSetup: AttachedLoadoutSetup? = null,
     )
     suspend fun toggleWeaponCommentUpvote(weaponId: String, commentId: String)
     suspend fun markNotificationPermissionPrompted()
@@ -90,6 +95,8 @@ interface UserStateRepository {
     suspend fun deleteBlueprint(id: String)
     suspend fun toggleEventRewardClaimed(rewardId: String)
     suspend fun saveChecklistState(checklistKey: String, checklist: TacticalChecklist)
+    suspend fun toggleOperatorPlaystyleTag(tag: OperatorPlaystyleTag)
+    suspend fun saveOperatorSignatureWeapon(weaponId: String?)
 }
 
 @Singleton
@@ -211,6 +218,7 @@ class DataStoreUserStateRepository @Inject constructor(
         text: String,
         tags: List<String>,
         createdAtEpochMs: Long,
+        attachedSetup: AttachedLoadoutSetup?,
     ) {
         dataStore.edit { prefs ->
             val current = UserStateCodec.decodeWeaponComments(prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON])
@@ -221,6 +229,7 @@ class DataStoreUserStateRepository @Inject constructor(
                 text = text,
                 tags = tags,
                 createdAtEpochMs = createdAtEpochMs,
+                attachedSetup = attachedSetup,
             )
             prefs[UserPreferenceKeys.WEAPON_COMMENTS_JSON] = UserStateCodec.encodeWeaponComments(updated)
         }
@@ -332,6 +341,25 @@ class DataStoreUserStateRepository @Inject constructor(
         }
     }
 
+    override suspend fun toggleOperatorPlaystyleTag(tag: OperatorPlaystyleTag) {
+        dataStore.edit { prefs ->
+            val current = UserStateCodec.decodePlaystyleTags(prefs[UserPreferenceKeys.OPERATOR_PLAYSTYLE_TAGS])
+            val updated = UserStateCodec.togglePlaystyleTag(current, tag)
+            prefs[UserPreferenceKeys.OPERATOR_PLAYSTYLE_TAGS] = UserStateCodec.encodePlaystyleTags(updated)
+        }
+    }
+
+    override suspend fun saveOperatorSignatureWeapon(weaponId: String?) {
+        val cleanId = weaponId?.trim()?.takeIf { it.isNotEmpty() }
+        dataStore.edit { prefs ->
+            if (cleanId != null) {
+                prefs[UserPreferenceKeys.OPERATOR_SIGNATURE_WEAPON_ID] = cleanId
+            } else {
+                prefs.remove(UserPreferenceKeys.OPERATOR_SIGNATURE_WEAPON_ID)
+            }
+        }
+    }
+
     companion object {
         internal fun mapPreferencesToState(prefs: Preferences): PersistedUserState {
             val context = PersistedGameContext.validated(
@@ -375,6 +403,12 @@ class DataStoreUserStateRepository @Inject constructor(
             val checklistStates = UserStateCodec.decodeChecklistStates(
                 raw = prefs[UserPreferenceKeys.CHECKLIST_STATES_JSON],
             )
+            val operatorPlaystyleTags = UserStateCodec.decodePlaystyleTags(
+                raw = prefs[UserPreferenceKeys.OPERATOR_PLAYSTYLE_TAGS],
+            )
+            val signatureWeaponId = prefs[UserPreferenceKeys.OPERATOR_SIGNATURE_WEAPON_ID]
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
 
             return PersistedUserState(
                 context = context,
@@ -395,6 +429,8 @@ class DataStoreUserStateRepository @Inject constructor(
                 weaponComments = weaponComments,
                 notificationPermissionPrompted = notificationPermissionPrompted,
                 checklistStates = checklistStates,
+                operatorPlaystyleTags = operatorPlaystyleTags,
+                signatureWeaponId = signatureWeaponId,
             )
         }
     }

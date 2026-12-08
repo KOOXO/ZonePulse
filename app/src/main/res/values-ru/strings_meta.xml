@@ -39,7 +39,7 @@
     <string name="meta_top5_score_note">Популярность в сообществе приводится только как контекст. ZonePulse Meta Score основан на наших тестах и остаётся —, пока замеры не готовы.</string>
     <string name="meta_top5_open_source">Открыть срез %1$s</string>
     <string name="meta_top5_dmz_title">Мета DMZ отслеживается отдельно</string>
-    <string name="meta_top5_dmz_description">Актуальная выборка оружия для DMZ не подтверждена. Пики из Battle Royale и Resurgence в DMZ не переносятся.</string>
+    <string name="meta_top5_dmz_description">Актуальная выборка оружия для DMZ не подтверждена.</string>
     <string name="meta_top5_no_snapshot_badge">НЕТ СРЕЗА</string>
     <string name="meta_top5_unavailable_title">Срез МЕТА недоступен</string>
     <string name="meta_top5_unavailable_description">Рейтинги сообщества не включены в этот релиз, пока их использование не одобрено. ZonePulse никогда не выдумывает рейтинги оружия.</string>

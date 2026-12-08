@@ -33,7 +33,7 @@
     <string name="meta_top5_score_note">社区使用率仅供参考。ZonePulse Meta Score 采用自有实测配装，在测量完成前将保持为 —。</string>
     <string name="meta_top5_open_source">打开 %1$s 快照</string>
     <string name="meta_top5_dmz_title">DMZ Meta 单独追踪</string>
-    <string name="meta_top5_dmz_description">暂无已验证的近期 DMZ 武器样本。Battle Royale 与 Resurgence 的选择不会复用到 DMZ。</string>
+    <string name="meta_top5_dmz_description">暂无已验证的近期 DMZ 武器样本。</string>
     <string name="meta_top5_no_snapshot_badge">无快照</string>
     <string name="meta_top5_unavailable_title">META 快照不可用</string>
     <string name="meta_top5_unavailable_description">在获得使用授权前，本版本暂不包含社区排行榜。ZonePulse 绝不会虚构武器排名。</string>

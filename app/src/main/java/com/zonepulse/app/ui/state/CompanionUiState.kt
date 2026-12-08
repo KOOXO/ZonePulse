@@ -7,6 +7,7 @@ import com.zonepulse.app.audio.TtsAvailabilityStatus
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.account.OperatorPlaystyleTag
 import com.zonepulse.app.data.prefs.HistoricalScanSnapshot
 import com.zonepulse.app.data.prefs.PersistedFavorites
 import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
@@ -32,8 +33,8 @@ enum class AppDestination {
         Scanner -> CompanionTab.Scanner
         Map -> CompanionTab.Map
         Meta -> CompanionTab.Arsenal
-        Intel -> CompanionTab.Intel
-        Account -> null
+        Account -> CompanionTab.Account
+        Intel -> null
     }
 }
 
@@ -41,14 +42,14 @@ enum class CompanionTab(@StringRes val labelRes: Int) {
     Scanner(R.string.tab_scanner),
     Map(R.string.tab_map),
     Arsenal(R.string.tab_arsenal),
-    Intel(R.string.tab_intel),
+    Account(R.string.tab_account),
     ;
 
     fun toDestination(): AppDestination = when (this) {
         Scanner -> AppDestination.Scanner
         Map -> AppDestination.Map
         Arsenal -> AppDestination.Meta
-        Intel -> AppDestination.Intel
+        Account -> AppDestination.Account
     }
 }
 
@@ -65,8 +66,8 @@ data class PatchOption(
  * holds an optional user inspection selection without masking Trust/Freshness checks.
  */
 data class GameContextState(
-    val selectedMode: GameMode = GameMode.Resurgence,
-    val selectedMapId: String = "rebirth-res",
+    val selectedMode: GameMode = GameMode.BattleRoyale,
+    val selectedMapId: String = "hajin-br",
     val catalogPatchId: String? = null,
     val catalogPatchLabel: String? = null,
     val selectedPatchId: String? = null,
@@ -240,6 +241,8 @@ data class CompanionUiState(
     val weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
     val notificationPermissionPrompted: Boolean = false,
     val checklistStates: Map<String, TacticalChecklist> = emptyMap(),
+    val operatorPlaystyleTags: Set<OperatorPlaystyleTag> = emptySet(),
+    val signatureWeaponId: String? = null,
     val intelInitialSection: IntelHubSection = IntelHubSection.KNOWLEDGE,
     val intelFocusedPoiId: String? = null,
     val intelFocusedScanId: String? = null,

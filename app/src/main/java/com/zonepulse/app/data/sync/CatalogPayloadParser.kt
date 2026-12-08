@@ -144,6 +144,16 @@ class CatalogPayloadParser @Inject constructor() {
                 recommendationTier = obj.optString("recommendationTier", "EDITORIAL").trim().uppercase(),
                 focusLabel = obj.optString("focusLabel", "").trim(),
                 rationale = obj.optString("rationale", "").trim(),
+                buildCode = obj.optNullableString("buildCode"),
+                ttkMs = obj.optIntOrNull("ttkMs"),
+                pickRatePercent = obj.optDoubleOrNull("pickRatePercent"),
+                easeScore = obj.optDoubleOrNull("easeScore"),
+                baseRecoilRise = obj.optDoubleOrNull("recoilPattern", "base", "rise"),
+                baseRecoilDrift = obj.optDoubleOrNull("recoilPattern", "base", "drift"),
+                baseRecoilSpread = obj.optDoubleOrNull("recoilPattern", "base", "spread"),
+                metaRecoilRise = obj.optDoubleOrNull("recoilPattern", "meta", "rise"),
+                metaRecoilDrift = obj.optDoubleOrNull("recoilPattern", "meta", "drift"),
+                metaRecoilSpread = obj.optDoubleOrNull("recoilPattern", "meta", "spread"),
             )
             val buildSlots = obj.getJSONArray("attachments").mapObjectsIndexed { index, slotObj ->
                 WeaponBuildAttachmentEntity(
@@ -413,6 +423,25 @@ class CatalogPayloadParser @Inject constructor() {
             }
             if (build.sourceId != null) {
                 require(build.sourceId in sourceIds) { "Build ${build.id} references unknown source ${build.sourceId}" }
+            }
+            build.ttkMs?.let { require(it > 0) { "Build ${build.id} has invalid ttkMs" } }
+            build.pickRatePercent?.let {
+                require(it in 0.0..100.0) { "Build ${build.id} has invalid pickRatePercent" }
+            }
+            build.easeScore?.let { require(it in 0.0..10.0) { "Build ${build.id} has invalid easeScore" } }
+            val recoilValues = listOf(
+                build.baseRecoilRise,
+                build.baseRecoilDrift,
+                build.baseRecoilSpread,
+                build.metaRecoilRise,
+                build.metaRecoilDrift,
+                build.metaRecoilSpread,
+            )
+            require(recoilValues.all { it == null } || recoilValues.all { it != null }) {
+                "Build ${build.id} must provide all recoil pattern values or none"
+            }
+            recoilValues.filterNotNull().forEach {
+                require(it in 0.0..100.0) { "Build ${build.id} has out-of-range recoil pattern value" }
             }
 
             val slots = bundle.attachments
@@ -720,6 +749,15 @@ class CatalogPayloadParser @Inject constructor() {
         if (isNull(key) || !has(key)) return null
         val value = optDouble(key, Double.NaN)
         return if (value.isNaN()) null else value
+    }
+
+    private fun JSONObject.optDoubleOrNull(parentKey: String, childKey: String, valueKey: String): Double? =
+        optJSONObject(parentKey)?.optJSONObject(childKey)?.optDoubleOrNull(valueKey)
+
+    private fun JSONObject.optIntOrNull(key: String): Int? {
+        if (isNull(key) || !has(key)) return null
+        val value = optInt(key, Int.MIN_VALUE)
+        return value.takeIf { it != Int.MIN_VALUE }
     }
 
     companion object {

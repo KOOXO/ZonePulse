@@ -1,5 +1,7 @@
 package com.zonepulse.app.data.prefs
 
+import com.zonepulse.app.data.account.OperatorPlaystyleTag
+import com.zonepulse.app.ui.arsenal.AttachedLoadoutSetup
 import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.arsenal.CommunityCommentCodec
 import com.zonepulse.app.ui.map.TacticalChecklist
@@ -365,6 +367,7 @@ object UserStateCodec {
         text: String,
         tags: List<String>,
         createdAtEpochMs: Long = System.currentTimeMillis(),
+        attachedSetup: AttachedLoadoutSetup? = null,
     ): Map<String, List<CommunityComment>> = CommunityCommentCodec.addComment(
         current = current,
         weaponId = weaponId,
@@ -372,6 +375,7 @@ object UserStateCodec {
         text = text,
         tags = tags,
         createdAtEpochMs = createdAtEpochMs,
+        attachedSetup = attachedSetup,
     )
 
     fun toggleWeaponCommentUpvote(
@@ -478,6 +482,45 @@ object UserStateCodec {
         }
         updated[cleanKey] = checklist
         return updated.toMap()
+    }
+
+    fun encodePlaystyleTags(tags: Set<OperatorPlaystyleTag>): String {
+        val array = JSONArray()
+        OperatorPlaystyleTag.entries
+            .filter { it in tags }
+            .forEach { array.put(it.id) }
+        return array.toString()
+    }
+
+    fun decodePlaystyleTags(raw: String?): Set<OperatorPlaystyleTag> {
+        if (raw.isNullOrBlank()) return emptySet()
+        return runCatching {
+            val array = JSONArray(raw)
+            val result = linkedSetOf<OperatorPlaystyleTag>()
+            for (i in 0 until array.length()) {
+                val tag = OperatorPlaystyleTag.fromId(array.optString(i, ""))
+                if (tag != null) {
+                    if (tag.isInputMethod) {
+                        result.removeAll { existing -> existing.isInputMethod }
+                    }
+                    result.add(tag)
+                }
+            }
+            result.toSet()
+        }.getOrDefault(emptySet())
+    }
+
+    fun togglePlaystyleTag(
+        current: Set<OperatorPlaystyleTag>,
+        target: OperatorPlaystyleTag,
+    ): Set<OperatorPlaystyleTag> {
+        return if (target in current) {
+            current - target
+        } else if (target.isInputMethod) {
+            current.filterNotTo(linkedSetOf()) { it.isInputMethod }.apply { add(target) }
+        } else {
+            current + target
+        }
     }
 
     private fun normalizePulseVote(vote: Int): Int = when {

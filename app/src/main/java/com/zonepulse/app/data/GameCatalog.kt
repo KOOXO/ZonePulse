@@ -4,6 +4,11 @@ enum class GameMode(val label: String) {
     BattleRoyale("Battle Royale"),
     Resurgence("Resurgence"),
     Dmz("DMZ"),
+    ;
+
+    companion object {
+        val selectableModes: List<GameMode> = listOf(BattleRoyale, Dmz)
+    }
 }
 
 data class GameMap(
@@ -26,8 +31,6 @@ object GameCatalog {
     val maps = listOf(
         GameMap("hajin-br", "Hajin", GameMode.BattleRoyale, "Battle Royale", SEASON_URL),
         GameMap("verdansk-br", "Verdansk", GameMode.BattleRoyale, "Returning in Season 1", SEASON_URL),
-        GameMap("zodiac-res", "Zodiac", GameMode.Resurgence, "Resurgence", SEASON_URL),
-        GameMap("rebirth-res", "Rebirth Island", GameMode.Resurgence, "Returning in Season 1", SEASON_URL),
         GameMap("hajin-dmz", "Hajin", GameMode.Dmz, "DMZ operations in Hajin", DMZ_URL),
         GameMap("x01-dmz", "X01", GameMode.Dmz, "Underground facility beneath Hajin", RELOADED_URL),
     )

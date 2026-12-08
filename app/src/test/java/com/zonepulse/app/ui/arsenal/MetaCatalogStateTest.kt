@@ -1,6 +1,7 @@
 package com.zonepulse.app.ui.arsenal
 
 import com.zonepulse.app.arsenal.TrustLevel
+import com.zonepulse.app.arsenal.MetaScoreResult
 import com.zonepulse.app.data.CatalogStateEntity
 import com.zonepulse.app.data.ContentSourceEntity
 import com.zonepulse.app.data.MetaRankingEntity
@@ -23,6 +24,55 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MetaCatalogStateTest {
+    @Test
+    fun preferredMetaBuildSelectsCompletePresetForCurrentModeBeforeLocalSetups() {
+        val builds = listOf(
+            selectionBuild("local-test", "BATTLE_ROYALE", "RECOMMENDED", "USER_CUSTOM", 1),
+            selectionBuild("partial", "BATTLE_ROYALE", "RECOMMENDED", "OFFICIAL", 4),
+            selectionBuild("official-br", "BATTLE_ROYALE", "RECOMMENDED", "OFFICIAL", 5),
+            selectionBuild("official-res", "RESURGENCE", "RECOMMENDED", "OFFICIAL", 5),
+        )
+
+        assertEquals(2, preferredMetaBuildIndex(builds, "BATTLE_ROYALE"))
+        assertEquals(3, preferredMetaBuildIndex(builds, "RESURGENCE"))
+    }
+
+    private fun selectionBuild(
+        id: String,
+        modeId: String,
+        tier: String,
+        evidenceType: String,
+        slotCount: Int,
+    ) = MetaBuildItem(
+        id = id,
+        weaponId = "axion",
+        weaponName = "Axion",
+        weaponClass = "AR",
+        modeId = modeId,
+        roleFilter = MetaRoleFilter.LONG_RANGE,
+        patchId = "season-1-reloaded",
+        label = id,
+        evidenceType = evidenceType,
+        status = "APPROVED",
+        recommendationTier = tier,
+        focusLabel = "",
+        rationale = "",
+        lastVerifiedAt = null,
+        sourcePublisher = null,
+        sourceUrl = null,
+        attachments = List(slotCount) { index ->
+            MetaBuildAttachmentItem(
+                slotId = "SLOT_$index",
+                attachmentId = "attachment-$index",
+                attachmentName = "Attachment $index",
+                effect = "",
+                isApex = false,
+                blockedSlotIds = emptySet(),
+            )
+        },
+        scoreResult = MetaScoreResult(score = null),
+    )
+
     @Test
     fun unmeasuredBuildKeepsScoreNullWhileMeasuredBuildCalculatesScore() {
         val catalog = SourceBackedCatalog(

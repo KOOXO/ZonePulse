@@ -19,6 +19,9 @@ interface GameCatalogDao {
     @Query("SELECT * FROM catalog_state WHERE id = 'official_catalog' LIMIT 1")
     fun observeCatalogState(): Flow<CatalogStateEntity?>
 
+    @Query("SELECT * FROM catalog_state WHERE id = 'official_catalog' LIMIT 1")
+    suspend fun getCatalogState(): CatalogStateEntity?
+
     @Upsert
     suspend fun upsertSources(items: List<ContentSourceEntity>)
 
@@ -118,6 +121,9 @@ interface GameCatalogDao {
     @Upsert
     suspend fun upsertBuilds(items: List<WeaponBuildEntity>)
 
+    @Upsert
+    suspend fun upsertBuildAttachments(items: List<WeaponBuildAttachmentEntity>)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertBuildAttachments(items: List<WeaponBuildAttachmentEntity>)
 
@@ -187,6 +193,12 @@ interface GameCatalogDao {
     @Query("SELECT * FROM game_maps WHERE id = :mapId LIMIT 1")
     suspend fun getMapById(mapId: String): GameMapEntity?
 
+    @Query("SELECT * FROM game_maps")
+    suspend fun getAllMaps(): List<GameMapEntity>
+
+    @Query("SELECT * FROM weapons WHERE id = :weaponId LIMIT 1")
+    suspend fun getWeaponById(weaponId: String): WeaponEntity?
+
     @Query("SELECT * FROM apex_attachments ORDER BY name")
     fun observeApexAttachments(): Flow<List<ApexAttachmentEntity>>
 
@@ -219,6 +231,21 @@ interface GameCatalogDao {
 
     @Query("SELECT slotId FROM weapon_attachments WHERE id = :attachmentId LIMIT 1")
     suspend fun getAttachmentSlot(attachmentId: String): String?
+
+    @Query("SELECT * FROM weapon_attachments WHERE id = :attachmentId LIMIT 1")
+    suspend fun getWeaponAttachmentById(attachmentId: String): WeaponAttachmentEntity?
+
+    @Query("SELECT * FROM weapon_attachments WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun getWeaponAttachmentByName(name: String): WeaponAttachmentEntity?
+
+    @Query(
+        "SELECT * FROM weapon_attachments " +
+            "WHERE name = :name COLLATE NOCASE AND slotId = :slotId LIMIT 1",
+    )
+    suspend fun getWeaponAttachmentByNameAndSlot(
+        name: String,
+        slotId: String,
+    ): WeaponAttachmentEntity?
 
     @Query("SELECT EXISTS(SELECT 1 FROM weapon_attachment_compatibility WHERE weaponId = :weaponId AND attachmentId = :attachmentId)")
     suspend fun isAttachmentCompatible(weaponId: String, attachmentId: String): Boolean
@@ -280,8 +307,9 @@ interface GameCatalogDao {
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class ZonePulseDatabase : RoomDatabase() {

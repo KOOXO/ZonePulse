@@ -108,7 +108,9 @@ internal fun MapModePickerSheet(
     onSelect: (GameMode, GameMap, String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var sheetMode by remember(gameContext.selectedMode) { mutableStateOf(gameContext.selectedMode) }
+    var sheetMode by remember(gameContext.selectedMode) {
+        mutableStateOf(gameContext.selectedMode.takeIf { it in GameMode.selectableModes } ?: GameMode.BattleRoyale)
+    }
     var sheetPatchId by remember(gameContext.selectedPatchId) { mutableStateOf(gameContext.selectedPatchId) }
     val maps = GameCatalog.maps.filter { it.mode == sheetMode }
 
@@ -146,14 +148,14 @@ internal fun MapModePickerSheet(
             }
 
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                GameMode.entries.forEachIndexed { index, mode ->
+                GameMode.selectableModes.forEachIndexed { index, mode ->
                     val selected = mode == sheetMode
                     SegmentedButton(
                         selected = selected,
                         onClick = { sheetMode = mode },
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
-                            count = GameMode.entries.size,
+                            count = GameMode.selectableModes.size,
                             baseShape = TacticalShapes.innerTile,
                         ),
                         colors = SegmentedButtonDefaults.colors(
@@ -1022,8 +1024,8 @@ internal fun SettingsProfileContent(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Box(
@@ -1039,10 +1041,11 @@ internal fun SettingsProfileContent(
                                         )
                                         Text(
                                             text = stringResource(option.labelRes),
-                                            style = MaterialTheme.typography.labelLarge,
+                                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                             color = ZonePulseColors.text,
                                             maxLines = 1,
+                                            softWrap = false,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
@@ -1051,7 +1054,7 @@ internal fun SettingsProfileContent(
                                                 imageVector = Icons.Rounded.CheckCircle,
                                                 contentDescription = null,
                                                 tint = swatchColor,
-                                                modifier = Modifier.size(16.dp),
+                                                modifier = Modifier.size(14.dp),
                                             )
                                         }
                                     }

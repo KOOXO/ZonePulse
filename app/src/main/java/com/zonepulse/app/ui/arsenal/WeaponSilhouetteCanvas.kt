@@ -3,29 +3,54 @@ package com.zonepulse.app.ui.arsenal
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zonepulse.app.ui.theme.BrandColors
 import com.zonepulse.app.ui.theme.TacticalPalette
 import com.zonepulse.app.ui.theme.TacticalShapes
+import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 enum class WeaponSilhouetteClass {
     AR,
@@ -69,6 +94,7 @@ private data class BlueprintAnchors(
     val underbarrel: BlueprintPoint,
     val magazine: BlueprintPoint,
     val stock: BlueprintPoint,
+    val rearGrip: BlueprintPoint,
     val laser: BlueprintPoint,
     val receiverHighlight: BlueprintSegment,
 )
@@ -136,8 +162,9 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 barrelEnd = BlueprintPoint(91f, 17.5f),
                 optic = BlueprintPoint(42f, 14f),
                 underbarrel = BlueprintPoint(72f, 19.2f),
-                magazine = BlueprintPoint(36f, 23f),
+                magazine = BlueprintPoint(49f, 23f),
                 stock = BlueprintPoint(15f, 22.5f),
+                rearGrip = BlueprintPoint(33f, 27.5f),
                 laser = BlueprintPoint(77f, 16f),
                 receiverHighlight = BlueprintSegment(25f, 15.5f, 61f, 15.5f),
             ),
@@ -176,8 +203,9 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 barrelEnd = BlueprintPoint(82f, 19.5f),
                 optic = BlueprintPoint(40f, 16f),
                 underbarrel = BlueprintPoint(66f, 21.2f),
-                magazine = BlueprintPoint(35f, 24f),
+                magazine = BlueprintPoint(49f, 24f),
                 stock = BlueprintPoint(16f, 21.5f),
+                rearGrip = BlueprintPoint(32f, 28f),
                 laser = BlueprintPoint(68f, 18f),
                 receiverHighlight = BlueprintSegment(25f, 17.5f, 57f, 17.5f),
             ),
@@ -216,8 +244,9 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 barrelEnd = BlueprintPoint(93f, 19.25f),
                 optic = BlueprintPoint(43f, 16f),
                 underbarrel = BlueprintPoint(68f, 20.8f),
-                magazine = BlueprintPoint(28f, 24f),
+                magazine = BlueprintPoint(42f, 24f),
                 stock = BlueprintPoint(14f, 23f),
+                rearGrip = BlueprintPoint(25f, 28f),
                 laser = BlueprintPoint(75f, 18f),
                 receiverHighlight = BlueprintSegment(29f, 17.2f, 57f, 17.2f),
             ),
@@ -258,6 +287,7 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 underbarrel = BlueprintPoint(74f, 19.8f),
                 magazine = BlueprintPoint(50f, 24f),
                 stock = BlueprintPoint(15f, 21.5f),
+                rearGrip = BlueprintPoint(27f, 28f),
                 laser = BlueprintPoint(77f, 16f),
                 receiverHighlight = BlueprintSegment(27f, 14.8f, 64f, 14.8f),
             ),
@@ -294,6 +324,7 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 underbarrel = BlueprintPoint(68f, 21f),
                 magazine = BlueprintPoint(43f, 24f),
                 stock = BlueprintPoint(16f, 23f),
+                rearGrip = BlueprintPoint(26f, 28f),
                 laser = BlueprintPoint(74f, 15f),
                 receiverHighlight = BlueprintSegment(34f, 16.5f, 55f, 16.5f),
             ),
@@ -332,8 +363,9 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 barrelEnd = BlueprintPoint(91f, 18.25f),
                 optic = BlueprintPoint(44f, 15f),
                 underbarrel = BlueprintPoint(72f, 19.8f),
-                magazine = BlueprintPoint(31f, 23f),
+                magazine = BlueprintPoint(46f, 23f),
                 stock = BlueprintPoint(15f, 22.5f),
+                rearGrip = BlueprintPoint(28f, 27.5f),
                 laser = BlueprintPoint(76f, 17f),
                 receiverHighlight = BlueprintSegment(30f, 16.5f, 61f, 16.5f),
             ),
@@ -367,6 +399,7 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 underbarrel = BlueprintPoint(62f, 21f),
                 magazine = BlueprintPoint(30f, 37f),
                 stock = BlueprintPoint(23f, 21f),
+                rearGrip = BlueprintPoint(30f, 29f),
                 laser = BlueprintPoint(64f, 21f),
                 receiverHighlight = BlueprintSegment(27f, 15.8f, 70f, 15.8f),
             ),
@@ -402,8 +435,9 @@ private fun blueprintForClass(silhouetteClass: WeaponSilhouetteClass): WeaponBlu
                 barrelEnd = BlueprintPoint(88f, 18.5f),
                 optic = BlueprintPoint(44f, 15f),
                 underbarrel = BlueprintPoint(72f, 20.2f),
-                magazine = BlueprintPoint(31f, 24f),
+                magazine = BlueprintPoint(47f, 24f),
                 stock = BlueprintPoint(17f, 22f),
+                rearGrip = BlueprintPoint(29f, 28f),
                 laser = BlueprintPoint(75f, 17f),
                 receiverHighlight = BlueprintSegment(27f, 16.5f, 62f, 16.5f),
             ),
@@ -693,6 +727,7 @@ fun WeaponClassSilhouette(
     showGrid: Boolean = true,
     showBlueprintFrame: Boolean = true,
     blueprintAttachments: WeaponBlueprintAttachments = WeaponBlueprintAttachments(),
+    mirrored: Boolean = false,
 ) {
     val silhouetteClass = remember(weaponClass) { resolveWeaponSilhouetteClass(weaponClass) }
     val blueprint = remember(silhouetteClass) { blueprintForClass(silhouetteClass) }
@@ -798,7 +833,10 @@ fun WeaponClassSilhouette(
             val drawW = (w - padX * 2f).coerceAtLeast(1f)
             val drawH = (h - padY * 2f).coerceAtLeast(1f)
 
-            fun mapX(nx: Float): Float = padX + (nx / 100f) * drawW
+            fun mapX(nx: Float): Float {
+                val effectiveNx = if (mirrored) (100f - nx) else nx
+                return padX + (effectiveNx / 100f) * drawW
+            }
             fun mapY(ny: Float): Float = padY + (ny / 44f) * drawH
 
             fun buildComposePath(points: List<BlueprintPoint>): Path = Path().apply {
@@ -916,6 +954,279 @@ fun WeaponClassSilhouette(
             }
         }
     }
+}
+
+/**
+ * Interactive 2.5D hologram wrapper around [WeaponClassSilhouette]:
+ * - Continuous smooth idle float & gentle spatial tilt
+ * - Finger drag gesture tilts/rotates the weapon in 2.5D space and springs back softly on release
+ * - Lightweight tactical perspective depth grid + slow sweeping Cyan scan line
+ */
+@Composable
+fun InteractiveHologramWeaponBlueprint(
+    weaponClass: String,
+    modifier: Modifier = Modifier,
+    accentColor: Color = BrandColors.primary,
+    blueprintAttachments: WeaponBlueprintAttachments = WeaponBlueprintAttachments(),
+    hudBadgeLabel: String = "2.5D HOLO · DRAG",
+    mirrored: Boolean = false,
+    silhouettePadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+    showHudBadge: Boolean = true,
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "WeaponHologramIdle")
+    val idlePhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2.0 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "WeaponHologramPhase",
+    )
+    val scanProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 3400, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "WeaponHologramScanLine",
+    )
+
+    val idleRotY = sin(idlePhase.toDouble()).toFloat() * 8.5f
+    val idleRotX = cos((idlePhase * 0.85f).toDouble()).toFloat() * 3.8f
+    val idleFloatDp = sin((idlePhase * 1.15f).toDouble()).toFloat() * 2.5f
+
+    val dragRotY = remember { Animatable(0f) }
+    val dragRotX = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+
+    Box(
+        modifier = modifier
+            .clip(TacticalShapes.innerTile)
+            .background(ZonePulseColors.surface.copy(alpha = 0.86f))
+            .border(1.dp, accentColor.copy(alpha = 0.42f), TacticalShapes.innerTile)
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        val nextY = (dragRotY.value + dragAmount.x * 0.16f).coerceIn(-34f, 34f)
+                        val nextX = (dragRotX.value - dragAmount.y * 0.16f).coerceIn(-22f, 22f)
+                        scope.launch {
+                            dragRotY.snapTo(nextY)
+                            dragRotX.snapTo(nextX)
+                        }
+                    },
+                    onDragEnd = {
+                        scope.launch {
+                            dragRotY.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow,
+                                ),
+                            )
+                        }
+                        scope.launch {
+                            dragRotX.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow,
+                                ),
+                            )
+                        }
+                    },
+                    onDragCancel = {
+                        scope.launch {
+                            dragRotY.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow,
+                                ),
+                            )
+                        }
+                        scope.launch {
+                            dragRotX.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow,
+                                ),
+                            )
+                        }
+                    },
+                )
+            },
+    ) {
+        // Background tactical depth grid + sweeping Cyan scan line
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) return@Canvas
+
+            // Radial hologram glow behind weapon
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        BrandColors.primary.copy(alpha = 0.14f),
+                        accentColor.copy(alpha = 0.05f),
+                        Color.Transparent,
+                    ),
+                    center = Offset(w * 0.5f, h * 0.5f),
+                    radius = maxOf(w, h) * 0.65f,
+                ),
+            )
+
+            // Subtle tactical depth grid (perspective horizon lines + matrix)
+            val gridColor = BrandColors.primary.copy(alpha = 0.14f)
+            val depthColor = BrandColors.primary.copy(alpha = 0.10f)
+            val cols = 6
+            val rows = 4
+            for (c in 1 until cols) {
+                val x = w * (c.toFloat() / cols)
+                drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
+            }
+            for (r in 1 until rows) {
+                val y = h * (r.toFloat() / rows)
+                drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+            }
+            // Perspective depth rays converging subtly toward center
+            val center = Offset(w * 0.5f, h * 0.52f)
+            listOf(
+                Offset(0f, 0f),
+                Offset(w, 0f),
+                Offset(0f, h),
+                Offset(w, h),
+            ).forEach { corner ->
+                drawLine(
+                    color = depthColor,
+                    start = corner,
+                    end = Offset(
+                        corner.x + (center.x - corner.x) * 0.28f,
+                        corner.y + (center.y - corner.y) * 0.28f,
+                    ),
+                    strokeWidth = 1.2f,
+                )
+            }
+
+            // Sweeping Cyan scan line + soft hologram trail
+            val scanX = w * scanProgress
+            val trailWidth = (w * 0.14f).coerceAtLeast(18.dp.toPx())
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        BrandColors.primary.copy(alpha = 0.22f),
+                    ),
+                    startX = scanX - trailWidth,
+                    endX = scanX,
+                ),
+                topLeft = Offset(scanX - trailWidth, 0f),
+                size = Size(trailWidth, h),
+            )
+            drawLine(
+                color = BrandColors.primary.copy(alpha = 0.72f),
+                start = Offset(scanX, 0f),
+                end = Offset(scanX, h),
+                strokeWidth = 1.6.dp.toPx(),
+            )
+
+            // HUD frame corner brackets
+            val b = 9.dp.toPx()
+            val bracketColor = accentColor.copy(alpha = 0.85f)
+            drawLine(bracketColor, Offset(1f, 1f), Offset(b, 1f), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(1f, 1f), Offset(1f, b), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(w - b, 1f), Offset(w - 1f, 1f), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(w - 1f, 1f), Offset(w - 1f, b), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(1f, h - 1f), Offset(b, h - 1f), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(1f, h - b), Offset(1f, h - 1f), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(w - b, h - 1f), Offset(w - 1f, h - 1f), strokeWidth = 1.6f)
+            drawLine(bracketColor, Offset(w - 1f, h - b), Offset(w - 1f, h - 1f), strokeWidth = 1.6f)
+        }
+
+        // Depth echo layer for 2.5D parallax feel
+        WeaponClassSilhouette(
+            weaponClass = weaponClass,
+            accentColor = BrandColors.primary.copy(alpha = 0.24f),
+            showGrid = false,
+            showBlueprintFrame = false,
+            blueprintAttachments = blueprintAttachments,
+            mirrored = mirrored,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(silhouettePadding)
+                .graphicsLayer {
+                    cameraDistance = 12f * density
+                    rotationY = (idleRotY + dragRotY.value) * 0.75f
+                    rotationX = (idleRotX + dragRotX.value) * 0.75f
+                    translationY = idleFloatDp.dp.toPx() + 4.dp.toPx()
+                    translationX = -((idleRotY + dragRotY.value) * 0.35f)
+                },
+        )
+
+        // Primary crisp 2.5D hologram weapon blueprint
+        WeaponClassSilhouette(
+            weaponClass = weaponClass,
+            accentColor = accentColor,
+            showGrid = false,
+            showBlueprintFrame = false,
+            blueprintAttachments = blueprintAttachments,
+            mirrored = mirrored,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(silhouettePadding)
+                .graphicsLayer {
+                    cameraDistance = 12f * density
+                    rotationY = idleRotY + dragRotY.value
+                    rotationX = idleRotX + dragRotX.value
+                    translationY = idleFloatDp.dp.toPx()
+                },
+        )
+
+        if (showHudBadge && hudBadgeLabel.isNotBlank()) {
+            Text(
+                text = hudBadgeLabel,
+                style = TacticalType.kicker.copy(fontSize = 8.5.sp),
+                color = BrandColors.primary.copy(alpha = 0.78f),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+            )
+        }
+    }
+}
+
+internal fun gunsmithAnchorNormalized(
+    weaponClass: String,
+    slotId: String,
+    hasLongBarrel: Boolean = false,
+    mirrored: Boolean = true,
+): Offset {
+    val spec = blueprintForClass(resolveWeaponSilhouetteClass(weaponClass))
+    val a = spec.anchors
+    val rawPoint = when (slotId.trim().uppercase()) {
+        "MUZZLE" -> BlueprintPoint(
+            x = (a.muzzle.x + if (hasLongBarrel) 3.5f else 0f).coerceAtMost(95f),
+            y = a.muzzle.y,
+        )
+        "BARREL" -> BlueprintPoint(
+            x = (a.barrelStart.x + a.barrelEnd.x) * 0.5f,
+            y = a.barrelStart.y - 1.5f,
+        )
+        "OPTIC" -> a.optic
+        "UNDERBARREL" -> a.underbarrel
+        "MAGAZINE" -> BlueprintPoint(a.magazine.x, a.magazine.y + 4.5f)
+        "STOCK" -> BlueprintPoint(a.stock.x, a.stock.y - 1.8f)
+        "REAR_GRIP" -> a.rearGrip
+        "LASER" -> a.laser
+        else -> BlueprintPoint(50f, 22f)
+    }
+    val effectiveNx = if (mirrored) (100f - rawPoint.x) else rawPoint.x
+    val fx = (0.08f + (effectiveNx / 100f) * 0.84f).coerceIn(0f, 1f)
+    val fy = (0.12f + (rawPoint.y / 44f) * 0.76f).coerceIn(0f, 1f)
+    return Offset(fx, fy)
 }
 
 fun drawWeaponSilhouetteOnNativeCanvas(

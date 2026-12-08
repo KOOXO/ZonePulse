@@ -49,8 +49,20 @@ class UserStateDataStoreTest {
         assertEquals(ScannerReticleStyle.CORNERS, state.settings.reticleStyle)
         assertEquals(ScannerReticleColor.HUD_ACCENT, state.settings.reticleColor)
         assertEquals(GamingPlatform.UNSET, state.settings.platform)
-        assertEquals(GameMode.Resurgence, state.context.selectedMode)
-        assertEquals("rebirth-res", state.context.selectedMapId)
+        assertEquals(GameMode.BattleRoyale, state.context.selectedMode)
+        assertEquals("hajin-br", state.context.selectedMapId)
+    }
+
+    @Test
+    fun persistedResurgenceContextIsMigratedToSelectableBattleRoyale() {
+        val context = PersistedGameContext.validated(
+            modeName = GameMode.Resurgence.name,
+            mapId = "rebirth-res",
+            patchId = null,
+        )
+
+        assertEquals(GameMode.BattleRoyale, context.selectedMode)
+        assertEquals("hajin-br", context.selectedMapId)
     }
 
     @Test

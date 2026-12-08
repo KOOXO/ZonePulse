@@ -1,5 +1,6 @@
 package com.zonepulse.app.ui.arsenal
 
+import android.content.ClipData
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,18 +24,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.ClipEntry
 import com.zonepulse.app.ui.components.EmptyIntelState
+import com.zonepulse.app.ui.components.OperatorAvatarBadge
 import com.zonepulse.app.ui.components.performTacticalHaptic
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,6 +52,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -88,6 +99,7 @@ import com.zonepulse.app.arsenal.evaluateMetaScore
 import com.zonepulse.app.data.CatalogRepository
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.OfficialCatalogSeeder
+import com.zonepulse.app.data.account.OperatorAvatar
 import com.zonepulse.app.ui.components.StatusPill
 import com.zonepulse.app.ui.components.TacticalCard
 import com.zonepulse.app.ui.theme.BrandColors
@@ -100,12 +112,14 @@ import java.time.LocalDate
 import java.util.UUID
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WeaponDossierSheet(
     weapon: MetaWeaponItem,
     buildsForWeapon: List<MetaBuildItem>,
+    modeId: String,
     modeLabel: String,
     onCustomizeCopy: (MetaBuildItem) -> Unit,
     onCreateLoadoutForWeapon: (MetaWeaponItem) -> Unit,
@@ -117,20 +131,29 @@ internal fun WeaponDossierSheet(
     onToggleFavoriteBuild: ((String) -> Unit)? = null,
     weaponPulseVotes: Map<String, Int> = emptyMap(),
     onSetWeaponPulseVote: ((Int) -> Unit)? = null,
+    availableSetups: List<AttachedLoadoutSetup> = emptyList(),
+    onSaveQuickSetup: ((setupName: String, slots: List<CatalogRepository.CustomBuildSlotInput>) -> Unit)? = null,
+    onAdoptSetup: ((AttachedLoadoutSetup) -> Unit)? = null,
     comments: List<CommunityComment> = emptyList(),
-    onAddComment: (text: String, tags: List<String>) -> Unit = { _, _ -> },
+    onAddComment: suspend (text: String, tags: List<String>, attachedSetup: AttachedLoadoutSetup?) -> CommunityCommentSubmitResult = { _, _, _ ->
+        CommunityCommentSubmitResult(shouldClearInput = true)
+    },
     onToggleCommentUpvote: (commentId: String) -> Unit = {},
+    isLoadingComments: Boolean = false,
+    cloudSessionActive: Boolean = false,
+    activeOperatorName: String? = null,
+    activeOperatorAvatarId: String? = null,
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboard.current
     val haptic = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
     var isSharingCard by remember { mutableStateOf(false) }
-    var selectedBuildIdx by remember(weapon.id, buildsForWeapon.size) { mutableIntStateOf(0) }
-    val activeBuild = buildsForWeapon.getOrNull(selectedBuildIdx) ?: buildsForWeapon.firstOrNull()
-    val nonApexCompatibleAttachments = remember(weapon.compatibleAttachments) {
-        weapon.compatibleAttachments.filterNot(MetaAttachmentOption::isApex)
+    var showQuickSetupDialog by rememberSaveable(weapon.id) { mutableStateOf(false) }
+    var selectedBuildIdx by remember(weapon.id, modeId, buildsForWeapon) {
+        mutableIntStateOf(preferredMetaBuildIndex(buildsForWeapon, modeId))
     }
-
+    val activeBuild = buildsForWeapon.getOrNull(selectedBuildIdx) ?: buildsForWeapon.firstOrNull()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = ZonePulseColors.surface,
@@ -222,35 +245,170 @@ internal fun WeaponDossierSheet(
                 }
             }
 
-            // Prominent Gunsmith Blueprint Silhouette Header (reflects active build attachments live)
-            val activeBlueprintAttachments = remember(activeBuild) {
-                if (activeBuild != null) {
-                    WeaponBlueprintAttachments.fromBuildAttachments(activeBuild.attachments)
-                } else {
-                    WeaponBlueprintAttachments()
+            // Interactive Gunsmith Blueprint Silhouette Header (live editable hotspot pins)
+            val initialSlotMap = remember(weapon.id, activeBuild?.id, activeBuild?.attachments) {
+                activeBuild?.attachments
+                    .orEmpty()
+                    .filterNot(MetaBuildAttachmentItem::isApex)
+                    .associate { att ->
+                        att.slotId.uppercase() to CatalogRepository.CustomBuildSlotInput(
+                            slotId = att.slotId.uppercase(),
+                            attachmentName = att.attachmentName,
+                            existingAttachmentId = att.attachmentId.takeIf { it.isNotBlank() },
+                        )
+                    }
+            }
+            val draftSlotMap = remember(weapon.id, activeBuild?.id) {
+                mutableStateMapOf<String, CatalogRepository.CustomBuildSlotInput>().apply {
+                    putAll(initialSlotMap)
                 }
             }
-            val blueprintAccent = if (weapon.compatibleApex.isNotEmpty() || activeBuild?.hasApexAttachment == true) {
+            var savedCustomBannerName by remember(weapon.id, activeBuild?.id) {
+                mutableStateOf<String?>(null)
+            }
+            val activeApexAttachment = remember(activeBuild) {
+                activeBuild?.attachments?.firstOrNull(MetaBuildAttachmentItem::isApex)
+            }
+            val blockedSlotIds = activeApexAttachment?.blockedSlotIds.orEmpty()
+            val isDraftModified = remember(draftSlotMap.toMap(), initialSlotMap) {
+                val draftNormalized = draftSlotMap.entries.associate { (k, v) ->
+                    k.uppercase() to v.attachmentName.trim().lowercase()
+                }
+                val initialNormalized = initialSlotMap.entries.associate { (k, v) ->
+                    k.uppercase() to v.attachmentName.trim().lowercase()
+                }
+                draftNormalized != initialNormalized
+            }
+            val blueprintAccent = if (activeBuild?.hasApexAttachment == true) {
                 TacticalPalette.apexGold
             } else {
                 BrandColors.primary
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.meta_dossier_blueprint_kicker),
                     style = TacticalType.kicker.copy(fontSize = 9.5.sp),
                     color = blueprintAccent,
                 )
-                WeaponClassSilhouette(
+                InteractiveGunsmithBlueprint(
+                    weapon = weapon,
                     weaponClass = weapon.weaponClass,
-                    accentColor = blueprintAccent,
-                    showGrid = true,
-                    showBlueprintFrame = true,
-                    blueprintAttachments = activeBlueprintAttachments,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(86.dp),
+                    selectedSlots = draftSlotMap,
+                    extraPresetAttachments = activeBuild?.attachments.orEmpty(),
+                    blockedSlotIds = blockedSlotIds,
+                    hasApexConversion = activeBuild?.hasApexAttachment == true,
+                    onSlotSelected = { slotId, selection ->
+                        val key = slotId.uppercase()
+                        if (selection == null) {
+                            draftSlotMap.remove(key)
+                        } else {
+                            draftSlotMap[key] = selection
+                        }
+                        savedCustomBannerName = null
+                    },
                 )
+                MetaMetricsBar(
+                    ttkMs = activeBuild?.ttkMs,
+                    pickRatePercent = activeBuild?.pickRatePercent,
+                    easeScore = activeBuild?.easeScore,
+                )
+                RecoilPatternCard(
+                    baseRise = activeBuild?.baseRecoilRise,
+                    baseDrift = activeBuild?.baseRecoilDrift,
+                    baseSpread = activeBuild?.baseRecoilSpread,
+                    metaRise = activeBuild?.metaRecoilRise,
+                    metaDrift = activeBuild?.metaRecoilDrift,
+                    metaSpread = activeBuild?.metaRecoilSpread,
+                )
+                if (onSaveQuickSetup != null && isDraftModified) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (draftSlotMap.isNotEmpty()) {
+                            val customName = if (activeBuild != null) {
+                                "${activeBuild.label} Custom"
+                            } else {
+                                "${weapon.name} Custom"
+                            }
+                            Button(
+                                onClick = {
+                                    performTacticalHaptic(haptic)
+                                    val slotsToSave = draftSlotMap.values
+                                        .take(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS)
+                                    onSaveQuickSetup(customName, slotsToSave)
+                                    savedCustomBannerName = customName
+                                },
+                                modifier = Modifier.weight(1f),
+                                shape = TacticalShapes.innerTile,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = BrandColors.primary,
+                                    contentColor = ZonePulseColors.background,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BookmarkAdd,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.meta_gunsmith_save_custom_btn),
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                draftSlotMap.clear()
+                                draftSlotMap.putAll(initialSlotMap)
+                                savedCustomBannerName = null
+                            },
+                            shape = TacticalShapes.innerTile,
+                            border = BorderStroke(1.dp, ZonePulseColors.borderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = ZonePulseColors.muted),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.meta_gunsmith_reset_draft_btn),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                if (!savedCustomBannerName.isNullOrBlank()) {
+                    Surface(
+                        shape = TacticalShapes.innerTile,
+                        color = TacticalPalette.signalTint,
+                        border = BorderStroke(1.dp, TacticalPalette.signalBorder),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = ZonePulseColors.signal,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.meta_gunsmith_saved_banner,
+                                    savedCustomBannerName.orEmpty(),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ZonePulseColors.signal,
+                            )
+                        }
+                    }
+                }
             }
 
             // Community Pulse (strictly separated from objective MetaScore)
@@ -265,11 +423,51 @@ internal fun WeaponDossierSheet(
             HorizontalDivider(color = ZonePulseColors.border)
 
             // 1. Verified Meta Loadouts & Equipped Attachments (Top Priority)
-            Text(
-                text = stringResource(R.string.meta_dossier_loadouts_title),
-                style = TacticalType.kicker,
-                color = ZonePulseColors.amber,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.meta_dossier_loadouts_title),
+                    style = TacticalType.kicker,
+                    color = ZonePulseColors.amber,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onSaveQuickSetup != null) {
+                    Surface(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            showQuickSetupDialog = true
+                        },
+                        shape = TacticalShapes.pill,
+                        color = BrandColors.primaryTint,
+                        border = BorderStroke(1.dp, BrandColors.primaryBorder),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Build,
+                                contentDescription = null,
+                                tint = BrandColors.primary,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.meta_dossier_quick_setup_btn),
+                                style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                                color = BrandColors.primary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+            }
 
             if (activeBuild != null) {
                 if (buildsForWeapon.size > 1) {
@@ -303,14 +501,6 @@ internal fun WeaponDossierSheet(
                     }
                 }
 
-                val tierRes = when {
-                    activeBuild.isUserCustom -> R.string.meta_build_evidence_custom
-                    activeBuild.recommendationTier.equals("RECOMMENDED", ignoreCase = true) ->
-                        R.string.meta_tier_recommended
-                    activeBuild.recommendationTier.equals("ALTERNATIVE", ignoreCase = true) ->
-                        R.string.meta_tier_alternative
-                    else -> R.string.meta_build_evidence_editorial
-                }
                 val activeScoreText = activeBuild.scoreResult.score?.toString() ?: "—"
                 val activeRoleLabel = stringResource(activeBuild.roleFilter.labelRes)
                 val activeSlotsShare = if (activeBuild.attachments.isEmpty()) {
@@ -357,192 +547,113 @@ internal fun WeaponDossierSheet(
                                     fontWeight = FontWeight.Bold,
                                     color = ZonePulseColors.text,
                                 )
-                                val slotCountText = pluralStringResource(
-                                    R.plurals.meta_build_slots_count,
-                                    activeBuild.attachments.size,
-                                    activeBuild.attachments.size,
-                                )
                                 Text(
-                                    text = "$modeLabel · $activeRoleLabel · $slotCountText",
+                                    text = "$modeLabel · $activeRoleLabel",
                                     style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
                                     color = ZonePulseColors.muted,
                                 )
                             }
-                            Column(
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                            if (onToggleFavoriteBuild != null) {
+                                val isBuildFav = activeBuild.id in favoriteBuildIds
+                                Surface(
+                                    onClick = {
+                                        performTacticalHaptic(haptic)
+                                        onToggleFavoriteBuild(activeBuild.id)
+                                    },
+                                    shape = TacticalShapes.pill,
+                                    color = if (isBuildFav) TacticalPalette.goldTint else ZonePulseColors.surface,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isBuildFav) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
+                                    ),
                                 ) {
-                                    if (onToggleFavoriteBuild != null) {
-                                        val isBuildFav = activeBuild.id in favoriteBuildIds
-                                        Surface(
-                                            onClick = {
-                                                performTacticalHaptic(haptic)
-                                                onToggleFavoriteBuild(activeBuild.id)
-                                            },
-                                            shape = TacticalShapes.pill,
-                                            color = if (isBuildFav) TacticalPalette.goldTint else ZonePulseColors.surface,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (isBuildFav) TacticalPalette.goldBorder else ZonePulseColors.borderStrong,
-                                            ),
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isBuildFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                                contentDescription = stringResource(R.string.meta_build_favorite_cd, activeBuild.label),
-                                                tint = if (isBuildFav) TacticalPalette.apexGold else ZonePulseColors.muted,
-                                                modifier = Modifier
-                                                    .padding(4.dp)
-                                                    .size(14.dp),
-                                            )
-                                        }
-                                    }
-                                    StatusPill(
-                                        text = stringResource(tierRes),
-                                        containerColor = if (activeBuild.isUserCustom) {
-                                            TacticalPalette.amberTint
-                                        } else {
-                                            TacticalPalette.signalTint
-                                        },
-                                        borderColor = if (activeBuild.isUserCustom) {
-                                            TacticalPalette.amberBorder
-                                        } else {
-                                            TacticalPalette.signalBorder
-                                        },
-                                        contentColor = if (activeBuild.isUserCustom) {
-                                            ZonePulseColors.amber
-                                        } else {
-                                            ZonePulseColors.signal
-                                        },
+                                    Icon(
+                                        imageVector = if (isBuildFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                        contentDescription = stringResource(R.string.meta_build_favorite_cd, activeBuild.label),
+                                        tint = if (isBuildFav) TacticalPalette.apexGold else ZonePulseColors.muted,
+                                        modifier = Modifier
+                                            .padding(5.dp)
+                                            .size(16.dp),
                                     )
                                 }
-                                Text(
-                                    text = stringResource(R.string.meta_top5_score_badge, activeScoreText),
-                                    style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
-                                    color = if (activeBuild.scoreResult.score != null) {
-                                        ZonePulseColors.signal
-                                    } else {
-                                        ZonePulseColors.muted
-                                    },
-                                )
                             }
                         }
 
-                        if (activeBuild.focusLabel.isNotBlank() || activeBuild.rationale.isNotBlank()) {
+                        activeBuild.focusLabel.ifBlank { activeBuild.rationale }
+                            .takeIf(String::isNotBlank)?.let { description ->
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ZonePulseColors.muted,
+                                lineHeight = 18.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        activeBuild.buildCode?.takeIf(String::isNotBlank)?.let { buildCode ->
+                            var isBuildCodeCopied by remember(activeBuild.id, buildCode) {
+                                mutableStateOf(false)
+                            }
                             Surface(
                                 shape = TacticalShapes.innerTile,
                                 color = ZonePulseColors.surface,
                                 border = BorderStroke(1.dp, ZonePulseColors.border),
                             ) {
-                                Column(
+                                Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(10.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(
-                                        text = activeBuild.focusLabel.ifBlank {
-                                            stringResource(R.string.meta_dossier_rationale_label)
-                                        },
-                                        style = TacticalType.kicker.copy(fontSize = 10.sp),
-                                        color = ZonePulseColors.amber,
-                                    )
-                                    if (activeBuild.rationale.isNotBlank()) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
                                         Text(
-                                            text = activeBuild.rationale,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = ZonePulseColors.text.copy(alpha = 0.9f),
-                                            lineHeight = 18.sp,
+                                            text = stringResource(R.string.meta_build_code_label),
+                                            style = TacticalType.kicker.copy(fontSize = 9.sp),
+                                            color = ZonePulseColors.muted,
+                                        )
+                                        Text(
+                                            text = buildCode,
+                                            style = TacticalType.telemetry,
+                                            color = ZonePulseColors.text,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
-                                }
-                            }
-                        }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                text = stringResource(R.string.meta_build_slots_title),
-                                style = TacticalType.kicker.copy(fontSize = 10.sp),
-                                color = ZonePulseColors.muted,
-                            )
-                            if (activeBuild.attachments.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.meta_build_no_slots),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = ZonePulseColors.muted,
-                                )
-                            } else {
-                                activeBuild.attachments.forEach { slot ->
-                                    Surface(
-                                        shape = TacticalShapes.innerTile,
-                                        color = if (slot.isApex) TacticalPalette.goldTint.copy(alpha = 0.3f) else ZonePulseColors.surface,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (slot.isApex) TacticalPalette.goldBorder else ZonePulseColors.border,
-                                        ),
+                                    OutlinedButton(
+                                        onClick = {
+                                            coroutineScope.launch {
+                                                clipboard.setClipEntry(
+                                                    ClipEntry(ClipData.newPlainText("MW4 Build Code", buildCode)),
+                                                )
+                                                isBuildCodeCopied = true
+                                                delay(1_500)
+                                                isBuildCodeCopied = false
+                                            }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp),
+                                        shape = TacticalShapes.pill,
+                                        border = BorderStroke(1.dp, BrandColors.primaryBorder),
                                     ) {
-                                        Column(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.weight(1f),
-                                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                                ) {
-                                                    Text(
-                                                        text = if (slot.isApex) {
-                                                            "⚡ ${stringResource(R.string.meta_apex_conversion_badge)}"
-                                                        } else {
-                                                            localizedSlotName(slot.slotId)
-                                                        },
-                                                        style = TacticalType.kicker.copy(fontSize = 9.5.sp),
-                                                        color = if (slot.isApex) TacticalPalette.apexGold else ZonePulseColors.amber,
-                                                    )
-                                                    Text(
-                                                        text = slot.attachmentName,
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = ZonePulseColors.text,
-                                                    )
-                                                    if (slot.effect.isNotBlank()) {
-                                                        Text(
-                                                            text = slot.effect,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color = ZonePulseColors.muted,
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            if (slot.blockedSlotIds.isNotEmpty()) {
-                                                FlowRow(
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                                ) {
-                                                    slot.blockedSlotIds.sorted().forEach { blockedId ->
-                                                        StatusPill(
-                                                            text = stringResource(
-                                                                R.string.meta_apex_slot_blocked_badge,
-                                                                localizedSlotName(blockedId),
-                                                            ),
-                                                            containerColor = TacticalPalette.dangerTint,
-                                                            borderColor = TacticalPalette.dangerBorder,
-                                                            contentColor = ZonePulseColors.danger,
-                                                            icon = Icons.Rounded.Block,
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
+                                        Icon(
+                                            imageVector = if (isBuildCodeCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(13.dp),
+                                            tint = BrandColors.primary,
+                                        )
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(
+                                            text = stringResource(
+                                                if (isBuildCodeCopied) R.string.meta_build_code_copied
+                                                else R.string.meta_build_code_copy
+                                            ),
+                                            style = TacticalType.kicker.copy(fontSize = 9.sp),
+                                            color = BrandColors.primary,
+                                            maxLines = 1,
+                                        )
                                     }
                                 }
                             }
@@ -664,57 +775,18 @@ internal fun WeaponDossierSheet(
                 comments = comments,
                 onAddComment = onAddComment,
                 onToggleUpvote = onToggleCommentUpvote,
+                isLoadingComments = isLoadingComments,
+                cloudSessionActive = cloudSessionActive,
+                activeOperatorName = activeOperatorName,
+                activeOperatorAvatarId = activeOperatorAvatarId,
+                availableSetups = availableSetups,
+                onAdoptSetup = onAdoptSetup,
+                onOpenQuickSetupBuilder = if (onSaveQuickSetup != null) {
+                    { showQuickSetupDialog = true }
+                } else {
+                    null
+                },
             )
-
-            if (nonApexCompatibleAttachments.isNotEmpty()) {
-                HorizontalDivider(color = ZonePulseColors.border)
-                Text(
-                    text = stringResource(R.string.meta_dossier_compatible_attachments_title),
-                    style = TacticalType.kicker,
-                    color = ZonePulseColors.amber,
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    nonApexCompatibleAttachments.forEach { option ->
-                        Surface(
-                            shape = TacticalShapes.innerTile,
-                            color = ZonePulseColors.raised,
-                            border = BorderStroke(1.dp, ZonePulseColors.border),
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                ) {
-                                    Text(
-                                        text = localizedSlotName(option.slotId),
-                                        style = TacticalType.kicker.copy(fontSize = 9.5.sp),
-                                        color = ZonePulseColors.amber,
-                                    )
-                                    Text(
-                                        text = option.name,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = ZonePulseColors.text,
-                                    )
-                                    if (option.effect.isNotBlank()) {
-                                        Text(
-                                            text = option.effect,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = ZonePulseColors.muted,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
             if (weapon.compatibleApex.isNotEmpty()) {
                 HorizontalDivider(color = ZonePulseColors.border)
@@ -898,6 +970,150 @@ internal fun WeaponDossierSheet(
             }
         }
     }
+
+    if (showQuickSetupDialog && onSaveQuickSetup != null) {
+        QuickWeaponSetupDialog(
+            weapon = weapon,
+            onSave = { setupName, slotInputs ->
+                onSaveQuickSetup(setupName, slotInputs)
+                showQuickSetupDialog = false
+            },
+            onDismiss = { showQuickSetupDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun QuickWeaponSetupDialog(
+    weapon: MetaWeaponItem,
+    onSave: (setupName: String, slots: List<CatalogRepository.CustomBuildSlotInput>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val defaultName = stringResource(R.string.meta_quick_setup_default_name, weapon.name)
+    var setupName by rememberSaveable(weapon.id) { mutableStateOf(defaultName) }
+    val selectedSlots = remember(weapon.id) {
+        mutableStateMapOf<String, CatalogRepository.CustomBuildSlotInput>()
+    }
+    val activeSlotCount = selectedSlots.size
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ZonePulseColors.surface,
+        titleContentColor = ZonePulseColors.text,
+        textContentColor = ZonePulseColors.text,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.meta_quick_setup_kicker),
+                        style = TacticalType.kicker,
+                        color = BrandColors.primary,
+                    )
+                    StatusPill(
+                        text = stringResource(
+                            R.string.meta_quick_setup_slots_count,
+                            activeSlotCount.coerceAtMost(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS),
+                        ),
+                        containerColor = if (activeSlotCount >= CommunityCommentCodec.MAX_SETUP_ATTACHMENTS) {
+                            TacticalPalette.amberTint
+                        } else {
+                            BrandColors.primaryTint
+                        },
+                        borderColor = if (activeSlotCount >= CommunityCommentCodec.MAX_SETUP_ATTACHMENTS) {
+                            TacticalPalette.amberBorder
+                        } else {
+                            BrandColors.primaryBorder
+                        },
+                        contentColor = if (activeSlotCount >= CommunityCommentCodec.MAX_SETUP_ATTACHMENTS) {
+                            ZonePulseColors.amber
+                        } else {
+                            BrandColors.primary
+                        },
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.meta_quick_setup_title, weapon.name),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = ZonePulseColors.text,
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = setupName,
+                    onValueChange = { setupName = it },
+                    label = { Text(stringResource(R.string.meta_quick_setup_name_label)) },
+                    singleLine = true,
+                    shape = TacticalShapes.innerTile,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = ZonePulseColors.raised,
+                        unfocusedContainerColor = ZonePulseColors.raised,
+                        focusedBorderColor = BrandColors.primaryBorder,
+                        unfocusedBorderColor = ZonePulseColors.border,
+                        focusedTextColor = ZonePulseColors.text,
+                        unfocusedTextColor = ZonePulseColors.text,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                InteractiveGunsmithBlueprint(
+                    weapon = weapon,
+                    weaponClass = weapon.weaponClass,
+                    selectedSlots = selectedSlots,
+                    onSlotSelected = { slotId, selection ->
+                        val key = slotId.uppercase()
+                        if (selection == null) {
+                            selectedSlots.remove(key)
+                        } else {
+                            selectedSlots[key] = selection
+                        }
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            val chosenSlots = selectedSlots.values
+                .take(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS)
+            Button(
+                onClick = {
+                    performTacticalHaptic(haptic)
+                    onSave(setupName.trim().ifEmpty { defaultName }, chosenSlots)
+                },
+                enabled = chosenSlots.isNotEmpty() && setupName.isNotBlank(),
+                shape = TacticalShapes.pill,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BrandColors.primary,
+                    contentColor = ZonePulseColors.background,
+                ),
+            ) {
+                Text(
+                    text = stringResource(R.string.meta_quick_setup_save_btn),
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.account_cancel_btn),
+                    color = ZonePulseColors.muted,
+                )
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -938,7 +1154,7 @@ internal fun CustomLoadoutEditorSheet(
         mutableStateOf(
             when (seedBuild?.modeId) {
                 "BATTLE_ROYALE" -> GameMode.BattleRoyale
-                "RESURGENCE" -> GameMode.Resurgence
+                "RESURGENCE" -> initialMode.takeIf { it in GameMode.selectableModes } ?: GameMode.BattleRoyale
                 "DMZ" -> GameMode.Dmz
                 else -> initialMode
             },
@@ -1158,14 +1374,14 @@ internal fun CustomLoadoutEditorSheet(
                     color = ZonePulseColors.muted,
                 )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    GameMode.entries.forEachIndexed { index, mode ->
+                    GameMode.selectableModes.forEachIndexed { index, mode ->
                         val selected = mode == selectedMode
                         SegmentedButton(
                             selected = selected,
                             onClick = { selectedMode = mode },
                             shape = SegmentedButtonDefaults.itemShape(
                                 index = index,
-                                count = GameMode.entries.size,
+                                count = GameMode.selectableModes.size,
                                 baseShape = TacticalShapes.innerTile,
                             ),
                             colors = SegmentedButtonDefaults.colors(
@@ -1297,9 +1513,7 @@ internal fun CustomLoadoutEditorSheet(
                 GunsmithSlot.entries.forEach { slot ->
                     val isBlocked = slot.id in blockedSlots
                     val quickPicks = remember(selectedWeapon, slot.id) {
-                        selectedWeapon?.compatibleAttachments
-                            ?.filter { !it.isApex && it.slotId.equals(slot.id, ignoreCase = true) }
-                            .orEmpty()
+                        GunsmithAttachmentCatalog.optionsForWeaponSlot(selectedWeapon, slot)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         OutlinedTextField(
@@ -2147,20 +2361,34 @@ private fun CompareMetricRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CommunityCommentsSection(
     weaponId: String,
     weaponName: String,
     comments: List<CommunityComment>,
-    onAddComment: (text: String, tags: List<String>) -> Unit,
+    onAddComment: suspend (text: String, tags: List<String>, attachedSetup: AttachedLoadoutSetup?) -> CommunityCommentSubmitResult,
     onToggleUpvote: (commentId: String) -> Unit,
     modifier: Modifier = Modifier,
+    isLoadingComments: Boolean = false,
+    cloudSessionActive: Boolean = false,
+    activeOperatorName: String? = null,
+    activeOperatorAvatarId: String? = null,
+    availableSetups: List<AttachedLoadoutSetup> = emptyList(),
+    onAdoptSetup: ((AttachedLoadoutSetup) -> Unit)? = null,
+    onOpenQuickSetupBuilder: (() -> Unit)? = null,
 ) {
     val haptic = LocalHapticFeedback.current
     val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    val coroutineScope = rememberCoroutineScope()
     var sortOrder by rememberSaveable(weaponId) { mutableStateOf(CommentSortOrder.TOP) }
     var selectedTags by remember(weaponId) { mutableStateOf(setOf<String>()) }
     var newCommentText by rememberSaveable(weaponId) { mutableStateOf("") }
+    var attachedSetup by remember(weaponId) { mutableStateOf<AttachedLoadoutSetup?>(null) }
+    var showSetupPicker by remember(weaponId) { mutableStateOf(false) }
+    var adoptedCommentIds by remember(weaponId) { mutableStateOf(setOf<String>()) }
+    var isSubmitting by remember(weaponId) { mutableStateOf(false) }
+    var feedbackNotice by remember(weaponId) { mutableStateOf<Pair<String, Boolean>?>(null) }
 
     val sortedComments = remember(comments, sortOrder) {
         CommunityCommentCodec.sortComments(comments, sortOrder)
@@ -2172,46 +2400,70 @@ internal fun CommunityCommentsSection(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.meta_comments_section_title),
                 style = TacticalType.kicker,
                 color = ZonePulseColors.amber,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilterChip(
-                    selected = sortOrder == CommentSortOrder.TOP,
-                    onClick = {
-                        performTacticalHaptic(haptic)
-                        sortOrder = CommentSortOrder.TOP
-                    },
-                    shape = TacticalShapes.innerTile,
-                    label = { Text(stringResource(R.string.meta_comments_sort_top), fontSize = 10.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = TacticalPalette.amberTint,
-                        selectedLabelColor = ZonePulseColors.amber,
-                    ),
+                listOf(
+                    CommentSortOrder.TOP to R.string.meta_comments_sort_top,
+                    CommentSortOrder.NEWEST to R.string.meta_comments_sort_newest,
+                ).forEach { (order, labelRes) ->
+                    val isSelected = sortOrder == order
+                    Surface(
+                        selected = isSelected,
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            sortOrder = order
+                        },
+                        shape = TacticalShapes.innerTile,
+                        color = if (isSelected) TacticalPalette.amberTint else ZonePulseColors.raised,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) TacticalPalette.amberBorder else ZonePulseColors.border,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(labelRes),
+                            fontSize = 10.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) ZonePulseColors.amber else ZonePulseColors.muted,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        if (isLoadingComments) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = BrandColors.primary,
+                    trackColor = ZonePulseColors.raised,
                 )
-                FilterChip(
-                    selected = sortOrder == CommentSortOrder.NEWEST,
-                    onClick = {
-                        performTacticalHaptic(haptic)
-                        sortOrder = CommentSortOrder.NEWEST
-                    },
-                    shape = TacticalShapes.innerTile,
-                    label = { Text(stringResource(R.string.meta_comments_sort_newest), fontSize = 10.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = TacticalPalette.amberTint,
-                        selectedLabelColor = ZonePulseColors.amber,
-                    ),
+                Text(
+                    text = stringResource(R.string.meta_comments_loading),
+                    style = TacticalType.telemetry.copy(fontSize = 10.sp),
+                    color = ZonePulseColors.muted,
                 )
             }
         }
 
-        if (sortedComments.isEmpty()) {
+        if (sortedComments.isEmpty() && !isLoadingComments) {
             EmptyIntelState(
                 icon = Icons.Rounded.ChatBubbleOutline,
                 title = stringResource(R.string.meta_comments_empty_title),
@@ -2224,6 +2476,16 @@ internal fun CommunityCommentsSection(
                 val formattedTime = remember(comment.createdAtEpochMs, locale) {
                     CommunityCommentCodec.formatTimestamp(comment.createdAtEpochMs, locale)
                 }
+                val resolvedAvatar = remember(comment.avatarId) {
+                    comment.avatarId?.let { OperatorAvatar.fromId(it) }
+                }
+                val displayAuthor = remember(comment.author, comment.isCloud) {
+                    if (comment.isCloud && !comment.author.startsWith("@")) {
+                        "@${comment.author}"
+                    } else {
+                        comment.author
+                    }
+                }
                 TacticalCard(
                     borderColor = ZonePulseColors.borderStrong,
                 ) {
@@ -2233,14 +2495,38 @@ internal fun CommunityCommentsSection(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = "${comment.author} · $formattedTime",
-                                style = TacticalType.kicker.copy(fontSize = 10.sp),
-                                color = BrandColors.primary,
-                            )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (resolvedAvatar != null) {
+                                    OperatorAvatarBadge(avatar = resolvedAvatar)
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        text = displayAuthor,
+                                        style = TacticalType.kicker.copy(fontSize = 10.5.sp),
+                                        color = BrandColors.primary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = if (resolvedAvatar != null) {
+                                            "${resolvedAvatar.label.uppercase()} · $formattedTime"
+                                        } else {
+                                            formattedTime
+                                        },
+                                        style = TacticalType.telemetry.copy(fontSize = 9.5.sp),
+                                        color = ZonePulseColors.muted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                             Surface(
                                 onClick = {
                                     performTacticalHaptic(haptic)
@@ -2257,18 +2543,49 @@ internal fun CommunityCommentsSection(
                                     text = "👍 ${stringResource(R.string.meta_comments_upvote_btn, comment.upvotes)}",
                                     style = TacticalType.kicker.copy(fontSize = 9.5.sp),
                                     color = if (comment.isUpvotedByMe) ZonePulseColors.signal else ZonePulseColors.muted,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 )
                             }
                         }
 
-                        if (comment.tags.isNotEmpty()) {
+                        val statusBadgeLabel = when (comment.status) {
+                            "PENDING" -> stringResource(R.string.meta_comments_status_pending)
+                            "REJECTED" -> stringResource(R.string.meta_comments_status_rejected)
+                            "REMOVED" -> stringResource(R.string.meta_comments_status_removed)
+                            else -> null
+                        }
+
+                        if (comment.tags.isNotEmpty() || statusBadgeLabel != null) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (statusBadgeLabel != null) {
+                                    val isDangerStatus = comment.status == "REJECTED" || comment.status == "REMOVED"
+                                    StatusPill(
+                                        text = statusBadgeLabel,
+                                        containerColor = if (isDangerStatus) {
+                                            TacticalPalette.dangerTint
+                                        } else {
+                                            TacticalPalette.amberTint
+                                        },
+                                        borderColor = if (isDangerStatus) {
+                                            TacticalPalette.dangerBorder
+                                        } else {
+                                            TacticalPalette.amberBorder
+                                        },
+                                        contentColor = if (isDangerStatus) {
+                                            ZonePulseColors.danger
+                                        } else {
+                                            ZonePulseColors.amber
+                                        },
+                                    )
+                                }
                                 comment.tags.forEach { tag ->
                                     val displayTag = if (tag == CommunityCommentCodec.TAG_APEX_CONVERSION) {
                                         stringResource(R.string.meta_comment_tag_apex_conversion)
@@ -2293,6 +2610,22 @@ internal fun CommunityCommentsSection(
                                 lineHeight = 18.sp,
                             )
                         }
+
+                        comment.attachedSetup?.let { setup ->
+                            AttachedSetupMiniCard(
+                                setup = setup,
+                                isAdopted = comment.id in adoptedCommentIds,
+                                onAdopt = if (onAdoptSetup != null) {
+                                    {
+                                        performTacticalHaptic(haptic)
+                                        adoptedCommentIds = adoptedCommentIds + comment.id
+                                        onAdoptSetup(setup)
+                                    }
+                                } else {
+                                    null
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -2308,6 +2641,40 @@ internal fun CommunityCommentsSection(
                 modifier = Modifier.padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (cloudSessionActive && !activeOperatorName.isNullOrBlank()) {
+                    val activeAvatar = OperatorAvatar.fromId(activeOperatorAvatarId)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OperatorAvatarBadge(avatar = activeAvatar)
+                        Text(
+                            text = stringResource(
+                                R.string.meta_comments_posting_as,
+                                activeOperatorName,
+                                activeAvatar.label,
+                            ),
+                            style = TacticalType.telemetry.copy(fontSize = 10.5.sp),
+                            color = BrandColors.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = stringResource(
+                            if (cloudSessionActive) {
+                                R.string.meta_comments_needs_profile_hint
+                            } else {
+                                R.string.meta_comments_local_hint
+                            },
+                        ),
+                        style = TacticalType.telemetry.copy(fontSize = 10.sp),
+                        color = ZonePulseColors.muted,
+                        lineHeight = 14.sp,
+                    )
+                }
+
                 Text(
                     text = stringResource(R.string.meta_comments_tags_label),
                     style = TacticalType.kicker.copy(fontSize = 9.5.sp),
@@ -2343,9 +2710,89 @@ internal fun CommunityCommentsSection(
                     }
                 }
 
+                // Compact button to attach a saved loadout setup + removable preview pill
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        onClick = {
+                            performTacticalHaptic(haptic)
+                            showSetupPicker = true
+                        },
+                        shape = TacticalShapes.pill,
+                        color = if (attachedSetup != null) BrandColors.primaryTint else ZonePulseColors.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (attachedSetup != null) BrandColors.primaryBorder else ZonePulseColors.borderStrong,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AttachFile,
+                                contentDescription = null,
+                                tint = BrandColors.primary,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.meta_comments_attach_setup_btn),
+                                style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                                color = BrandColors.primary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+
+                    attachedSetup?.let { selected ->
+                        Surface(
+                            shape = TacticalShapes.pill,
+                            color = TacticalPalette.amberTint,
+                            border = BorderStroke(1.dp, TacticalPalette.amberBorder),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(start = 9.dp, end = 5.dp, top = 4.dp, bottom = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.meta_comments_attached_preview,
+                                        selected.name,
+                                        selected.attachments.size,
+                                    ),
+                                    style = TacticalType.telemetry.copy(fontSize = 10.sp),
+                                    color = ZonePulseColors.amber,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.meta_comments_remove_setup_cd),
+                                    tint = ZonePulseColors.amber,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clip(TacticalShapes.pill)
+                                        .clickable { attachedSetup = null },
+                                )
+                            }
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = newCommentText,
-                    onValueChange = { newCommentText = it },
+                    onValueChange = {
+                        newCommentText = it
+                        feedbackNotice = null
+                    },
                     placeholder = {
                         Text(
                             text = stringResource(R.string.meta_comments_input_placeholder),
@@ -2367,17 +2814,52 @@ internal fun CommunityCommentsSection(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
+                feedbackNotice?.let { (message, isError) ->
+                    if (message.isNotBlank()) {
+                        val accentColor = if (isError) ZonePulseColors.danger else BrandColors.primary
+                        Surface(
+                            shape = TacticalShapes.innerTile,
+                            color = accentColor.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = accentColor,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            )
+                        }
+                    }
+                }
+
                 Button(
                     onClick = {
                         val trimmed = newCommentText.trim()
-                        if (trimmed.isNotEmpty()) {
+                        val setupSnapshot = attachedSetup
+                        if ((trimmed.isNotEmpty() || setupSnapshot != null) && !isSubmitting) {
                             performTacticalHaptic(haptic)
-                            onAddComment(trimmed, selectedTags.toList())
-                            newCommentText = ""
-                            selectedTags = emptySet()
+                            val tagsSnapshot = selectedTags.toList()
+                            isSubmitting = true
+                            feedbackNotice = null
+                            coroutineScope.launch {
+                                try {
+                                    val result = onAddComment(trimmed, tagsSnapshot, setupSnapshot)
+                                    if (result.shouldClearInput) {
+                                        newCommentText = ""
+                                        selectedTags = emptySet()
+                                        attachedSetup = null
+                                    }
+                                    if (result.message.isNotBlank()) {
+                                        feedbackNotice = result.message to result.isError
+                                    }
+                                } finally {
+                                    isSubmitting = false
+                                }
+                            }
                         }
                     },
-                    enabled = newCommentText.isNotBlank(),
+                    enabled = !isSubmitting && (newCommentText.isNotBlank() || attachedSetup != null),
                     shape = TacticalShapes.pill,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BrandColors.primary,
@@ -2387,9 +2869,291 @@ internal fun CommunityCommentsSection(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.meta_comments_add_btn), fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(
+                            if (isSubmitting) R.string.meta_comments_submitting_btn
+                            else R.string.meta_comments_add_btn,
+                        ),
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
         }
     }
+
+    if (showSetupPicker) {
+        SetupAttachmentPickerDialog(
+            weaponName = weaponName,
+            availableSetups = availableSetups,
+            selectedSetup = attachedSetup,
+            onSelect = { chosen ->
+                attachedSetup = chosen
+                showSetupPicker = false
+            },
+            onOpenBuilder = if (onOpenQuickSetupBuilder != null) {
+                {
+                    showSetupPicker = false
+                    onOpenQuickSetupBuilder()
+                }
+            } else {
+                null
+            },
+            onDismiss = { showSetupPicker = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AttachedSetupMiniCard(
+    setup: AttachedLoadoutSetup,
+    isAdopted: Boolean,
+    onAdopt: (() -> Unit)?,
+) {
+    Surface(
+        shape = TacticalShapes.innerTile,
+        color = ZonePulseColors.surface,
+        border = BorderStroke(1.dp, BrandColors.primaryBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Build,
+                    contentDescription = null,
+                    tint = BrandColors.primary,
+                    modifier = Modifier.size(14.dp),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    Text(
+                        text = setup.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = ZonePulseColors.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.meta_comments_setup_card_slots, setup.attachments.size),
+                        style = TacticalType.kicker.copy(fontSize = 9.sp),
+                        color = BrandColors.primary,
+                    )
+                }
+                if (onAdopt != null) {
+                    Surface(
+                        onClick = { if (!isAdopted) onAdopt() },
+                        shape = TacticalShapes.pill,
+                        color = if (isAdopted) TacticalPalette.signalTint else BrandColors.primaryTint,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isAdopted) TacticalPalette.signalBorder else BrandColors.primaryBorder,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = if (isAdopted) Icons.Rounded.Check else Icons.Rounded.BookmarkAdd,
+                                contentDescription = null,
+                                tint = if (isAdopted) ZonePulseColors.signal else BrandColors.primary,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (isAdopted) R.string.meta_comments_adopted_setup_btn
+                                    else R.string.meta_comments_adopt_setup_btn,
+                                ),
+                                style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                                color = if (isAdopted) ZonePulseColors.signal else BrandColors.primary,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                setup.attachments.entries.take(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS).forEach { (slotId, attName) ->
+                    Surface(
+                        shape = TacticalShapes.pill,
+                        color = ZonePulseColors.raised,
+                        border = BorderStroke(1.dp, ZonePulseColors.border),
+                    ) {
+                        Text(
+                            text = "${localizedSlotName(slotId)}: $attName",
+                            style = TacticalType.telemetry.copy(fontSize = 10.sp),
+                            color = ZonePulseColors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SetupAttachmentPickerDialog(
+    weaponName: String,
+    availableSetups: List<AttachedLoadoutSetup>,
+    selectedSetup: AttachedLoadoutSetup?,
+    onSelect: (AttachedLoadoutSetup) -> Unit,
+    onOpenBuilder: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ZonePulseColors.surface,
+        titleContentColor = ZonePulseColors.text,
+        textContentColor = ZonePulseColors.text,
+        title = {
+            Text(
+                text = stringResource(R.string.meta_comments_picker_title, weaponName),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = ZonePulseColors.text,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (availableSetups.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.meta_comments_picker_empty, weaponName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ZonePulseColors.muted,
+                        lineHeight = 18.sp,
+                    )
+                } else {
+                    availableSetups.forEach { setup ->
+                        val isSelected = selectedSetup == setup
+                        Surface(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                onSelect(setup)
+                            },
+                            shape = TacticalShapes.innerTile,
+                            color = if (isSelected) BrandColors.primaryTint else ZonePulseColors.raised,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) BrandColors.primaryBorder else ZonePulseColors.borderStrong,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = setup.name,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) BrandColors.primary else ZonePulseColors.text,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.meta_comments_setup_card_slots,
+                                            setup.attachments.size,
+                                        ),
+                                        style = TacticalType.kicker.copy(fontSize = 9.sp),
+                                        color = ZonePulseColors.amber,
+                                    )
+                                }
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    setup.attachments.entries.forEach { (slotId, attName) ->
+                                        Surface(
+                                            shape = TacticalShapes.pill,
+                                            color = ZonePulseColors.surface,
+                                            border = BorderStroke(1.dp, ZonePulseColors.border),
+                                        ) {
+                                            Text(
+                                                text = "${localizedSlotName(slotId)}: $attName",
+                                                style = TacticalType.telemetry.copy(fontSize = 9.5.sp),
+                                                color = ZonePulseColors.muted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (onOpenBuilder != null) {
+                Button(
+                    onClick = {
+                        performTacticalHaptic(haptic)
+                        onOpenBuilder()
+                    },
+                    shape = TacticalShapes.pill,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandColors.primary,
+                        contentColor = ZonePulseColors.background,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.meta_comments_picker_build_new),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.account_cancel_btn),
+                    color = ZonePulseColors.muted,
+                )
+            }
+        },
+    )
 }

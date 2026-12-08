@@ -2,6 +2,7 @@ package com.zonepulse.app.data.prefs
 
 import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.account.OperatorPlaystyleTag
 import com.zonepulse.app.ui.arsenal.CommunityComment
 import com.zonepulse.app.ui.map.TacticalChecklist
 import com.zonepulse.app.ui.state.GamingPlatform
@@ -12,8 +13,8 @@ import com.zonepulse.app.ui.state.TtsUiConfig
 import com.zonepulse.app.ui.theme.TacticalAccentPreset
 
 data class PersistedGameContext(
-    val selectedMode: GameMode = GameMode.Resurgence,
-    val selectedMapId: String = "rebirth-res",
+    val selectedMode: GameMode = GameMode.BattleRoyale,
+    val selectedMapId: String = "hajin-br",
     val selectedPatchId: String? = null,
 ) {
     companion object {
@@ -22,15 +23,14 @@ data class PersistedGameContext(
             mapId: String?,
             patchId: String?,
         ): PersistedGameContext {
-            val parsedMode = GameMode.entries.firstOrNull { it.name == modeName } ?: GameMode.Resurgence
-            val matchingMap = GameCatalog.maps.firstOrNull { it.id == mapId }
+            val parsedMode = GameMode.selectableModes.firstOrNull { it.name == modeName }
+                ?: GameMode.BattleRoyale
+            val matchingMap = GameCatalog.maps.firstOrNull {
+                it.id == mapId && it.mode in GameMode.selectableModes
+            }
             val resolvedMode = matchingMap?.mode ?: parsedMode
             val resolvedMapId = matchingMap?.id
-                ?: if (resolvedMode == GameMode.Resurgence) {
-                    "rebirth-res"
-                } else {
-                    GameCatalog.maps.first { it.mode == resolvedMode }.id
-                }
+                ?: GameCatalog.maps.first { it.mode == resolvedMode }.id
             return PersistedGameContext(
                 selectedMode = resolvedMode,
                 selectedMapId = resolvedMapId,
@@ -88,4 +88,6 @@ data class PersistedUserState(
     val weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
     val notificationPermissionPrompted: Boolean = false,
     val checklistStates: Map<String, TacticalChecklist> = emptyMap(),
+    val operatorPlaystyleTags: Set<OperatorPlaystyleTag> = emptySet(),
+    val signatureWeaponId: String? = null,
 )

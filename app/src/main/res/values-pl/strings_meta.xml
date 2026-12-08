@@ -39,7 +39,7 @@
     <string name="meta_top5_score_note">Użycie w społeczności służy wyłącznie jako kontekst. ZonePulse Meta Score opiera się na naszych własnych przetestowanych buildach i pozostaje — do czasu ukończenia pomiarów.</string>
     <string name="meta_top5_open_source">Otwórz próbkę %1$s</string>
     <string name="meta_top5_dmz_title">Meta DMZ jest śledzona osobno</string>
-    <string name="meta_top5_dmz_description">Brak zweryfikowanej aktualnej próbki broni dla DMZ. Wybory z Battle Royale i Resurgence nie są przenoszone do DMZ.</string>
+    <string name="meta_top5_dmz_description">Brak zweryfikowanej aktualnej próbki broni dla DMZ.</string>
     <string name="meta_top5_no_snapshot_badge">BRAK PRÓBKI</string>
     <string name="meta_top5_unavailable_title">Próbka META niedostępna</string>
     <string name="meta_top5_unavailable_description">Rankingi społeczności nie są uwzględnione w tym wydaniu, dopóki ich użycie nie zostanie zatwierdzone. ZonePulse nigdy nie zmyśli rankingów broni.</string>

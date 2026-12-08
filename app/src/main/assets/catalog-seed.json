@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 4,
+  "catalogVersion": 6,
   "patchId": "season-1-reloaded",
   "patchLabel": "Season 1 Reloaded",
   "updatedAt": "2026-12-05",
@@ -49,20 +49,6 @@
       "id": "verdansk-br",
       "name": "Verdansk",
       "modeId": "BATTLE_ROYALE",
-      "description": "Returning in Season 1",
-      "sourceId": "cod-season-1"
-    },
-    {
-      "id": "zodiac-res",
-      "name": "Zodiac",
-      "modeId": "RESURGENCE",
-      "description": "Resurgence",
-      "sourceId": "cod-season-1"
-    },
-    {
-      "id": "rebirth-res",
-      "name": "Rebirth Island",
-      "modeId": "RESURGENCE",
       "description": "Returning in Season 1",
       "sourceId": "cod-season-1"
     },
@@ -218,7 +204,13 @@
 
     { "id": "l980-s-comp", "name": "L980-S Comp", "slotId": "MUZZLE", "effect": "Official Sniper secondary compensator.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-patch-season-1" },
     { "id": "zlr-type-c", "name": "ZLR Type C", "slotId": "OPTIC", "effect": "Official Gunsmith optic.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-patch-season-1" },
-    { "id": "wire-stock", "name": "Wire Stock", "slotId": "STOCK", "effect": "Official Sniper secondary stock.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-patch-season-1" }
+    { "id": "wire-stock", "name": "Wire Stock", "slotId": "STOCK", "effect": "Official Sniper secondary stock.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-patch-season-1" },
+
+    { "id": "axion-locus-px3-canted", "name": "Locus PX3 Canted", "slotId": "OPTIC", "effect": "Axion long-range canted optic.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-season-1" },
+    { "id": "axion-fss-is300", "name": "FSS IS300", "slotId": "MUZZLE", "effect": "Axion long-range muzzle attachment.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-season-1" },
+    { "id": "axion-sa-dmn-l-30", "name": "SA DMN-L 30\"", "slotId": "BARREL", "effect": "Axion 30-inch long-range barrel.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-season-1" },
+    { "id": "axion-fss-fireline-underbarrel", "name": "FSS Fireline Grip", "slotId": "UNDERBARREL", "effect": "Axion recoil-control underbarrel grip.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-season-1" },
+    { "id": "axion-100-round-drum", "name": "100 Round Drum", "slotId": "MAGAZINE", "effect": "Axion 100-round drum magazine.", "availabilityStatus": "LIVE", "blockedSlots": "", "sourceId": "cod-season-1" }
   ],
   "compatibility": [
     { "weaponId": "hyeon-burst", "attachmentId": "hyeon-auto", "sourceId": "cod-patch-season-1" },
@@ -229,6 +221,11 @@
     { "weaponId": "m4", "attachmentId": "m16-burst", "sourceId": "cod-season-1-reloaded" },
     { "weaponId": "cronen-osprey", "attachmentId": "cronen-helix-mk2", "sourceId": "cod-patch-season-1" },
     { "weaponId": "axion", "attachmentId": "axion-clearcut", "sourceId": "cod-season-1" },
+    { "weaponId": "axion", "attachmentId": "axion-locus-px3-canted", "sourceId": "cod-season-1" },
+    { "weaponId": "axion", "attachmentId": "axion-fss-is300", "sourceId": "cod-season-1" },
+    { "weaponId": "axion", "attachmentId": "axion-sa-dmn-l-30", "sourceId": "cod-season-1" },
+    { "weaponId": "axion", "attachmentId": "axion-fss-fireline-underbarrel", "sourceId": "cod-season-1" },
+    { "weaponId": "axion", "attachmentId": "axion-100-round-drum", "sourceId": "cod-season-1" },
     { "weaponId": "patriot-xmr", "attachmentId": "patriot-xmr-volt", "sourceId": "cod-season-1" },
     { "weaponId": "vel-46", "attachmentId": "vel-46-snap", "sourceId": "cod-season-1" },
 
@@ -249,6 +246,7 @@
     { "weaponId": "m4", "attachmentId": "barrel-18-le-crosswind", "sourceId": "cod-patch-season-1" },
     { "weaponId": "m4", "attachmentId": "mag-60-drum", "sourceId": "cod-patch-season-1" },
     { "weaponId": "m4", "attachmentId": "pf1-fixed-stock", "sourceId": "cod-patch-season-1" },
+    { "weaponId": "m4", "attachmentId": "xrk-clutch-ls", "sourceId": "cod-patch-season-1" },
 
     { "weaponId": "iso-nightshade", "attachmentId": "comp-212-lc40", "sourceId": "cod-patch-season-1" },
     { "weaponId": "iso-nightshade", "attachmentId": "fss-fireline-grip", "sourceId": "cod-patch-season-1" },
@@ -258,13 +256,77 @@
     { "weaponId": "kg-7-vulcan", "attachmentId": "xrk-clutch-ls", "sourceId": "cod-patch-season-1" },
     { "weaponId": "kg-7-vulcan", "attachmentId": "tt-solgae-f7", "sourceId": "cod-patch-season-1" },
     { "weaponId": "kg-7-vulcan", "attachmentId": "tt-g76-rp-stock", "sourceId": "cod-patch-season-1" },
+    { "weaponId": "kg-7-vulcan", "attachmentId": "vlk-trimmer", "sourceId": "cod-mw4-patch-s1" },
 
     { "weaponId": "wz-55-striga", "attachmentId": "l980-s-comp", "sourceId": "cod-patch-season-1" },
     { "weaponId": "wz-55-striga", "attachmentId": "mag-50-drum", "sourceId": "cod-patch-season-1" },
     { "weaponId": "wz-55-striga", "attachmentId": "zlr-type-c", "sourceId": "cod-patch-season-1" },
-    { "weaponId": "wz-55-striga", "attachmentId": "wire-stock", "sourceId": "cod-patch-season-1" }
+    { "weaponId": "wz-55-striga", "attachmentId": "wire-stock", "sourceId": "cod-patch-season-1" },
+    { "weaponId": "wz-55-striga", "attachmentId": "xrk-clutch-ls", "sourceId": "cod-patch-season-1" },
+    { "weaponId": "iso-nightshade", "attachmentId": "sz-prima-4-dot", "sourceId": "cod-patch-season-1" },
+    { "weaponId": "iso-nightshade", "attachmentId": "xrk-clutch-ls", "sourceId": "cod-patch-season-1" }
   ],
   "builds": [
+    {
+      "id": "axion-br-long-range-official",
+      "weaponId": "axion",
+      "modeId": "BATTLE_ROYALE",
+      "roleId": "LONG_RANGE",
+      "patchId": "season-1-reloaded",
+      "label": "Axion Long Range Official 5-Slot",
+      "evidenceType": "OFFICIAL",
+      "status": "APPROVED",
+      "sourceId": "cod-season-1",
+      "lastVerifiedAt": "2026-12-05",
+      "recommendationTier": "RECOMMENDED",
+      "focusLabel": "Langstrecke · Warzone",
+      "rationale": "Official #1 long-range Warzone preset with all five Axion attachments.",
+      "buildCode": null,
+      "ttkMs": 595,
+      "pickRatePercent": 21.6,
+      "easeScore": 9.5,
+      "recoilPattern": {
+        "base": { "rise": 68, "drift": 42, "spread": 37 },
+        "meta": { "rise": 39, "drift": 24, "spread": 21 }
+      },
+      "attachments": [
+        { "slotId": "OPTIC", "attachmentId": "axion-locus-px3-canted" },
+        { "slotId": "MUZZLE", "attachmentId": "axion-fss-is300" },
+        { "slotId": "BARREL", "attachmentId": "axion-sa-dmn-l-30" },
+        { "slotId": "UNDERBARREL", "attachmentId": "axion-fss-fireline-underbarrel" },
+        { "slotId": "MAGAZINE", "attachmentId": "axion-100-round-drum" }
+      ]
+    },
+    {
+      "id": "axion-res-long-range-official",
+      "weaponId": "axion",
+      "modeId": "BATTLE_ROYALE",
+      "roleId": "LONG_RANGE",
+      "patchId": "season-1-reloaded",
+      "label": "Axion Long Range Official 5-Slot",
+      "evidenceType": "OFFICIAL",
+      "status": "APPROVED",
+      "sourceId": "cod-season-1",
+      "lastVerifiedAt": "2026-12-05",
+      "recommendationTier": "RECOMMENDED",
+      "focusLabel": "Langstrecke · Warzone",
+      "rationale": "Five-slot long-range Axion setup for Warzone.",
+      "buildCode": null,
+      "ttkMs": 595,
+      "pickRatePercent": 21.6,
+      "easeScore": 9.5,
+      "recoilPattern": {
+        "base": { "rise": 68, "drift": 42, "spread": 37 },
+        "meta": { "rise": 39, "drift": 24, "spread": 21 }
+      },
+      "attachments": [
+        { "slotId": "OPTIC", "attachmentId": "axion-locus-px3-canted" },
+        { "slotId": "MUZZLE", "attachmentId": "axion-fss-is300" },
+        { "slotId": "BARREL", "attachmentId": "axion-sa-dmn-l-30" },
+        { "slotId": "UNDERBARREL", "attachmentId": "axion-fss-fireline-underbarrel" },
+        { "slotId": "MAGAZINE", "attachmentId": "axion-100-round-drum" }
+      ]
+    },
     {
       "id": "patriot-xmr-br-official",
       "weaponId": "patriot-xmr",
@@ -279,6 +341,10 @@
       "recommendationTier": "RECOMMENDED",
       "focusLabel": "Mid-Long Range Control",
       "rationale": "Official Warzone Default Loadout verified against Season 1 Reloaded (Gun Kick -10%, View Kick -15%).",
+      "recoilPattern": {
+        "base": { "rise": 76, "drift": 44, "spread": 36 },
+        "meta": { "rise": 53, "drift": 27, "spread": 23 }
+      },
       "attachments": [
         { "slotId": "OPTIC", "attachmentId": "vlk-trimmer" },
         { "slotId": "MUZZLE", "attachmentId": "bruen-r12-gen4" },
@@ -312,7 +378,7 @@
     {
       "id": "patriot-xmr-res-official",
       "weaponId": "patriot-xmr",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "LONG_RANGE",
       "patchId": "season-1-reloaded",
       "label": "S1R SO 898F 19 Control",
@@ -321,7 +387,7 @@
       "sourceId": "cod-season-1-reloaded",
       "lastVerifiedAt": "2026-12-05",
       "recommendationTier": "RECOMMENDED",
-      "focusLabel": "Resurgence Mid-Range",
+      "focusLabel": "Warzone Mid-Range",
       "rationale": "Pairs the Season 1 Reloaded buffed SO 898F 19 barrel with the verified Patriot XMR setup.",
       "attachments": [
         { "slotId": "OPTIC", "attachmentId": "vlk-trimmer" },
@@ -345,6 +411,10 @@
       "recommendationTier": "RECOMMENDED",
       "focusLabel": "Close Range · 200 ms ADS",
       "rationale": "Official Warzone Demolition setup enhanced by Season 1 Reloaded range, kick, and ADS buffs.",
+      "recoilPattern": {
+        "base": { "rise": 71, "drift": 55, "spread": 61 },
+        "meta": { "rise": 49, "drift": 33, "spread": 42 }
+      },
       "attachments": [
         { "slotId": "OPTIC", "attachmentId": "sz-prima-4-dot" },
         { "slotId": "MUZZLE", "attachmentId": "dual-port-1-2x28" },
@@ -356,7 +426,7 @@
     {
       "id": "ppsh-41-res-official",
       "weaponId": "ppsh-41",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "CLOSE",
       "patchId": "season-1-reloaded",
       "label": "Demolition Close-Quarters",
@@ -365,8 +435,8 @@
       "sourceId": "cod-season-1-reloaded",
       "lastVerifiedAt": "2026-12-05",
       "recommendationTier": "RECOMMENDED",
-      "focusLabel": "Aggressive Resurgence SMG",
-      "rationale": "Verified 5-slot PPSh-41 loadout suited to close Resurgence fights after S1R ADS & range buffs.",
+      "focusLabel": "Aggressive Close-Range SMG",
+      "rationale": "Verified 5-slot PPSh-41 loadout suited to close-range fights after S1R ADS & range buffs.",
       "attachments": [
         { "slotId": "OPTIC", "attachmentId": "sz-prima-4-dot" },
         { "slotId": "MUZZLE", "attachmentId": "dual-port-1-2x28" },
@@ -393,13 +463,14 @@
         { "slotId": "OPTIC", "attachmentId": "cronen-r808" },
         { "slotId": "BARREL", "attachmentId": "barrel-18-le-crosswind" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-60-drum" },
-        { "slotId": "STOCK", "attachmentId": "pf1-fixed-stock" }
+        { "slotId": "STOCK", "attachmentId": "pf1-fixed-stock" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     },
     {
       "id": "m4-res-official",
       "weaponId": "m4",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "LONG_RANGE",
       "patchId": "season-1-reloaded",
       "label": "Assault Official Setup",
@@ -414,7 +485,8 @@
         { "slotId": "OPTIC", "attachmentId": "cronen-r808" },
         { "slotId": "BARREL", "attachmentId": "barrel-18-le-crosswind" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-60-drum" },
-        { "slotId": "STOCK", "attachmentId": "pf1-fixed-stock" }
+        { "slotId": "STOCK", "attachmentId": "pf1-fixed-stock" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     },
     {
@@ -435,13 +507,14 @@
         { "slotId": "MUZZLE", "attachmentId": "tt-solgae-f7" },
         { "slotId": "STOCK", "attachmentId": "tt-g76-rp-stock" },
         { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" },
-        { "slotId": "AMMUNITION", "attachmentId": "ammo-762x54mmr-hv" }
+        { "slotId": "AMMUNITION", "attachmentId": "ammo-762x54mmr-hv" },
+        { "slotId": "OPTIC", "attachmentId": "vlk-trimmer" }
       ]
     },
     {
       "id": "kg-7-vulcan-res-official",
       "weaponId": "kg-7-vulcan",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "SNIPER_SUPPORT",
       "patchId": "season-1-reloaded",
       "label": "Sniper Official Setup",
@@ -456,7 +529,8 @@
         { "slotId": "MUZZLE", "attachmentId": "tt-solgae-f7" },
         { "slotId": "STOCK", "attachmentId": "tt-g76-rp-stock" },
         { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" },
-        { "slotId": "AMMUNITION", "attachmentId": "ammo-762x54mmr-hv" }
+        { "slotId": "AMMUNITION", "attachmentId": "ammo-762x54mmr-hv" },
+        { "slotId": "OPTIC", "attachmentId": "vlk-trimmer" }
       ]
     },
     {
@@ -477,13 +551,14 @@
         { "slotId": "OPTIC", "attachmentId": "zlr-type-c" },
         { "slotId": "MUZZLE", "attachmentId": "l980-s-comp" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-50-drum" },
-        { "slotId": "STOCK", "attachmentId": "wire-stock" }
+        { "slotId": "STOCK", "attachmentId": "wire-stock" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     },
     {
       "id": "wz-55-striga-res-official",
       "weaponId": "wz-55-striga",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "CLOSE",
       "patchId": "season-1-reloaded",
       "label": "Sniper Support Official",
@@ -498,7 +573,8 @@
         { "slotId": "OPTIC", "attachmentId": "zlr-type-c" },
         { "slotId": "MUZZLE", "attachmentId": "l980-s-comp" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-50-drum" },
-        { "slotId": "STOCK", "attachmentId": "wire-stock" }
+        { "slotId": "STOCK", "attachmentId": "wire-stock" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     },
     {
@@ -518,13 +594,15 @@
       "attachments": [
         { "slotId": "MUZZLE", "attachmentId": "comp-212-lc40" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-50-drum" },
-        { "slotId": "REAR_GRIP", "attachmentId": "fss-fireline-grip" }
+        { "slotId": "REAR_GRIP", "attachmentId": "fss-fireline-grip" },
+        { "slotId": "OPTIC", "attachmentId": "sz-prima-4-dot" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     },
     {
       "id": "iso-nightshade-res-official",
       "weaponId": "iso-nightshade",
-      "modeId": "RESURGENCE",
+      "modeId": "BATTLE_ROYALE",
       "roleId": "CLOSE",
       "patchId": "season-1-reloaded",
       "label": "Stalker Official Setup",
@@ -538,7 +616,9 @@
       "attachments": [
         { "slotId": "MUZZLE", "attachmentId": "comp-212-lc40" },
         { "slotId": "MAGAZINE", "attachmentId": "mag-50-drum" },
-        { "slotId": "REAR_GRIP", "attachmentId": "fss-fireline-grip" }
+        { "slotId": "REAR_GRIP", "attachmentId": "fss-fireline-grip" },
+        { "slotId": "OPTIC", "attachmentId": "sz-prima-4-dot" },
+        { "slotId": "LASER", "attachmentId": "xrk-clutch-ls" }
       ]
     }
   ],
@@ -548,10 +628,10 @@
       "roleId": "ALL",
       "rank": 1,
       "weaponId": "axion",
-      "primaryBuildId": null,
+      "primaryBuildId": "axion-br-long-range-official",
       "patchId": "season-1-reloaded",
-      "badgeLabel": "S1R Range & Velocity ↑ · Clearcut Apex",
-      "tierLabel": "S1R BUFF",
+      "badgeLabel": "S1R Range & Velocity ↑ · Official 5-Slot Loadout",
+      "tierLabel": "LOADOUT",
       "sourceId": "cod-season-1-reloaded",
       "updatedAt": "2026-12-05",
       "status": "APPROVED"
@@ -602,7 +682,7 @@
       "weaponId": "kg-7-vulcan",
       "primaryBuildId": "kg-7-vulcan-br-official",
       "patchId": "season-1-reloaded",
-      "badgeLabel": "ADS 610→590 ms · 4 Verified Slots",
+      "badgeLabel": "ADS 610→590 ms · 5 Verified Slots",
       "tierLabel": "LOADOUT",
       "sourceId": "cod-season-1-reloaded",
       "updatedAt": "2026-12-05",
@@ -628,7 +708,7 @@
       "weaponId": "m4",
       "primaryBuildId": "m4-br-official",
       "patchId": "season-1-reloaded",
-      "badgeLabel": "4 Verified Slots + M16 Burst Apex",
+      "badgeLabel": "5 Verified Slots + M16 Burst Apex",
       "tierLabel": "LOADOUT",
       "sourceId": "cod-season-1-reloaded",
       "updatedAt": "2026-12-05",
@@ -641,7 +721,7 @@
       "weaponId": "wz-55-striga",
       "primaryBuildId": "wz-55-striga-br-official",
       "patchId": "season-1-reloaded",
-      "badgeLabel": "4 Verified Slots · S1R Nerf",
+      "badgeLabel": "5 Verified Slots · S1R Nerf",
       "tierLabel": "LOADOUT",
       "sourceId": "cod-season-1-reloaded",
       "updatedAt": "2026-12-05",
@@ -654,7 +734,7 @@
       "weaponId": "iso-nightshade",
       "primaryBuildId": "iso-nightshade-br-official",
       "patchId": "season-1-reloaded",
-      "badgeLabel": "3 Verified Slots · S1R Nerf",
+      "badgeLabel": "5 Verified Slots · S1R Nerf",
       "tierLabel": "LOADOUT",
       "sourceId": "cod-season-1-reloaded",
       "updatedAt": "2026-12-05",
@@ -690,137 +770,6 @@
       "modeId": "BATTLE_ROYALE",
       "roleId": "ALL",
       "rank": 12,
-      "weaponId": "jak-12",
-      "primaryBuildId": null,
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "JAK Barrage Apex (In-Season)",
-      "tierLabel": "APEX",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 1,
-      "weaponId": "ppsh-41",
-      "primaryBuildId": "ppsh-41-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "S1R ADS & Range Buff · 5 Attachments",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 2,
-      "weaponId": "csg-35",
-      "primaryBuildId": null,
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "S1R Max Damage ↑ · Crossfire Apex",
-      "tierLabel": "S1R BUFF",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 3,
-      "weaponId": "patriot-xmr",
-      "primaryBuildId": "patriot-xmr-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "SO 898F 19 Recoil +18% · 5 Attachments",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 4,
-      "weaponId": "axion",
-      "primaryBuildId": null,
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "S1R Range & Velocity ↑ · Clearcut Apex",
-      "tierLabel": "S1R BUFF",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 5,
-      "weaponId": "wz-55-striga",
-      "primaryBuildId": "wz-55-striga-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "4 Verified Slots · Close Support",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 6,
-      "weaponId": "iso-nightshade",
-      "primaryBuildId": "iso-nightshade-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "3 Verified Slots · S1R Nerf",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 7,
-      "weaponId": "vel-46",
-      "primaryBuildId": null,
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "Stalker Default · Snap Apex",
-      "tierLabel": "APEX",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 8,
-      "weaponId": "m4",
-      "primaryBuildId": "m4-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "4 Verified Slots + M16 Burst Apex",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 9,
-      "weaponId": "kg-7-vulcan",
-      "primaryBuildId": "kg-7-vulcan-res-official",
-      "patchId": "season-1-reloaded",
-      "badgeLabel": "ADS 610→590 ms · 4 Verified Slots",
-      "tierLabel": "LOADOUT",
-      "sourceId": "cod-season-1-reloaded",
-      "updatedAt": "2026-12-05",
-      "status": "APPROVED"
-    },
-    {
-      "modeId": "RESURGENCE",
-      "roleId": "ALL",
-      "rank": 10,
       "weaponId": "jak-12",
       "primaryBuildId": null,
       "patchId": "season-1-reloaded",

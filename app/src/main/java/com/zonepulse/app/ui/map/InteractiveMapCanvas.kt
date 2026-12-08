@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -56,8 +57,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -69,6 +72,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
 import com.zonepulse.app.R
 import com.zonepulse.app.data.knowledge.GeometryShapeType
 import com.zonepulse.app.data.knowledge.GeometryValidator
@@ -92,10 +96,16 @@ internal fun InteractiveMapCanvas(
     geometryPackage: MapGeometryPackage,
     positionedPois: List<PoiRecord>,
     zones: List<MapZoneRecord>,
+    hajinPins: List<HajinMapPin> = emptyList(),
+    mapImagePainter: Painter? = null,
+    mapImageDescription: String? = null,
+    showSectorGrid: Boolean = true,
     selectedPoiId: String?,
+    selectedHajinPinId: String? = null,
     isPinPlacementMode: Boolean,
     onTogglePinPlacementMode: () -> Unit,
     onSelectPoi: (PoiRecord) -> Unit,
+    onSelectHajinPin: (HajinMapPin) -> Unit = {},
     onCreatePinAtCoordinates: (normalizedX: Double, normalizedY: Double, sector: String) -> Unit,
     modifier: Modifier = Modifier,
     highlightedSector: String? = null,
@@ -112,9 +122,10 @@ internal fun InteractiveMapCanvas(
     val renderable = remember(geometryPackage) {
         geometryPackage.toRenderableOrGridFallback()
     }
-    val columns = renderable.calibration.gridColumns.coerceIn(1, 26)
-    val rows = renderable.calibration.gridRows.coerceAtLeast(1)
-    val aspectRatio = renderable.calibration.aspectRatio.toFloat().coerceIn(0.65f, 1.6f)
+    val usesHajinImage = mapImagePainter != null
+    val columns = if (usesHajinImage) 8 else renderable.calibration.gridColumns.coerceIn(1, 26)
+    val rows = if (usesHajinImage) 8 else renderable.calibration.gridRows.coerceAtLeast(1)
+    val aspectRatio = if (usesHajinImage) 1f else renderable.calibration.aspectRatio.toFloat().coerceIn(0.65f, 1.6f)
 
     var zoomScale by remember(renderable.mapId, renderable.modeId) { mutableFloatStateOf(1f) }
     var panOffset by remember(renderable.mapId, renderable.modeId) { mutableStateOf(Offset.Zero) }
@@ -162,10 +173,10 @@ internal fun InteractiveMapCanvas(
         ) {
             Text(
                 text = stringResource(
-                    if (renderable.isGridOnlyFallback) {
-                        R.string.map_grid_provenance_badge
-                    } else {
-                        R.string.map_grid_provenance_approved
+                    when {
+                        usesHajinImage -> R.string.map_hajin_map_provenance
+                        renderable.isGridOnlyFallback -> R.string.map_grid_provenance_badge
+                        else -> R.string.map_grid_provenance_approved
                     },
                 ),
                 style = TacticalType.kicker.copy(fontSize = 9.5.sp),
@@ -363,6 +374,22 @@ internal fun InteractiveMapCanvas(
                         )
                     },
             ) {
+                if (mapImagePainter != null) {
+                    Image(
+                        painter = mapImagePainter,
+                        contentDescription = mapImageDescription,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = zoomScale
+                                scaleY = zoomScale
+                                translationX = panOffset.x
+                                translationY = panOffset.y
+                            },
+                    )
+                }
+
                 // Main Interactive Canvas
                 Canvas(
                     modifier = Modifier
@@ -391,30 +418,31 @@ internal fun InteractiveMapCanvas(
                         return Offset(sx, sy)
                     }
 
-                    // 1. Calibrated sector grid lines
-                    val minorLine = BrandColors.primary.copy(alpha = 0.14f)
-                    val majorLine = BrandColors.primary.copy(alpha = 0.28f)
-                    for (c in 0..columns) {
-                        val nx = c.toDouble() / columns.toDouble()
-                        val start = toScreen(nx, 0.0)
-                        val end = toScreen(nx, 1.0)
-                        drawLine(
-                            color = if (c == 0 || c == columns) majorLine else minorLine,
-                            start = start,
-                            end = end,
-                            strokeWidth = if (c == 0 || c == columns) 1.5.dp.toPx() else 1.dp.toPx(),
-                        )
-                    }
-                    for (r in 0..rows) {
-                        val ny = r.toDouble() / rows.toDouble()
-                        val start = toScreen(0.0, ny)
-                        val end = toScreen(1.0, ny)
-                        drawLine(
-                            color = if (r == 0 || r == rows) majorLine else minorLine,
-                            start = start,
-                            end = end,
-                            strokeWidth = if (r == 0 || r == rows) 1.5.dp.toPx() else 1.dp.toPx(),
-                        )
+                    if (showSectorGrid) {
+                        val minorLine = Color.White.copy(alpha = if (usesHajinImage) 0.12f else 0.14f)
+                        val majorLine = BrandColors.primary.copy(alpha = 0.28f)
+                        for (c in 0..columns) {
+                            val nx = c.toDouble() / columns.toDouble()
+                            val start = toScreen(nx, 0.0)
+                            val end = toScreen(nx, 1.0)
+                            drawLine(
+                                color = if (c == 0 || c == columns) majorLine else minorLine,
+                                start = start,
+                                end = end,
+                                strokeWidth = if (c == 0 || c == columns) 1.5.dp.toPx() else 1.dp.toPx(),
+                            )
+                        }
+                        for (r in 0..rows) {
+                            val ny = r.toDouble() / rows.toDouble()
+                            val start = toScreen(0.0, ny)
+                            val end = toScreen(1.0, ny)
+                            drawLine(
+                                color = if (r == 0 || r == rows) majorLine else minorLine,
+                                start = start,
+                                end = end,
+                                strokeWidth = if (r == 0 || r == rows) 1.5.dp.toPx() else 1.dp.toPx(),
+                            )
+                        }
                     }
 
                     // 2. Sector Highlight Frame (if sector selected/filtered)
@@ -444,7 +472,7 @@ internal fun InteractiveMapCanvas(
                     }
 
                     // 3. Approved vector layers
-                    if (!renderable.isGridOnlyFallback) {
+                    if (!usesHajinImage && !renderable.isGridOnlyFallback) {
                         renderable.vectorLayers.forEach { vLayer ->
                             vLayer.features.forEach { feature ->
                                 when (feature) {
@@ -492,7 +520,7 @@ internal fun InteractiveMapCanvas(
                     }
 
                     // 4. Knowledge Engine MapZones
-                    zones.forEach { zone ->
+                    if (!usesHajinImage) zones.forEach { zone ->
                         val zoneColor = TrustSemanticColors.forDataOrigin(zone.dataOrigin).contentColor
                         when (zone.shapeType) {
                             GeometryShapeType.POLYGON -> {
@@ -554,8 +582,8 @@ internal fun InteractiveMapCanvas(
                     }
                 }
 
-                // Sector Header Labels (A..J top, 1..10 left)
-                if (canvasSize.width > 0 && canvasSize.height > 0) {
+                // Sector Header Labels (A..H top, 1..8 left)
+                if (showSectorGrid && canvasSize.width > 0 && canvasSize.height > 0) {
                     val density = LocalDensity.current
                     val w = canvasSize.width.toFloat()
                     val h = canvasSize.height.toFloat()
@@ -641,6 +669,50 @@ internal fun InteractiveMapCanvas(
                                     tint = if (isSelected) ZonePulseColors.background else semanticStyle.contentColor,
                                     modifier = Modifier.size(16.dp),
                                 )
+                            }
+
+                            hajinPins.forEach { pin ->
+                                val markerSizePx = with(density) { 28.dp.toPx() }
+                                val (sx, sy) = mapNormalizedToScreen(
+                                    normalizedX = pin.normalizedX,
+                                    normalizedY = pin.normalizedY,
+                                    canvasWidth = w,
+                                    canvasHeight = h,
+                                    zoomScale = zoomScale,
+                                    panOffsetX = panOffset.x,
+                                    panOffsetY = panOffset.y,
+                                )
+                                val selected = pin.id == selectedHajinPinId
+                                val markerColor = if (pin.kind == HajinPinKind.BUNKER) {
+                                    TrustSemanticColors.observationGold
+                                } else {
+                                    BrandColors.secondary
+                                }
+                                Surface(
+                                    onClick = { onSelectHajinPin(pin) },
+                                    shape = CircleShape,
+                                    color = if (selected) markerColor else ZonePulseColors.surface.copy(alpha = 0.94f),
+                                    border = BorderStroke(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) ZonePulseColors.text else markerColor,
+                                    ),
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .offset {
+                                            IntOffset(
+                                                x = (sx - markerSizePx / 2f).roundToInt(),
+                                                y = (sy - markerSizePx / 2f).roundToInt(),
+                                            )
+                                        },
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = if (pin.kind == HajinPinKind.POI) pin.name.substringAfterLast(' ').take(1) else "B",
+                                            style = TacticalType.telemetry.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                            color = if (selected) ZonePulseColors.background else markerColor,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

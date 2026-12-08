@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -41,7 +45,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zonepulse.app.R
+import com.zonepulse.app.data.CatalogRepository
 import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.data.sync.CatalogSyncStatus
 import com.zonepulse.app.ui.components.FactorWeightRow
@@ -570,9 +580,19 @@ internal fun MetaBuildDetailSheet(
     onExportCopied: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
+    weaponCompatibleAttachments: List<MetaAttachmentOption> = emptyList(),
+    onSaveAsCustomSetup: ((setupName: String, slots: List<CatalogRepository.CustomBuildSlotInput>) -> Unit)? = null,
+    availableSetups: List<AttachedLoadoutSetup> = emptyList(),
+    onAdoptSetup: ((AttachedLoadoutSetup) -> Unit)? = null,
     comments: List<CommunityComment> = emptyList(),
-    onAddComment: (text: String, tags: List<String>) -> Unit = { _, _ -> },
+    onAddComment: suspend (text: String, tags: List<String>, attachedSetup: AttachedLoadoutSetup?) -> CommunityCommentSubmitResult = { _, _, _ ->
+        CommunityCommentSubmitResult(shouldClearInput = true)
+    },
     onToggleCommentUpvote: (commentId: String) -> Unit = {},
+    isLoadingComments: Boolean = false,
+    cloudSessionActive: Boolean = false,
+    activeOperatorName: String? = null,
+    activeOperatorAvatarId: String? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -740,6 +760,161 @@ internal fun MetaBuildDetailSheet(
                         style = TacticalType.metricEmpty,
                         color = if (build.scoreResult.score != null) ZonePulseColors.signal else ZonePulseColors.muted,
                     )
+                }
+            }
+
+            // Interactive Gunsmith Blueprint (live pin inspection & 1-tap customization)
+            val blueprintWeapon = remember(build, weaponCompatibleAttachments) {
+                MetaWeaponItem(
+                    id = build.weaponId,
+                    name = build.weaponName,
+                    weaponClass = build.weaponClass,
+                    defaultRole = build.roleFilter,
+                    latestPatchChange = null,
+                    allPatchChanges = emptyList(),
+                    compatibleApex = emptyList(),
+                    compatibleAttachments = weaponCompatibleAttachments,
+                    buildCountForMode = 1,
+                    sourcePublisher = build.sourcePublisher.orEmpty(),
+                    sourceUrl = build.sourceUrl.orEmpty(),
+                )
+            }
+            val initialBuildSlotMap = remember(build.id, build.attachments) {
+                build.attachments
+                    .filterNot(MetaBuildAttachmentItem::isApex)
+                    .associate { att ->
+                        att.slotId.uppercase() to CatalogRepository.CustomBuildSlotInput(
+                            slotId = att.slotId.uppercase(),
+                            attachmentName = att.attachmentName,
+                            existingAttachmentId = att.attachmentId.takeIf { it.isNotBlank() },
+                        )
+                    }
+            }
+            val draftBuildSlotMap = remember(build.id) {
+                mutableStateMapOf<String, CatalogRepository.CustomBuildSlotInput>().apply {
+                    putAll(initialBuildSlotMap)
+                }
+            }
+            var savedCustomBuildBanner by remember(build.id) { mutableStateOf<String?>(null) }
+            val buildApexBlocked = remember(build.attachments) {
+                build.attachments.firstOrNull(MetaBuildAttachmentItem::isApex)?.blockedSlotIds.orEmpty()
+            }
+            val isBuildDraftModified = remember(draftBuildSlotMap.toMap(), initialBuildSlotMap) {
+                val draftNormalized = draftBuildSlotMap.entries.associate { (k, v) ->
+                    k.uppercase() to v.attachmentName.trim().lowercase()
+                }
+                val initialNormalized = initialBuildSlotMap.entries.associate { (k, v) ->
+                    k.uppercase() to v.attachmentName.trim().lowercase()
+                }
+                draftNormalized != initialNormalized
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.meta_dossier_blueprint_kicker),
+                    style = TacticalType.kicker.copy(fontSize = 9.5.sp),
+                    color = if (build.hasApexAttachment) TacticalPalette.apexGold else BrandColors.primary,
+                )
+                InteractiveGunsmithBlueprint(
+                    weapon = blueprintWeapon,
+                    weaponClass = build.weaponClass,
+                    selectedSlots = draftBuildSlotMap,
+                    extraPresetAttachments = build.attachments,
+                    blockedSlotIds = buildApexBlocked,
+                    hasApexConversion = build.hasApexAttachment,
+                    onSlotSelected = { slotId, selection ->
+                        val key = slotId.uppercase()
+                        if (selection == null) {
+                            draftBuildSlotMap.remove(key)
+                        } else {
+                            draftBuildSlotMap[key] = selection
+                        }
+                        savedCustomBuildBanner = null
+                    },
+                )
+                if (onSaveAsCustomSetup != null && isBuildDraftModified) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (draftBuildSlotMap.isNotEmpty()) {
+                            val customName = "${build.label} Custom"
+                            Button(
+                                onClick = {
+                                    performTacticalHaptic(haptic)
+                                    val slotsToSave = draftBuildSlotMap.values
+                                        .take(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS)
+                                    onSaveAsCustomSetup(customName, slotsToSave)
+                                    savedCustomBuildBanner = customName
+                                },
+                                modifier = Modifier.weight(1f),
+                                shape = TacticalShapes.innerTile,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = BrandColors.primary,
+                                    contentColor = ZonePulseColors.background,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BookmarkAdd,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.meta_gunsmith_save_custom_btn),
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                performTacticalHaptic(haptic)
+                                draftBuildSlotMap.clear()
+                                draftBuildSlotMap.putAll(initialBuildSlotMap)
+                                savedCustomBuildBanner = null
+                            },
+                            shape = TacticalShapes.innerTile,
+                            border = BorderStroke(1.dp, ZonePulseColors.borderStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = ZonePulseColors.muted),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.meta_gunsmith_reset_draft_btn),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                if (!savedCustomBuildBanner.isNullOrBlank()) {
+                    Surface(
+                        shape = TacticalShapes.innerTile,
+                        color = TacticalPalette.signalTint,
+                        border = BorderStroke(1.dp, TacticalPalette.signalBorder),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = ZonePulseColors.signal,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.meta_gunsmith_saved_banner,
+                                    savedCustomBuildBanner.orEmpty(),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ZonePulseColors.signal,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -988,6 +1163,12 @@ internal fun MetaBuildDetailSheet(
                 comments = comments,
                 onAddComment = onAddComment,
                 onToggleUpvote = onToggleCommentUpvote,
+                isLoadingComments = isLoadingComments,
+                cloudSessionActive = cloudSessionActive,
+                activeOperatorName = activeOperatorName,
+                activeOperatorAvatarId = activeOperatorAvatarId,
+                availableSetups = availableSetups,
+                onAdoptSetup = onAdoptSetup,
             )
         }
     }

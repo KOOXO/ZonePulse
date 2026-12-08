@@ -49,8 +49,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -304,6 +306,7 @@ internal fun PoiIntelDetailSheet(
                 entry.bunkerIntel.forEach { intel ->
                     BunkerIntelDetailCard(
                         intel = intel,
+                        onShowMessage = onShowMessage,
                         onDeleteClick = if (intel.dataOrigin == KnowledgeDataOrigin.USER_OBSERVATION) {
                             { notePendingDelete = intel }
                         } else {
@@ -396,7 +399,10 @@ internal fun PoiIntelDetailSheet(
 private fun BunkerIntelDetailCard(
     intel: BunkerIntelRecord,
     onDeleteClick: (() -> Unit)?,
+    onShowMessage: ((String) -> Unit)? = null,
 ) {
+    val clipboard = LocalClipboardManager.current
+    val copiedCodeMessage = stringResource(R.string.map_hajin_code_copied)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = TacticalShapes.innerTile,
@@ -456,6 +462,14 @@ private fun BunkerIntelDetailCard(
                         },
                         icon = Icons.Rounded.Lock,
                     )
+                    TextButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(intel.accessCode))
+                            onShowMessage?.invoke(copiedCodeMessage)
+                        },
+                    ) {
+                        Text(stringResource(R.string.map_hajin_copy_code))
+                    }
                 }
                 Text(
                     text = "${intel.accessType.name} · ${intel.validityType.name}",

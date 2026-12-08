@@ -12,9 +12,7 @@ class OcrContextMatcherTest {
         assertEquals(GameMode.BattleRoyale, verdansk?.suggestedMode)
         assertEquals("verdansk-br", verdansk?.suggestedMap?.id)
 
-        val rebirth = OcrContextMatcher.match("rebirth  island squads")
-        assertEquals(GameMode.Resurgence, rebirth?.suggestedMode)
-        assertEquals("rebirth-res", rebirth?.suggestedMap?.id)
+        assertNull(OcrContextMatcher.match("rebirth island squads"))
 
         val x01 = OcrContextMatcher.match("SECTOR X01 ACCESS")
         assertEquals(GameMode.Dmz, x01?.suggestedMode)
@@ -43,9 +41,7 @@ class OcrContextMatcherTest {
 
     @Test
     fun matchesStandaloneModeAndRespectsWordBoundaries() {
-        val modeOnly = OcrContextMatcher.match("RESURGENCE QUADS")
-        assertEquals(GameMode.Resurgence, modeOnly?.suggestedMode)
-        assertNull(modeOnly?.suggestedMap)
+        assertNull(OcrContextMatcher.match("RESURGENCE QUADS"))
 
         assertNull(OcrContextMatcher.match("PROX01TY"))
         assertNull(OcrContextMatcher.match("UNKNOWN TEXT"))

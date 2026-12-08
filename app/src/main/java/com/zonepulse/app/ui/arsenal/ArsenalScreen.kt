@@ -60,7 +60,9 @@ import com.zonepulse.app.R
 import com.zonepulse.app.arsenal.MetaScoreInputs
 import com.zonepulse.app.arsenal.TrustLevel
 import com.zonepulse.app.arsenal.evaluateMetaScore
+import com.zonepulse.app.data.CatalogRepository
 import com.zonepulse.app.data.GameMode
+import com.zonepulse.app.data.prefs.BlueprintSource
 import com.zonepulse.app.data.prefs.SavedWeaponBlueprint
 import com.zonepulse.app.ui.components.performTacticalHaptic
 import com.zonepulse.app.ui.theme.BrandColors
@@ -70,6 +72,7 @@ import com.zonepulse.app.ui.theme.TacticalSpacing
 import com.zonepulse.app.ui.theme.TacticalType
 import com.zonepulse.app.ui.theme.ZonePulseColors
 import com.zonepulse.app.ui.theme.ZonePulseTheme
+import java.util.UUID
 import kotlinx.coroutines.launch
 
 @Composable
@@ -85,7 +88,14 @@ fun ArsenalScreen(
     weaponPulseVotes: Map<String, Int> = emptyMap(),
     onSetWeaponPulseVote: (String, Int) -> Unit = { _, _ -> },
     weaponComments: Map<String, List<CommunityComment>> = emptyMap(),
-    onAddWeaponComment: (weaponId: String, text: String, tags: List<String>) -> Unit = { _, _, _ -> },
+    loadingCommentWeaponIds: Set<String> = emptySet(),
+    cloudSessionActive: Boolean = false,
+    activeOperatorName: String? = null,
+    activeOperatorAvatarId: String? = null,
+    onLoadWeaponComments: (weaponId: String) -> Unit = {},
+    onAddWeaponComment: suspend (weaponId: String, text: String, tags: List<String>, attachedSetup: AttachedLoadoutSetup?) -> CommunityCommentSubmitResult = { _, _, _, _ ->
+        CommunityCommentSubmitResult(shouldClearInput = true)
+    },
     onToggleWeaponCommentUpvote: (weaponId: String, commentId: String) -> Unit = { _, _ -> },
     focusedWeaponId: String? = null,
     onConsumeFocusedWeapon: () -> Unit = {},
@@ -148,6 +158,12 @@ fun ArsenalScreen(
     }
     LaunchedEffect(selectedBuildForRecent?.id) {
         selectedBuildForRecent?.weaponId?.let(onRecordRecentWeapon)
+    }
+
+    val activeCommentWeaponId = selectedWeaponId ?: selectedBuildForRecent?.weaponId
+    LaunchedEffect(activeCommentWeaponId, cloudSessionActive, activeOperatorName) {
+        val weaponId = activeCommentWeaponId ?: return@LaunchedEffect
+        onLoadWeaponComments(weaponId)
     }
 
     val unmeasuredScore = remember {
@@ -241,7 +257,7 @@ fun ArsenalScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
-                    GameMode.entries.forEachIndexed { index, mode ->
+                    GameMode.selectableModes.forEachIndexed { index, mode ->
                         val selected = mode == selectedMode
                         SegmentedButton(
                             selected = selected,
@@ -251,7 +267,7 @@ fun ArsenalScreen(
                             },
                             shape = SegmentedButtonDefaults.itemShape(
                                 index = index,
-                                count = GameMode.entries.size,
+                                count = GameMode.selectableModes.size,
                                 baseShape = TacticalShapes.innerTile,
                             ),
                             colors = SegmentedButtonDefaults.colors(
@@ -539,13 +555,87 @@ fun ArsenalScreen(
         )
     }
 
+    val saveQuickSetupForWeapon: (
+        weaponId: String,
+        weaponName: String,
+        weaponClass: String,
+        defaultRole: MetaRoleFilter,
+        setupName: String,
+        slotSelections: List<CatalogRepository.CustomBuildSlotInput>,
+    ) -> Unit = { weaponId, weaponName, weaponClass, defaultRole, setupName, slotSelections ->
+        val cleanName = setupName.trim().ifEmpty { "$weaponName Setup" }
+        val normalizedSlots = slotSelections
+            .filter { it.attachmentName.isNotBlank() }
+            .distinctBy { it.slotId.uppercase() }
+            .take(CommunityCommentCodec.MAX_SETUP_ATTACHMENTS)
+        if (normalizedSlots.isNotEmpty()) {
+            val blueprint = SavedWeaponBlueprint(
+                id = "custom-bp-${UUID.randomUUID()}",
+                blueprintName = cleanName,
+                baseWeaponId = weaponId,
+                baseWeaponName = weaponName,
+                weaponClass = weaponClass,
+                source = BlueprintSource.CUSTOM,
+                attachments = normalizedSlots.associate { it.slotId to it.attachmentName },
+                savedAtEpochMs = System.currentTimeMillis(),
+            )
+            onSaveBlueprint(blueprint)
+            if (repository != null) {
+                val effectiveRole = defaultRole
+                    .takeIf { it != MetaRoleFilter.ALL }
+                    ?.name
+                    ?: MetaRoleFilter.CLOSE.name
+                coroutineScope.launch {
+                    runCatching {
+                        repository.saveCustomBuild(
+                            buildId = "custom-${UUID.randomUUID()}",
+                            weaponId = weaponId,
+                            modeId = modeStorageId(selectedMode),
+                            roleId = effectiveRole,
+                            patchId = catalogData.activePatchId,
+                            label = cleanName,
+                            updatedAt = java.time.LocalDate.now().toString(),
+                            slots = normalizedSlots,
+                            measurement = null,
+                        )
+                    }
+                    onRecordRecentWeapon(weaponId)
+                }
+            }
+        }
+    }
+
     if (selectedWeaponItem != null) {
         val weaponBuilds = remember(catalogData.builds, selectedWeaponItem.id) {
             catalogData.builds.filter { it.weaponId == selectedWeaponItem.id }
         }
+        val availableSetups = remember(savedBlueprints, weaponBuilds, selectedWeaponItem.id) {
+            val fromVault = savedBlueprints
+                .filter { it.baseWeaponId == selectedWeaponItem.id && it.attachments.isNotEmpty() }
+                .mapNotNull { bp ->
+                    CommunityCommentCodec.sanitizeAttachedSetup(
+                        AttachedLoadoutSetup(
+                            name = bp.blueprintName,
+                            attachments = bp.attachments,
+                        ),
+                    )
+                }
+            val fromCustomBuilds = weaponBuilds
+                .filter { it.isUserCustom && it.attachments.isNotEmpty() }
+                .mapNotNull { build ->
+                    CommunityCommentCodec.sanitizeAttachedSetup(
+                        AttachedLoadoutSetup(
+                            name = build.label,
+                            attachments = build.attachments.associate { it.slotId to it.attachmentName },
+                        ),
+                    )
+                }
+            (fromVault + fromCustomBuilds).distinctBy { it.name.lowercase() to it.attachments }
+        }
         WeaponDossierSheet(
             weapon = selectedWeaponItem,
             buildsForWeapon = weaponBuilds,
+            modeId = modeStorageId(selectedMode),
             modeLabel = selectedMode.label,
             isWatched = selectedWeaponItem.id in watchedWeaponIds,
             onToggleWatched = { onToggleWatchedWeapon(selectedWeaponItem.id) },
@@ -571,18 +661,73 @@ fun ArsenalScreen(
                 selectedWeaponId = null
                 selectedApexId = apex.id
             },
+            availableSetups = availableSetups,
+            onSaveQuickSetup = { setupName, slotSelections ->
+                saveQuickSetupForWeapon(
+                    selectedWeaponItem.id,
+                    selectedWeaponItem.name,
+                    selectedWeaponItem.weaponClass,
+                    selectedWeaponItem.defaultRole,
+                    setupName,
+                    slotSelections,
+                )
+            },
+            onAdoptSetup = { setup ->
+                val blueprint = SavedWeaponBlueprint(
+                    id = "adopted-bp-${UUID.randomUUID()}",
+                    blueprintName = setup.name,
+                    baseWeaponId = selectedWeaponItem.id,
+                    baseWeaponName = selectedWeaponItem.name,
+                    weaponClass = selectedWeaponItem.weaponClass,
+                    source = BlueprintSource.CUSTOM,
+                    attachments = setup.attachments,
+                    savedAtEpochMs = System.currentTimeMillis(),
+                )
+                onSaveBlueprint(blueprint)
+            },
             comments = weaponComments[selectedWeaponItem.id].orEmpty(),
-            onAddComment = { text, tags ->
-                onAddWeaponComment(selectedWeaponItem.id, text, tags)
+            onAddComment = { text, tags, attachedSetup ->
+                onAddWeaponComment(selectedWeaponItem.id, text, tags, attachedSetup)
             },
             onToggleCommentUpvote = { commentId ->
                 onToggleWeaponCommentUpvote(selectedWeaponItem.id, commentId)
             },
+            isLoadingComments = selectedWeaponItem.id in loadingCommentWeaponIds,
+            cloudSessionActive = cloudSessionActive,
+            activeOperatorName = activeOperatorName,
+            activeOperatorAvatarId = activeOperatorAvatarId,
             onDismiss = { selectedWeaponId = null },
         )
     }
 
     if (selectedBuildItem != null) {
+        val buildAvailableSetups = remember(savedBlueprints, catalogData.builds, selectedBuildItem.weaponId) {
+            val fromVault = savedBlueprints
+                .filter { it.baseWeaponId == selectedBuildItem.weaponId && it.attachments.isNotEmpty() }
+                .mapNotNull { bp ->
+                    CommunityCommentCodec.sanitizeAttachedSetup(
+                        AttachedLoadoutSetup(
+                            name = bp.blueprintName,
+                            attachments = bp.attachments,
+                        ),
+                    )
+                }
+            val fromCustomBuilds = catalogData.builds
+                .filter { it.weaponId == selectedBuildItem.weaponId && it.isUserCustom && it.attachments.isNotEmpty() }
+                .mapNotNull { build ->
+                    CommunityCommentCodec.sanitizeAttachedSetup(
+                        AttachedLoadoutSetup(
+                            name = build.label,
+                            attachments = build.attachments.associate { it.slotId to it.attachmentName },
+                        ),
+                    )
+                }
+            (fromVault + fromCustomBuilds).distinctBy { it.name.lowercase() to it.attachments }
+        }
+        val buildWeapon = remember(catalogData.weapons, selectedBuildItem.weaponId) {
+            catalogData.weapons.firstOrNull { it.id == selectedBuildItem.weaponId }
+        }
+        val buildWeaponClass = buildWeapon?.weaponClass ?: selectedBuildItem.weaponClass
         MetaBuildDetailSheet(
             build = selectedBuildItem,
             modeLabel = selectedMode.label,
@@ -590,6 +735,17 @@ fun ArsenalScreen(
             onToggleFavorite = { onToggleFavoriteBuild(selectedBuildItem.id) },
             onExportCopied = {
                 onShowMessage(resources.getString(R.string.meta_export_copied))
+            },
+            weaponCompatibleAttachments = buildWeapon?.compatibleAttachments.orEmpty(),
+            onSaveAsCustomSetup = { setupName, slotSelections ->
+                saveQuickSetupForWeapon(
+                    selectedBuildItem.weaponId,
+                    selectedBuildItem.weaponName,
+                    buildWeaponClass,
+                    selectedBuildItem.roleFilter,
+                    setupName,
+                    slotSelections,
+                )
             },
             onEdit = if (selectedBuildItem.isUserCustom && repository != null) {
                 {
@@ -617,13 +773,31 @@ fun ArsenalScreen(
             } else {
                 null
             },
+            availableSetups = buildAvailableSetups,
+            onAdoptSetup = { setup ->
+                val blueprint = SavedWeaponBlueprint(
+                    id = "adopted-bp-${UUID.randomUUID()}",
+                    blueprintName = setup.name,
+                    baseWeaponId = selectedBuildItem.weaponId,
+                    baseWeaponName = selectedBuildItem.weaponName,
+                    weaponClass = buildWeaponClass,
+                    source = BlueprintSource.CUSTOM,
+                    attachments = setup.attachments,
+                    savedAtEpochMs = System.currentTimeMillis(),
+                )
+                onSaveBlueprint(blueprint)
+            },
             comments = weaponComments[selectedBuildItem.weaponId].orEmpty(),
-            onAddComment = { text, tags ->
-                onAddWeaponComment(selectedBuildItem.weaponId, text, tags)
+            onAddComment = { text, tags, attachedSetup ->
+                onAddWeaponComment(selectedBuildItem.weaponId, text, tags, attachedSetup)
             },
             onToggleCommentUpvote = { commentId ->
                 onToggleWeaponCommentUpvote(selectedBuildItem.weaponId, commentId)
             },
+            isLoadingComments = selectedBuildItem.weaponId in loadingCommentWeaponIds,
+            cloudSessionActive = cloudSessionActive,
+            activeOperatorName = activeOperatorName,
+            activeOperatorAvatarId = activeOperatorAvatarId,
             onDismiss = { selectedBuildId = null },
         )
     }

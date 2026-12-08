@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tab_intel">Intel</string>
+    <string name="tab_account">Profile</string>
     <string name="nav_home_dashboard">Dashboard</string>
     <string name="cd_home_dashboard">Back to Dashboard</string>
     <string name="topbar_dashboard_pill">HOME</string>
@@ -26,7 +26,7 @@
     <string name="prefs_personal_accent_title">Card frame &amp; decorative accent</string>
     <string name="prefs_personal_accent_desc">Applies ONLY to decorative UI frames and accent lines. Brand Signal Cyan/Orange, Trust colors, and Scanner Reticle stay completely independent.</string>
     <string name="prefs_reticle_independent_note">Reticle style and color are completely independent from the decorative UI accent.</string>
-    <string name="prefs_reticle_color_cyan">Signal Cyan (Fixed)</string>
+    <string name="prefs_reticle_color_cyan">Cyan</string>
 
     <string name="context_patch_label">Patch: %1$s</string>
     <string name="context_patch_unknown">Patch unknown</string>
@@ -79,7 +79,7 @@
     <string name="intel_legend_desc">Trust status and data origin stay strictly separate and never change with your decorative UI accent.</string>
     <string name="intel_open_scanner_btn">Open Scanner</string>
 
-    <string name="intel_tab_knowledge">Knowledge (%1$d)</string>
+    <string name="intel_tab_knowledge">Intel (%1$d)</string>
     <string name="intel_tab_saved_scans">Scans (%1$d)</string>
     <string name="intel_search_placeholder">Search POIs, sectors, codes, or zones…</string>
     <string name="intel_clear_search">Clear search</string>
@@ -94,7 +94,7 @@
     <string name="intel_origin_all">All Origins</string>
     <string name="intel_add_pin_btn">+ Add Personal Pin</string>
     <string name="intel_empty_title">No matching Knowledge entries</string>
-    <string name="intel_empty_body">No verified catalog POIs or personal observations exist for this filter yet. You can add a personal USER_OBSERVATION pin or check another map.</string>
+    <string name="intel_empty_body">No verified catalog POIs or personal observations exist for this filter yet. You can add a personal tactical pin or check another map.</string>
     <string name="intel_empty_scans_title">No saved scanner hits</string>
     <string name="intel_empty_scans_body">Saved scans from the Scanner HUD will be archived here with their historical status and re-evaluated live against the Knowledge Engine.</string>
     <string name="intel_clear_scans_btn">Clear scan history</string>
@@ -164,6 +164,25 @@
 
     <!-- M3 Interactive Tactical Map -->
     <string name="map_grid_kicker">INTERACTIVE TACTICAL GRID</string>
+    <string name="map_hajin_map_description">Hajin tactical map with sector grid and interactive pins</string>
+    <string name="map_hajin_map_title">HAJIN</string>
+    <string name="map_hajin_map_provenance">USER-PROVIDED MAP IMAGE</string>
+    <string name="map_hajin_filter_all">All</string>
+    <string name="map_hajin_filter_bunkers">Bunkers &amp; Codes</string>
+    <string name="map_hajin_filter_pois">POIs</string>
+    <string name="map_hajin_filter_user_pins">My Pins</string>
+    <string name="map_hajin_grid_toggle">Grid A1–H8</string>
+    <string name="map_hajin_bunker_name">Bunker %1$d</string>
+    <string name="map_hajin_point_name">Point %1$d</string>
+    <string name="map_hajin_bunker_tactic">Check the perimeter before entering; use verified access codes only.</string>
+    <string name="map_hajin_point_tactic">Landmark: check sightlines and plan routes through cover.</string>
+    <string name="map_hajin_detail_kicker">HAJIN // TACTICAL POINT</string>
+    <string name="map_hajin_sector">Sector %1$s</string>
+    <string name="map_hajin_bunker_code_label">BUNKER CODE</string>
+    <string name="map_hajin_tactic_label">TACTICAL TIP</string>
+    <string name="map_hajin_code_unavailable">No verified code is available for this pin.</string>
+    <string name="map_hajin_copy_code">Copy code</string>
+    <string name="map_hajin_code_copied">Bunker code copied.</string>
     <string name="map_grid_provenance_badge">GRID ONLY · NO LICENSED MAP BASE</string>
     <string name="map_grid_provenance_approved">APPROVED GEOMETRY</string>
     <string name="map_grid_layers_kicker">MAP LAYER</string>
@@ -211,6 +230,16 @@
     <string name="meta_apex_conversion_badge">APEX CONVERSION</string>
     <string name="meta_apex_blocked_slots_title">BLOCKED SLOTS</string>
     <string name="meta_dossier_blueprint_kicker">GUNSMITH BLUEPRINT</string>
+    <string name="meta_build_code_label">BUILD CODE</string>
+    <string name="meta_build_code_copy">Copy code</string>
+    <string name="meta_build_code_copied">Copied</string>
+    <string name="meta_metric_ttk">TTK</string>
+    <string name="meta_metric_pick_rate">PICK RATE</string>
+    <string name="meta_metric_ease">EASE SCORE</string>
+    <string name="meta_recoil_title">RECOIL PATTERN</string>
+    <string name="meta_recoil_index">RELATIVE · INDEX /100</string>
+    <string name="meta_recoil_base">Base weapon</string>
+    <string name="meta_recoil_meta">Meta loadout</string>
     <string name="meta_comment_tag_apex_conversion">APEX CONVERSION</string>
     <string name="community_pulse_kicker">COMMUNITY PULSE</string>
     <string name="community_pulse_disclaimer">Independent from Meta Score</string>
@@ -420,7 +449,7 @@
     <string name="meta_overview_metric_dmz_sub">DMZ tracked separately</string>
     <string name="meta_overview_metric_patches">PATCH DYNAMICS</string>
     <string name="meta_overview_metric_patches_sub">%1$d buffs · %2$d nerfs</string>
-    <string name="meta_overview_metric_loadouts">LOADOUTS &amp; FAVORITES</string>
+    <string name="meta_overview_metric_loadouts">LOADOUTS</string>
     <string name="meta_overview_metric_loadouts_sub">%1$d loadouts · %2$d ★</string>
     <string name="meta_overview_metric_vault">VAULT &amp; WATCHLIST</string>
     <string name="meta_overview_metric_vault_sub">%1$d blueprints · %2$d ★</string>
@@ -462,4 +491,91 @@
     <string name="meta_radar_feedback_kicker">COMMUNITY WEAPON FEEDBACK</string>
     <string name="meta_radar_feedback_subtitle">Live Community Pulse &amp; saved field reports per weapon — tap to read or post comments.</string>
     <string name="meta_radar_feedback_open_dossier">Field reports (%1$d)</string>
+
+    <string name="meta_comments_loading">Loading community field reports…</string>
+    <string name="meta_comments_cloud_saved_snackbar">Field report published as @%1$s.</string>
+    <string name="meta_comments_offline_fallback_snackbar">Offline — field report saved locally.</string>
+    <string name="meta_comments_local_needs_profile_snackbar">Saved locally — reserve an Operator Name in Account for cloud reports.</string>
+    <string name="meta_comments_cloud_error_snackbar">Could not post cloud field report.</string>
+    <string name="meta_comments_status_pending">IN REVIEW</string>
+    <string name="meta_comments_status_rejected">REJECTED</string>
+    <string name="meta_comments_status_removed">REMOVED</string>
+    <string name="meta_comments_posting_as">Posting as @%1$s (%2$s)</string>
+    <string name="meta_comments_local_hint">Local mode — sign in via Account tab for cloud field reports.</string>
+    <string name="meta_comments_needs_profile_hint">Account active — reserve an Operator Name in Account tab for cloud field reports.</string>
+    <string name="meta_comments_submitting_btn">Submitting…</string>
+
+    <!-- Operator Profile Upgrade -->
+    <string name="account_live_card_kicker">LIVE OPERATOR CARD</string>
+    <string name="account_live_card_name_placeholder">\@operator_name</string>
+    <string name="account_live_card_status_verified">VERIFIED</string>
+    <string name="account_live_card_status_private">PRIVATE</string>
+    <string name="account_live_card_status_local">LOCAL</string>
+    <string name="account_live_card_signature_weapon">SIGNATURE: %1$s</string>
+    <string name="account_live_card_no_signature">No signature weapon pinned</string>
+    <string name="account_stat_field_reports">Field Reports</string>
+    <string name="account_stat_loadouts">Loadouts</string>
+    <string name="account_stat_tactical_pins">Tactical Pins</string>
+    <string name="account_badges_kicker">OPERATOR BADGES</string>
+    <string name="account_badges_empty_hint">Post a field report, save a loadout, or drop a tactical pin to unlock your first badge.</string>
+    <string name="account_badge_first_field_report">First Field Report</string>
+    <string name="account_badge_field_reporter">Field Correspondent</string>
+    <string name="account_badge_loadout_tinkerer">Loadout Tinkerer</string>
+    <string name="account_badge_armory_architect">Armory Architect</string>
+    <string name="account_badge_tactical_scout">Tactical Scout</string>
+    <string name="account_badge_all_rounder">All-Round Operator</string>
+    <string name="account_avatar_swipe_hint">Swipe or tap to select emblem</string>
+    <string name="account_avatar_signal_desc">Radar &amp; Comms</string>
+    <string name="account_avatar_recon_desc">Optic &amp; Overwatch</string>
+    <string name="account_avatar_medic_desc">Combat Support</string>
+    <string name="account_avatar_breach_desc">Point &amp; Assault</string>
+    <string name="account_playstyle_kicker">INPUT &amp; PLAYSTYLE</string>
+    <string name="account_playstyle_subtitle">Saved locally on your device and shown on your operator card.</string>
+    <string name="account_tag_controller">Controller</string>
+    <string name="account_tag_mnk">M&amp;K</string>
+    <string name="account_tag_aggressive">Aggressive</string>
+    <string name="account_tag_long_range">Long-Range</string>
+    <string name="account_tag_dmz_solo">DMZ-Solo</string>
+    <string name="account_signature_kicker">SIGNATURE WEAPON</string>
+    <string name="account_signature_pick_btn">Pin signature weapon</string>
+    <string name="account_signature_change_btn">Change</string>
+    <string name="account_signature_clear_btn">Unpin</string>
+    <string name="account_signature_dialog_title">Pin Signature Weapon</string>
+    <string name="account_signature_search_label">Search weapon or class</string>
+    <string name="account_signature_none_option">No signature weapon</string>
+
+    <!-- Paket 2: 2.5D Hologram, Quick Setup Builder & Attached Setups in Comments -->
+    <string name="meta_dossier_hologram_badge">2.5D HOLO · DRAG</string>
+    <string name="meta_dossier_quick_setup_btn">Build own setup</string>
+    <string name="meta_quick_setup_kicker">CUSTOM SETUP BUILDER</string>
+    <string name="meta_quick_setup_title">Quick Setup: %1$s</string>
+    <string name="meta_quick_setup_name_label">Setup Name</string>
+    <string name="meta_quick_setup_default_name">%1$s Custom</string>
+    <string name="meta_quick_setup_slots_count">%1$d / 5 SLOTS</string>
+    <string name="meta_quick_setup_max_hint">Max 5 attachment slots active. Select “No attachment” on one slot to free it.</string>
+    <string name="meta_quick_setup_dropdown_hint">Pick up to 5 attachments directly from the slot dropdowns.</string>
+    <string name="meta_quick_setup_none_option">No attachment</string>
+    <string name="meta_quick_setup_slot_locked">5/5 active</string>
+    <string name="meta_quick_setup_empty_catalog">No catalog attachments listed for this weapon yet.</string>
+    <string name="meta_quick_setup_save_btn">Save to Blueprint Vault</string>
+    <string name="meta_quick_setup_saved_snackbar">Setup \"%1$s\" saved to Blueprint Vault.</string>
+    <string name="meta_comments_attach_setup_btn">Attach own setup</string>
+    <string name="meta_comments_attached_preview">Attached: %1$s (%2$d/5)</string>
+    <string name="meta_comments_remove_setup_cd">Remove attached setup</string>
+    <string name="meta_comments_picker_title">Attach Setup for %1$s</string>
+    <string name="meta_comments_picker_empty">No saved setups for %1$s yet. Build a 5-slot setup now to attach it.</string>
+    <string name="meta_comments_picker_build_new">Build new setup</string>
+    <string name="meta_comments_setup_card_slots">%1$d/5 SLOTS</string>
+    <string name="meta_comments_adopt_setup_btn">Save</string>
+    <string name="meta_comments_adopted_setup_btn">Saved ✓</string>
+    <string name="meta_comments_setup_adopted_snackbar">Setup \"%1$s\" saved to your Blueprint Vault.</string>
+    <string name="meta_gunsmith_modifications_count">MODIFICATIONS %1$d/5</string>
+    <string name="meta_gunsmith_tap_pin_hint">Tap any slot below to pick or swap attachments.</string>
+    <string name="meta_gunsmith_slot_blocked_badge">Blocked by Apex</string>
+    <string name="meta_gunsmith_save_custom_btn">Save as custom setup</string>
+    <string name="meta_gunsmith_reset_draft_btn">Reset</string>
+    <string name="meta_gunsmith_slot_picker_title">Select %1$s</string>
+    <string name="meta_gunsmith_slot_limit_banner">Max 5 modifications active. Set an equipped slot to “No attachment” first.</string>
+    <string name="meta_gunsmith_slot_blocked_banner">This slot is blocked by the active Apex conversion.</string>
+    <string name="meta_gunsmith_saved_banner">\"%1$s\" saved as custom setup in Vault — ready for comments.</string>
 </resources>

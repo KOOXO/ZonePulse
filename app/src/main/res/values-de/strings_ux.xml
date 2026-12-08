@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tab_intel">Intel</string>
+    <string name="tab_account">Profil</string>
     <string name="nav_home_dashboard">Dashboard</string>
     <string name="cd_home_dashboard">Zurück zum Dashboard</string>
     <string name="topbar_dashboard_pill">START</string>
@@ -26,7 +26,7 @@
     <string name="prefs_personal_accent_title">Kartenrahmen &amp; Deko-Akzent</string>
     <string name="prefs_personal_accent_desc">Wirkt NUR auf dekorative UI-Rahmen und Akzentlinien. Signal-Cyan/Orange, Trust-Farben und das Scanner-Fadenkreuz bleiben vollständig unabhängig.</string>
     <string name="prefs_reticle_independent_note">Fadenkreuz-Stil und -Farbe sind vollständig unabhängig vom dekorativen UI-Akzent.</string>
-    <string name="prefs_reticle_color_cyan">Signal-Cyan (Fest)</string>
+    <string name="prefs_reticle_color_cyan">Cyan</string>
 
     <string name="context_patch_label">Patch: %1$s</string>
     <string name="context_patch_unknown">Patch unbekannt</string>
@@ -79,7 +79,7 @@
     <string name="intel_legend_desc">Trust-Status und Datenherkunft bleiben strikt getrennt und ändern sich niemals durch deinen dekorativen UI-Akzent.</string>
     <string name="intel_open_scanner_btn">Scanner öffnen</string>
 
-    <string name="intel_tab_knowledge">Wissensbasis (%1$d)</string>
+    <string name="intel_tab_knowledge">Wissen (%1$d)</string>
     <string name="intel_tab_saved_scans">Scans (%1$d)</string>
     <string name="intel_search_placeholder">POIs, Sektoren, Codes oder Zonen suchen…</string>
     <string name="intel_clear_search">Suche leeren</string>
@@ -94,7 +94,7 @@
     <string name="intel_origin_all">Alle Herkünfte</string>
     <string name="intel_add_pin_btn">+ Eigener Pin</string>
     <string name="intel_empty_title">Keine passenden Intel-Einträge</string>
-    <string name="intel_empty_body">Für diesen Filter liegen aktuell keine verifizierten Katalog-POIs oder eigenen Beobachtungen vor. Du kannst einen eigenen USER_OBSERVATION-Pin anlegen oder eine andere Karte wählen.</string>
+    <string name="intel_empty_body">Für diesen Filter liegen aktuell keine verifizierten Katalog-POIs oder eigenen Beobachtungen vor. Du kannst einen eigenen Taktik-Pin anlegen oder eine andere Karte wählen.</string>
     <string name="intel_empty_scans_title">Keine gespeicherten Scans</string>
     <string name="intel_empty_scans_body">Gespeicherte Treffer aus dem Scanner-HUD werden hier mit ihrem historischen Scan-Status archiviert und beim Öffnen live neu geprüft.</string>
     <string name="intel_clear_scans_btn">Scan-Verlauf leeren</string>
@@ -164,6 +164,25 @@
 
     <!-- M3 Interactive Tactical Map -->
     <string name="map_grid_kicker">INTERAKTIVES TAKTIK-RASTER</string>
+    <string name="map_hajin_map_description">Taktik-Karte von Hajin mit Sektorraster und interaktiven Pins</string>
+    <string name="map_hajin_map_title">HAJIN</string>
+    <string name="map_hajin_map_provenance">BENUTZERBEREITGESTELLTE KARTENBASIS</string>
+    <string name="map_hajin_filter_all">Alle</string>
+    <string name="map_hajin_filter_bunkers">Bunker &amp; Codes</string>
+    <string name="map_hajin_filter_pois">POIs</string>
+    <string name="map_hajin_filter_user_pins">Eigene Pins</string>
+    <string name="map_hajin_grid_toggle">Raster A1–H8</string>
+    <string name="map_hajin_bunker_name">Bunker %1$d</string>
+    <string name="map_hajin_point_name">Punkt %1$d</string>
+    <string name="map_hajin_bunker_tactic">Vor dem Betreten Außenbereiche absuchen; nur verifizierte Zugangscodes verwenden.</string>
+    <string name="map_hajin_point_tactic">Orientierungspunkt: Sichtlinien prüfen und Wege über Deckung planen.</string>
+    <string name="map_hajin_detail_kicker">HAJIN // TAKTIK-PUNKT</string>
+    <string name="map_hajin_sector">Sektor %1$s</string>
+    <string name="map_hajin_bunker_code_label">BUNKER-CODE</string>
+    <string name="map_hajin_tactic_label">TAKTIK-HINWEIS</string>
+    <string name="map_hajin_code_unavailable">Für diesen Pin ist kein verifizierter Code hinterlegt.</string>
+    <string name="map_hajin_copy_code">Code kopieren</string>
+    <string name="map_hajin_code_copied">Bunker-Code kopiert.</string>
     <string name="map_grid_provenance_badge">NUR RASTER · KEINE LIZENZIERTE KARTENBASIS</string>
     <string name="map_grid_provenance_approved">FREIGEGEBENE GEOMETRIE</string>
     <string name="map_grid_layers_kicker">KARTEN-EBENE</string>
@@ -243,6 +262,16 @@
     <string name="meta_apex_conversion_badge">APEX-UMBAU</string>
     <string name="meta_apex_blocked_slots_title">GESPERRTE SLOTS</string>
     <string name="meta_dossier_blueprint_kicker">GUNSMITH-BLAUPAUSE</string>
+    <string name="meta_build_code_label">BUILD-CODE</string>
+    <string name="meta_build_code_copy">Code kopieren</string>
+    <string name="meta_build_code_copied">Kopiert</string>
+    <string name="meta_metric_ttk">TTK</string>
+    <string name="meta_metric_pick_rate">PICKRATE</string>
+    <string name="meta_metric_ease">EASESCORE</string>
+    <string name="meta_recoil_title">RÜCKSTOSSMUSTER</string>
+    <string name="meta_recoil_index">RELATIV · INDEX /100</string>
+    <string name="meta_recoil_base">Basiswaffe</string>
+    <string name="meta_recoil_meta">Meta-Loadout</string>
     <string name="meta_comment_tag_apex_conversion">APEX-UMBAU</string>
     <string name="community_pulse_kicker">COMMUNITY-PULSE</string>
     <string name="community_pulse_disclaimer">Unabhängig vom Meta-Score</string>
@@ -452,7 +481,7 @@
     <string name="meta_overview_metric_dmz_sub">DMZ separat erfasst</string>
     <string name="meta_overview_metric_patches">PATCH-DYNAMIK</string>
     <string name="meta_overview_metric_patches_sub">%1$d Buffs · %2$d Nerfs</string>
-    <string name="meta_overview_metric_loadouts">LOADOUTS &amp; FAVORITEN</string>
+    <string name="meta_overview_metric_loadouts">LOADOUTS</string>
     <string name="meta_overview_metric_loadouts_sub">%1$d Loadouts · %2$d ★</string>
     <string name="meta_overview_metric_vault">TRESOR &amp; WATCHLIST</string>
     <string name="meta_overview_metric_vault_sub">%1$d Baupläne · %2$d ★</string>
@@ -494,4 +523,91 @@
     <string name="meta_radar_feedback_kicker">COMMUNITY-FEEDBACK ZU WAFFEN</string>
     <string name="meta_radar_feedback_subtitle">Live Community-Pulse &amp; gespeicherte Field-Reports je Waffe — tippe für Kommentare &amp; Upvotes.</string>
     <string name="meta_radar_feedback_open_dossier">Field-Reports (%1$d)</string>
+
+    <string name="meta_comments_loading">Lade Community Field-Reports…</string>
+    <string name="meta_comments_cloud_saved_snackbar">Field-Report als @%1$s gesendet.</string>
+    <string name="meta_comments_offline_fallback_snackbar">Offline — Field-Report lokal gespeichert.</string>
+    <string name="meta_comments_local_needs_profile_snackbar">Lokal gespeichert — reserviere im Konto-Tab einen Operator-Namen für Cloud-Reports.</string>
+    <string name="meta_comments_cloud_error_snackbar">Cloud Field-Report konnte nicht gesendet werden.</string>
+    <string name="meta_comments_status_pending">PRÜFUNG</string>
+    <string name="meta_comments_status_rejected">ABGELEHNT</string>
+    <string name="meta_comments_status_removed">ENTFERNT</string>
+    <string name="meta_comments_posting_as">Postet als @%1$s (%2$s)</string>
+    <string name="meta_comments_local_hint">Lokal-Modus — im Konto-Tab anmelden für Cloud Field-Reports.</string>
+    <string name="meta_comments_needs_profile_hint">Konto aktiv — reserviere im Konto-Tab einen Operator-Namen für Cloud-Reports.</string>
+    <string name="meta_comments_submitting_btn">Wird gesendet…</string>
+
+    <!-- Operator-Profil-Upgrade -->
+    <string name="account_live_card_kicker">LIVE OPERATOR-AUSWEIS</string>
+    <string name="account_live_card_name_placeholder">\@operator_name</string>
+    <string name="account_live_card_status_verified">VERIFIZIERT</string>
+    <string name="account_live_card_status_private">PRIVAT</string>
+    <string name="account_live_card_status_local">LOKAL</string>
+    <string name="account_live_card_signature_weapon">SIGNATUR: %1$s</string>
+    <string name="account_live_card_no_signature">Keine Signatur-Waffe angepinnt</string>
+    <string name="account_stat_field_reports">Field-Reports</string>
+    <string name="account_stat_loadouts">Loadouts</string>
+    <string name="account_stat_tactical_pins">Taktik-Pins</string>
+    <string name="account_badges_kicker">OPERATOR-BADGES</string>
+    <string name="account_badges_empty_hint">Poste einen Field-Report, speichere ein Loadout oder setze einen Taktik-Pin für dein erstes Badge.</string>
+    <string name="account_badge_first_field_report">Erster Field-Report</string>
+    <string name="account_badge_field_reporter">Feldkorrespondent</string>
+    <string name="account_badge_loadout_tinkerer">Loadout-Tüftler</string>
+    <string name="account_badge_armory_architect">Waffenkammer-Architekt</string>
+    <string name="account_badge_tactical_scout">Taktik-Scout</string>
+    <string name="account_badge_all_rounder">Allround-Operator</string>
+    <string name="account_avatar_swipe_hint">Wischen oder tippen zum Wählen</string>
+    <string name="account_avatar_signal_desc">Radar &amp; Funk</string>
+    <string name="account_avatar_recon_desc">Aufklärung &amp; Visier</string>
+    <string name="account_avatar_medic_desc">Sanitäts-Support</string>
+    <string name="account_avatar_breach_desc">Durchbruch &amp; Schild</string>
+    <string name="account_playstyle_kicker">EINGABE &amp; SPIELSTIL</string>
+    <string name="account_playstyle_subtitle">Lokal gespeichert und kompakt auf deinem Operator-Ausweis angezeigt.</string>
+    <string name="account_tag_controller">Controller</string>
+    <string name="account_tag_mnk">M&amp;K</string>
+    <string name="account_tag_aggressive">Aggressive</string>
+    <string name="account_tag_long_range">Long-Range</string>
+    <string name="account_tag_dmz_solo">DMZ-Solo</string>
+    <string name="account_signature_kicker">SIGNATUR-WAFFE</string>
+    <string name="account_signature_pick_btn">Signatur-Waffe anpinnen</string>
+    <string name="account_signature_change_btn">Ändern</string>
+    <string name="account_signature_clear_btn">Lösen</string>
+    <string name="account_signature_dialog_title">Signatur-Waffe anpinnen</string>
+    <string name="account_signature_search_label">Waffe oder Klasse suchen</string>
+    <string name="account_signature_none_option">Keine Signatur-Waffe</string>
+
+    <!-- Paket 2: 2.5D-Hologramm, Eigenes Setup bauen & Setup-Anhang in Kommentaren -->
+    <string name="meta_dossier_hologram_badge">2.5D HOLO · ZIEHEN</string>
+    <string name="meta_dossier_quick_setup_btn">Eigenes Setup bauen</string>
+    <string name="meta_quick_setup_kicker">EIGENES SETUP BAUEN</string>
+    <string name="meta_quick_setup_title">Setup bauen: %1$s</string>
+    <string name="meta_quick_setup_name_label">Setup-Name</string>
+    <string name="meta_quick_setup_default_name">%1$s Eigenes Setup</string>
+    <string name="meta_quick_setup_slots_count">%1$d / 5 SLOTS</string>
+    <string name="meta_quick_setup_max_hint">Maximal 5 Aufsatz-Slots aktiv. Wähle „Kein Aufsatz“ bei einem Slot, um ihn freizugeben.</string>
+    <string name="meta_quick_setup_dropdown_hint">Wähle bis zu 5 Aufsätze direkt aus den Slot-Menüs.</string>
+    <string name="meta_quick_setup_none_option">Kein Aufsatz</string>
+    <string name="meta_quick_setup_slot_locked">5/5 aktiv</string>
+    <string name="meta_quick_setup_empty_catalog">Für diese Waffe sind noch keine Katalog-Aufsätze hinterlegt.</string>
+    <string name="meta_quick_setup_save_btn">Im Bauplan-Tresor speichern</string>
+    <string name="meta_quick_setup_saved_snackbar">Setup „%1$s“ im Bauplan-Tresor gespeichert.</string>
+    <string name="meta_comments_attach_setup_btn">Eigenes Setup anhängen</string>
+    <string name="meta_comments_attached_preview">Anhang: %1$s (%2$d/5)</string>
+    <string name="meta_comments_remove_setup_cd">Angehängtes Setup entfernen</string>
+    <string name="meta_comments_picker_title">Setup für %1$s anhängen</string>
+    <string name="meta_comments_picker_empty">Noch keine gespeicherten Setups für %1$s. Baue jetzt direkt dein 5-Slot-Setup.</string>
+    <string name="meta_comments_picker_build_new">Neues Setup bauen</string>
+    <string name="meta_comments_setup_card_slots">%1$d/5 SLOTS</string>
+    <string name="meta_comments_adopt_setup_btn">Übernehmen</string>
+    <string name="meta_comments_adopted_setup_btn">Gespeichert ✓</string>
+    <string name="meta_comments_setup_adopted_snackbar">Setup „%1$s“ in deinen Bauplan-Tresor übernommen.</string>
+    <string name="meta_gunsmith_modifications_count">MODIFIKATIONEN %1$d/5</string>
+    <string name="meta_gunsmith_tap_pin_hint">Tippe auf einen Slot, um Aufsätze zu wählen.</string>
+    <string name="meta_gunsmith_slot_blocked_badge">Durch Apex gesperrt</string>
+    <string name="meta_gunsmith_save_custom_btn">Als eigenes Setup speichern</string>
+    <string name="meta_gunsmith_reset_draft_btn">Zurücksetzen</string>
+    <string name="meta_gunsmith_slot_picker_title">%1$s wählen</string>
+    <string name="meta_gunsmith_slot_limit_banner">Maximal 5 Modifikationen aktiv. Wähle bei einem belegten Slot „Kein Aufsatz“, um Platz zu schaffen.</string>
+    <string name="meta_gunsmith_slot_blocked_banner">Dieser Slot ist durch den aktiven Apex-Umbau gesperrt.</string>
+    <string name="meta_gunsmith_saved_banner">„%1$s“ als eigenes Setup im Tresor gespeichert — sofort für Kommentare verfügbar.</string>
 </resources>

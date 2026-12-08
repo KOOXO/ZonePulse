@@ -35,7 +35,7 @@
     <string name="meta_top5_score_note">Communitygebruik is alleen context. ZonePulse Meta Score gebruikt onze eigen geteste builds en blijft — totdat metingen gereed zijn.</string>
     <string name="meta_top5_open_source">Momentopname van %1$s openen</string>
     <string name="meta_top5_dmz_title">DMZ-meta wordt apart gevolgd</string>
-    <string name="meta_top5_dmz_description">Er is geen recente DMZ-wapensteekproef geverifieerd. Keuzes uit Battle Royale en Resurgence worden niet hergebruikt voor DMZ.</string>
+    <string name="meta_top5_dmz_description">Er is geen recente DMZ-wapensteekproef geverifieerd.</string>
     <string name="meta_top5_no_snapshot_badge">GEEN STEEKPROEF</string>
     <string name="meta_top5_unavailable_title">META-steekproef niet beschikbaar</string>
     <string name="meta_top5_unavailable_description">Community-ranglijsten zijn niet opgenomen in deze release zolang het gebruik ervan niet is goedgekeurd. ZonePulse zal nooit wapenranglijsten verzinnen.</string>

@@ -43,7 +43,7 @@
     <string name="meta_top5_score_note">استخدام المجتمع هو للسياق فقط. يعتمد ZonePulse Meta Score على تركيباتنا المختبرة ويبقى — حتى تجهز القياسات.</string>
     <string name="meta_top5_open_source">فتح لقطة %1$s</string>
     <string name="meta_top5_dmz_title">تُتابع ميتا DMZ بشكل منفصل</string>
-    <string name="meta_top5_dmz_description">لم يتم التحقق من عينة أسلحة DMZ حديثة. لا تُعاد استخدام اختيارات Battle Royale و Resurgence في DMZ.</string>
+    <string name="meta_top5_dmz_description">لم يتم التحقق من عينة أسلحة DMZ حديثة.</string>
     <string name="meta_top5_no_snapshot_badge">لا توجد لقطة</string>
     <string name="meta_top5_unavailable_title">لقطة ميتا غير متوفرة</string>
     <string name="meta_top5_unavailable_description">لا يتم تضمين تصنيفات المجتمع في هذا الإصدار حتى تتم الموافقة على استخدامها. لن يختلق ZonePulse تصنيفات أسلحة أبدًا.</string>

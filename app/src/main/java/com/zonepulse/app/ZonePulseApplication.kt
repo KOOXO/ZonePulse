@@ -1,10 +1,12 @@
 package com.zonepulse.app
 
 import android.app.Application
+import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.zonepulse.app.data.OfficialCatalogSeeder
 import com.zonepulse.app.data.sync.CatalogSyncScheduler
+import com.zonepulse.app.data.sync.SupabaseCatalogSyncRepository
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +19,7 @@ class ZonePulseApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var catalogSeeder: OfficialCatalogSeeder
     @Inject lateinit var catalogSyncScheduler: CatalogSyncScheduler
+    @Inject lateinit var supabaseCatalogSyncRepository: SupabaseCatalogSyncRepository
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -26,11 +29,22 @@ class ZonePulseApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            runCatching { catalogSeeder.seedIfOutdated() }
-            runCatching {
+            try {
+                catalogSeeder.seedIfOutdated()
+            } catch (error: Exception) {
+                Log.e(TAG, "Local catalog seeding failed; starting remaining background syncs.", error)
+            }
+            supabaseCatalogSyncRepository.syncPublicTables()
+            try {
                 catalogSyncScheduler.schedulePeriodicSync()
                 catalogSyncScheduler.triggerLaunchCheckIfStale()
+            } catch (error: Exception) {
+                Log.e(TAG, "Remote catalog sync could not be scheduled.", error)
             }
         }
+    }
+
+    private companion object {
+        const val TAG = "ZonePulseApplication"
     }
 }

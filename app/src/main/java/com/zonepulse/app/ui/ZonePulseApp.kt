@@ -89,11 +89,20 @@ import com.zonepulse.app.data.GameCatalog
 import com.zonepulse.app.data.GameMap
 import com.zonepulse.app.data.GameMode
 import com.zonepulse.app.data.account.OperatorAccountRepository
+import com.zonepulse.app.data.account.OperatorProfile
+import com.zonepulse.app.data.account.OperatorProfileStats
+import com.zonepulse.app.data.account.isNetworkConnectivityFailure
+import com.zonepulse.app.data.knowledge.KnowledgeDataOrigin
+import com.zonepulse.app.data.knowledge.KnowledgeRepository
 import com.zonepulse.app.data.prefs.UserStateRepository
 import com.zonepulse.app.data.sync.CatalogSyncRepository
 import com.zonepulse.app.data.sync.CatalogSyncSnapshot
 import com.zonepulse.app.scanner.ScannerCameraHost
 import com.zonepulse.app.ui.arsenal.ArsenalScreen
+import com.zonepulse.app.ui.arsenal.AttachedLoadoutSetup
+import com.zonepulse.app.ui.arsenal.CommunityComment
+import com.zonepulse.app.ui.arsenal.CommunityCommentCodec
+import com.zonepulse.app.ui.arsenal.CommunityCommentSubmitResult
 import com.zonepulse.app.ui.account.OperatorAccountScreen
 import com.zonepulse.app.ui.components.ZonePulseBrandMark
 import com.zonepulse.app.ui.dashboard.DashboardScreen
@@ -127,6 +136,8 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -139,6 +150,7 @@ internal interface ZonePulseAppEntryPoint {
     fun catalogRepository(): CatalogRepository
     fun catalogSyncRepository(): CatalogSyncRepository
     fun operatorAccountRepository(): OperatorAccountRepository
+    fun knowledgeRepository(): KnowledgeRepository
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -170,6 +182,7 @@ fun ZonePulseApp(
     val catalogRepository = appEntryPoint?.catalogRepository()
     val catalogSyncRepository = appEntryPoint?.catalogSyncRepository()
     val operatorAccountRepository = appEntryPoint?.operatorAccountRepository()
+    val knowledgeRepository = appEntryPoint?.knowledgeRepository()
 
     var uiState by remember {
         mutableStateOf(
@@ -214,6 +227,8 @@ fun ZonePulseApp(
                 weaponComments = loaded.weaponComments,
                 checklistStates = loaded.checklistStates,
                 notificationPermissionPrompted = loaded.notificationPermissionPrompted,
+                operatorPlaystyleTags = loaded.operatorPlaystyleTags,
+                signatureWeaponId = loaded.signatureWeaponId,
             )
         }
     }
@@ -283,19 +298,278 @@ fun ZonePulseApp(
     val scope = rememberCoroutineScope()
     var speechController by remember { mutableStateOf<RadioSpeechController?>(null) }
 
+    val accountSession by remember(operatorAccountRepository, isInPreview) {
+        if (isInPreview || operatorAccountRepository == null) {
+            flowOf(null)
+        } else {
+            operatorAccountRepository.session
+        }
+    }.collectAsState(initial = null)
+
+    var activeOperatorProfile by remember { mutableStateOf<OperatorProfile?>(null) }
+    var ownCloudReviewIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var cloudCommentsByWeapon by remember { mutableStateOf<Map<String, List<CommunityComment>>>(emptyMap()) }
+    var loadingCloudCommentWeapons by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var cloudUpvotedCommentIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    val catalogWeapons by remember(catalogRepository, isInPreview) {
+        if (isInPreview || catalogRepository == null) flowOf(emptyList())
+        else catalogRepository.observeWeapons()
+    }.collectAsState(initial = emptyList())
+
+    val allActiveBuilds by remember(catalogRepository, isInPreview) {
+        if (isInPreview || catalogRepository == null) flowOf(emptyList())
+        else catalogRepository.observeAllActiveBuilds()
+    }.collectAsState(initial = emptyList())
+
+    val allKnowledgePois by remember(knowledgeRepository, isInPreview) {
+        if (isInPreview || knowledgeRepository == null) flowOf(emptyList())
+        else knowledgeRepository.observeAllPois()
+    }.collectAsState(initial = emptyList())
+
+    val operatorStats = remember(
+        ownCloudReviewIds,
+        uiState.weaponComments,
+        allActiveBuilds,
+        allKnowledgePois,
+    ) {
+        val localCommentIds = uiState.weaponComments.values
+            .asSequence()
+            .flatten()
+            .map { it.id }
+            .toSet()
+        OperatorProfileStats(
+            fieldReportsCount = (ownCloudReviewIds + localCommentIds).size,
+            customLoadoutsCount = allActiveBuilds.count { it.evidenceType == "USER_CUSTOM" },
+            tacticalPinsCount = allKnowledgePois.count { it.dataOrigin == KnowledgeDataOrigin.USER_OBSERVATION },
+        )
+    }
+
+    val hasUsableAccountSession = !isInPreview &&
+        operatorAccountRepository != null &&
+        operatorAccountRepository.isConfigured &&
+        accountSession != null &&
+        (accountSession!!.isAnonymous || accountSession!!.emailVerified)
+
+    LaunchedEffect(
+        operatorAccountRepository,
+        accountSession?.userId,
+        accountSession?.emailVerified,
+        uiState.activeDestination,
+        isInPreview,
+    ) {
+        if (!hasUsableAccountSession) {
+            activeOperatorProfile = null
+            if (accountSession == null) {
+                // Keep only public/cached reviews clean when signing out or switching user
+                cloudCommentsByWeapon = emptyMap()
+                ownCloudReviewIds = emptySet()
+            }
+            return@LaunchedEffect
+        }
+        activeOperatorProfile = runCatching { operatorAccountRepository.loadProfile() }.getOrNull()
+        ownCloudReviewIds = runCatching { operatorAccountRepository.loadOwnCommunityReviewIds() }
+            .getOrElse { ownCloudReviewIds }
+    }
+
+    val mergedWeaponComments = remember(
+        uiState.weaponComments,
+        cloudCommentsByWeapon,
+        cloudUpvotedCommentIds,
+    ) {
+        CommunityCommentCodec.mergeWeaponComments(
+            localByWeapon = uiState.weaponComments,
+            cloudByWeapon = cloudCommentsByWeapon,
+            cloudUpvotedIds = cloudUpvotedCommentIds,
+        )
+    }
+
+    val loadWeaponReviews: (String) -> Unit = { rawWeaponId ->
+        val weaponId = rawWeaponId.trim()
+        if (!isInPreview &&
+            operatorAccountRepository != null &&
+            operatorAccountRepository.isConfigured &&
+            weaponId.isNotEmpty()
+        ) {
+            scope.launch {
+                loadingCloudCommentWeapons = loadingCloudCommentWeapons + weaponId
+                try {
+                    if (hasUsableAccountSession) {
+                        runCatching { operatorAccountRepository.loadProfile() }
+                            .onSuccess { activeOperatorProfile = it }
+                    }
+                    val cloudReviews = operatorAccountRepository.loadCommunityReviews(
+                        contentType = "WEAPON",
+                        contentId = weaponId,
+                    )
+                    val mapped = cloudReviews.mapNotNull { review ->
+                        CommunityCommentCodec.fromCloudReview(
+                            review = review,
+                            isUpvotedByMe = review.id in cloudUpvotedCommentIds,
+                        )
+                    }
+                    cloudCommentsByWeapon = cloudCommentsByWeapon.toMutableMap().apply {
+                        this[weaponId] = mapped
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Clean local fallback: retain cached cloud comments & DataStore fallback comments.
+                } finally {
+                    loadingCloudCommentWeapons = loadingCloudCommentWeapons - weaponId
+                }
+            }
+        }
+    }
+
+    val submitWeaponComment: suspend (String, String, List<String>, AttachedLoadoutSetup?) -> CommunityCommentSubmitResult =
+        submit@{ rawWeaponId, rawText, tags, rawAttachedSetup ->
+            val weaponId = rawWeaponId.trim()
+            val cleanText = rawText.trim()
+            val attachedSetup = CommunityCommentCodec.sanitizeAttachedSetup(rawAttachedSetup)
+            if (weaponId.isEmpty() || (cleanText.isEmpty() && attachedSetup == null)) {
+                return@submit CommunityCommentSubmitResult(shouldClearInput = false)
+            }
+            if (!hasUsableAccountSession || operatorAccountRepository == null) {
+                userStateRepository?.addWeaponComment(
+                    weaponId = weaponId,
+                    author = "Operator",
+                    text = cleanText,
+                    tags = tags,
+                    attachedSetup = attachedSetup,
+                )
+                val msg = resources.getString(R.string.meta_comments_saved_snackbar)
+                scope.launch { snackbarHostState.showSnackbar(msg) }
+                return@submit CommunityCommentSubmitResult(
+                    shouldClearInput = true,
+                    message = msg,
+                    isError = false,
+                )
+            }
+
+            val profile = activeOperatorProfile
+                ?: runCatching { operatorAccountRepository.loadProfile() }.getOrNull()?.also {
+                    activeOperatorProfile = it
+                }
+            if (profile == null) {
+                userStateRepository?.addWeaponComment(
+                    weaponId = weaponId,
+                    author = "Operator",
+                    text = cleanText,
+                    tags = tags,
+                    attachedSetup = attachedSetup,
+                )
+                val msg = resources.getString(R.string.meta_comments_local_needs_profile_snackbar)
+                scope.launch { snackbarHostState.showSnackbar(msg) }
+                return@submit CommunityCommentSubmitResult(
+                    shouldClearInput = true,
+                    message = msg,
+                    isError = false,
+                )
+            }
+
+            val encodedComment = CommunityCommentCodec.encodeCloudReviewComment(
+                text = cleanText,
+                tags = tags,
+                attachedSetup = attachedSetup,
+            )
+            try {
+                val createdReviewId = operatorAccountRepository.submitCommunityReview(
+                    contentType = "WEAPON",
+                    contentId = weaponId,
+                    rating = null,
+                    comment = encodedComment,
+                )
+                ownCloudReviewIds = ownCloudReviewIds + createdReviewId
+                val refreshed = runCatching {
+                    operatorAccountRepository.loadCommunityReviews(
+                        contentType = "WEAPON",
+                        contentId = weaponId,
+                    )
+                }.getOrNull()
+                if (refreshed != null) {
+                    cloudCommentsByWeapon = cloudCommentsByWeapon.toMutableMap().apply {
+                        this[weaponId] = refreshed.mapNotNull { review ->
+                            CommunityCommentCodec.fromCloudReview(
+                                review = review,
+                                isUpvotedByMe = review.id in cloudUpvotedCommentIds,
+                            )
+                        }
+                    }
+                } else {
+                    val optimistic = CommunityComment(
+                        id = "pending-${profile.id}-$weaponId",
+                        author = profile.operatorName,
+                        text = cleanText,
+                        tags = tags.map { it.trim().uppercase() }.filter { it.isNotEmpty() }.distinct(),
+                        upvotes = 0,
+                        isUpvotedByMe = false,
+                        createdAtEpochMs = System.currentTimeMillis(),
+                        avatarId = profile.avatarId,
+                        isCloud = true,
+                        status = "PENDING",
+                        attachedSetup = attachedSetup,
+                    )
+                    cloudCommentsByWeapon = cloudCommentsByWeapon.toMutableMap().apply {
+                        val existing = this[weaponId].orEmpty()
+                            .filterNot { it.isCloud && it.author == profile.operatorName }
+                        this[weaponId] = listOf(optimistic) + existing
+                    }
+                }
+                val msg = resources.getString(R.string.meta_comments_cloud_saved_snackbar, profile.operatorName)
+                scope.launch { snackbarHostState.showSnackbar(msg) }
+                CommunityCommentSubmitResult(
+                    shouldClearInput = true,
+                    message = msg,
+                    isError = false,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (isNetworkConnectivityFailure(error)) {
+                    userStateRepository?.addWeaponComment(
+                        weaponId = weaponId,
+                        author = profile.operatorName,
+                        text = cleanText,
+                        tags = tags,
+                        attachedSetup = attachedSetup,
+                    )
+                    val msg = resources.getString(R.string.meta_comments_offline_fallback_snackbar)
+                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                    CommunityCommentSubmitResult(
+                        shouldClearInput = true,
+                        message = msg,
+                        isError = false,
+                    )
+                } else {
+                    val msg = error.message?.takeIf { it.isNotBlank() }
+                        ?: resources.getString(R.string.meta_comments_cloud_error_snackbar)
+                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                    CommunityCommentSubmitResult(
+                        shouldClearInput = false,
+                        message = msg,
+                        isError = true,
+                    )
+                }
+            }
+        }
+
     val updateGameContext: (GameMode, GameMap, String?) -> Unit = { mode, map, patchId ->
+        val selectedMode = mode.takeIf { it in GameMode.selectableModes } ?: GameMode.BattleRoyale
+        val selectedMap = map.takeIf { it.mode == selectedMode && it.id in GameCatalog.maps.map(GameMap::id) }
+            ?: GameCatalog.maps.first { it.mode == selectedMode }
         val normalizedPatch = patchId?.takeIf { it.isNotBlank() }
         uiState = uiState.copy(
             gameContext = uiState.gameContext.copy(
-                selectedMode = mode,
-                selectedMapId = map.id,
+                selectedMode = selectedMode,
+                selectedMapId = selectedMap.id,
                 selectedPatchId = normalizedPatch,
             ),
         )
         if (!isInPreview && userStateRepository != null) {
             scope.launch {
-                userStateRepository.saveGameContext(mode, map.id, normalizedPatch)
-                userStateRepository.recordRecentMap(map.id)
+                userStateRepository.saveGameContext(selectedMode, selectedMap.id, normalizedPatch)
+                userStateRepository.recordRecentMap(selectedMap.id)
             }
         }
     }
@@ -685,39 +959,6 @@ fun ZonePulseApp(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Surface(
-                                    onClick = {
-                                        uiState = uiState.copy(activeDestination = AppDestination.Account)
-                                    },
-                                    shape = TacticalShapes.innerTile,
-                                    color = if (uiState.activeDestination == AppDestination.Account) {
-                                        BrandColors.primaryTint
-                                    } else {
-                                        ZonePulseColors.surface
-                                    },
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (uiState.activeDestination == AppDestination.Account) {
-                                            BrandColors.primaryBorder
-                                        } else {
-                                            ZonePulseColors.border
-                                        },
-                                    ),
-                                    modifier = Modifier.size(38.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.AccountCircle,
-                                            contentDescription = stringResource(R.string.cd_operator_account),
-                                            tint = if (uiState.activeDestination == AppDestination.Account) {
-                                                BrandColors.primary
-                                            } else {
-                                                ZonePulseColors.muted
-                                            },
-                                            modifier = Modifier.size(20.dp),
-                                        )
-                                    }
-                                }
-                                Surface(
                                     onClick = { uiState = uiState.copy(showTtsSheet = true) },
                                     shape = TacticalShapes.innerTile,
                                     color = if (uiState.tts.enabled) TacticalPalette.signalTint else ZonePulseColors.surface,
@@ -794,7 +1035,7 @@ fun ZonePulseApp(
                                     CompanionTab.Scanner -> Icons.Rounded.CenterFocusStrong
                                     CompanionTab.Map -> Icons.Rounded.Map
                                     CompanionTab.Arsenal -> Icons.Rounded.Tune
-                                    CompanionTab.Intel -> Icons.Rounded.Security
+                                    CompanionTab.Account -> Icons.Rounded.AccountCircle
                                 }
                                 Surface(
                                     modifier = Modifier
@@ -911,14 +1152,16 @@ fun ZonePulseApp(
                             onOpenFavoriteBuild = { weaponId, modeId ->
                                 val targetMode = when (modeId.uppercase(Locale.ROOT)) {
                                     "BATTLE_ROYALE", "BATTLE ROYALE" -> GameMode.BattleRoyale
-                                    "RESURGENCE" -> GameMode.Resurgence
                                     "DMZ" -> GameMode.Dmz
-                                    else -> GameMode.entries.firstOrNull {
+                                    else -> GameMode.selectableModes.firstOrNull {
                                         it.name.equals(modeId, ignoreCase = true) ||
                                             it.label.equals(modeId, ignoreCase = true)
                                     }
                                 }
-                                if (targetMode != null && targetMode != uiState.selectedMode) {
+                                if (targetMode != null &&
+                                    targetMode in GameMode.selectableModes &&
+                                    targetMode != uiState.selectedMode
+                                ) {
                                     val firstMapForMode = GameCatalog.maps.firstOrNull { it.mode == targetMode }
                                         ?: uiState.activeMap
                                     updateGameContext(targetMode, firstMapForMode, uiState.gameContext.selectedPatchId)
@@ -1144,24 +1387,24 @@ fun ZonePulseApp(
                                     }
                                 }
                             },
-                            weaponComments = uiState.weaponComments,
-                            onAddWeaponComment = { weaponId, text, tags ->
-                                if (!isInPreview && userStateRepository != null) {
-                                    scope.launch {
-                                        userStateRepository.addWeaponComment(
-                                            weaponId = weaponId,
-                                            author = "Operator",
-                                            text = text,
-                                            tags = tags,
-                                        )
-                                        snackbarHostState.showSnackbar(
-                                            resources.getString(R.string.meta_comments_saved_snackbar),
-                                        )
-                                    }
-                                }
-                            },
+                            weaponComments = mergedWeaponComments,
+                            loadingCommentWeaponIds = loadingCloudCommentWeapons,
+                            cloudSessionActive = hasUsableAccountSession,
+                            activeOperatorName = activeOperatorProfile?.operatorName,
+                            activeOperatorAvatarId = activeOperatorProfile?.avatarId,
+                            onLoadWeaponComments = loadWeaponReviews,
+                            onAddWeaponComment = submitWeaponComment,
                             onToggleWeaponCommentUpvote = { weaponId, commentId ->
-                                if (!isInPreview && userStateRepository != null) {
+                                val isCloudComment = cloudCommentsByWeapon[weaponId]
+                                    .orEmpty()
+                                    .any { it.id == commentId }
+                                if (isCloudComment) {
+                                    cloudUpvotedCommentIds = if (commentId in cloudUpvotedCommentIds) {
+                                        cloudUpvotedCommentIds - commentId
+                                    } else {
+                                        cloudUpvotedCommentIds + commentId
+                                    }
+                                } else if (!isInPreview && userStateRepository != null) {
                                     scope.launch {
                                         userStateRepository.toggleWeaponCommentUpvote(weaponId, commentId)
                                     }
@@ -1249,7 +1492,27 @@ fun ZonePulseApp(
 
                         AppDestination.Account -> {
                             if (operatorAccountRepository != null) {
-                                OperatorAccountScreen(repository = operatorAccountRepository)
+                                OperatorAccountScreen(
+                                    repository = operatorAccountRepository,
+                                    stats = operatorStats,
+                                    catalogWeapons = catalogWeapons,
+                                    playstyleTags = uiState.operatorPlaystyleTags,
+                                    onTogglePlaystyleTag = { tag ->
+                                        if (!isInPreview && userStateRepository != null) {
+                                            scope.launch {
+                                                userStateRepository.toggleOperatorPlaystyleTag(tag)
+                                            }
+                                        }
+                                    },
+                                    signatureWeaponId = uiState.signatureWeaponId,
+                                    onSelectSignatureWeapon = { weaponId ->
+                                        if (!isInPreview && userStateRepository != null) {
+                                            scope.launch {
+                                                userStateRepository.saveOperatorSignatureWeapon(weaponId)
+                                            }
+                                        }
+                                    },
+                                )
                             } else {
                                 Text(
                                     text = stringResource(R.string.account_preview_unavailable),
